@@ -711,7 +711,7 @@
 "free": false,
 "q": 15,
 "slides": 10,
-"videos": false
+"videos": true
 },
 {
 "key": "nar05",
@@ -1116,7 +1116,7 @@
 "free": false,
 "q": 15,
 "slides": 10,
-"videos": false
+"videos": true
 },
 {
 "key": "sint06",
@@ -1266,7 +1266,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "slov01",
