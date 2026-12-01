@@ -64,15 +64,15 @@ function view() { return document.getElementById('view'); }
 var MLV = null;
 function stationsOf(lv) {
   var D = done(), out = [], F = window.NFORGE, lines = IDX.cases.filter(function (c) { return IDX.lessons.some(function (l) { return l.level === lv && l.case === c.id; }); });
-  var real = lines.filter(function (c) { return c.id !== 'buk'; }), FC = ['im', 'vin', 'pr', 'rod', 'dat', 'tv'];
+  var real = lines.filter(function (c) { return c.id !== 'buk'; }), FC = IDX.cases.map(function (c) { return c.id; }).filter(function (x) { return x !== 'buk'; }), WK = K.id === 'cases' ? 'forge' : 'kiln';
   lines.forEach(function (c, ci) {
     var ls = IDX.lessons.filter(function (l) { return l.level === lv && l.case === c.id; });
     out.push({ head: c, n: ls.length, dn: ls.filter(function (l) { return D[l.key]; }).length });
-    ls.forEach(function (l, i) { out.push({ l: l, c: c.id, first: i === 0, last: i === ls.length - 1 && !(K.id === 'cases' && c.id !== 'buk' && real.indexOf(c) >= 1) }); });
-    if (K.id !== 'cases' || c.id === 'buk' || real.indexOf(c) < 1 || !F) return;
+    ls.forEach(function (l, i) { out.push({ l: l, c: c.id, first: i === 0, last: i === ls.length - 1 && !(c.id !== 'buk' && real.indexOf(c) >= 1) }); });
+    if (c.id === 'buk' || real.indexOf(c) < 1 || !F) return;
     var k = FC.indexOf(c.id) + 1, boss = c === real[real.length - 1], upto = FC.slice(0, k).filter(function (x) { return real.some(function (r) { return r.id === x; }); });
     var started = ls.some(function (l) { return D[l.key]; }), linesDone = real.filter(function (r) { return IDX.lessons.some(function (l) { return l.level === lv && l.case === r.id && D[l.key]; }); }).length;
-    out.push({ xf: true, boss: boss, k: k, c: c.id, prev: real[real.indexOf(c) - 1].id, cols: upto, pct: boss ? F.boss(lv) : F.tr(lv, k), open: boss ? linesDone >= Math.min(3, real.length) : started });
+    out.push({ xf: true, boss: boss, k: k, c: c.id, prev: real[real.indexOf(c) - 1].id, cols: upto, wk: WK, pct: boss ? F.boss(lv, WK) : F.tr(lv, k, WK), open: boss ? linesDone >= Math.min(3, real.length) : started });
   });
   return out;
 }
@@ -83,21 +83,21 @@ function vMetro() {
   st.forEach(function (x, i) { if (cur >= 0 || x.head) return; if (x.l && canOpen(x.l) && !D[x.l.key]) cur = i; else if (x.xf && x.open && (x.pct || 0) < 70 && s.token) cur = i; });
   var h = '<section class="hero" style="height:220px"><img src="img/' + K.img + '.jpg" alt=""><div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + A.ico('back') + '</a></div>' +
     '<div class="in pad"><span class="d-ru ru t-ru" style="font-size:34px">' + K.ru + '</span><span class="ar meta">' + K.meta + '</span></div></section><div class="pad cs">';
-  h += '<div class="mt"><div class="mt-head"><span class="mt-m ru" aria-hidden="true">М</span><span class="tx"><b class="ar">' + (K.id === 'cases' ? 'خريطة الحالات' : 'خريطة القواعد') + '</b><small class="ar">' + (K.id === 'cases' ? 'كل حالة خط، كل درس محطة، وبين الخطوط محطات تحويل «أنهي حالة؟»' : 'كل موضوع خط، وكل درس محطة. امشي بالترتيب في مستواك') + '</small></span></div>';
+  h += '<div class="mt"><div class="mt-head"><span class="mt-m ru" aria-hidden="true">М</span><span class="tx"><b class="ar">' + (K.id === 'cases' ? 'خريطة الحالات' : 'خريطة القواعد') + '</b><small class="ar">' + (K.id === 'cases' ? 'كل حالة خط، كل درس محطة، وبين الخطوط محطات تحويل «أنهي حالة؟»' : 'كل موضوع خط، كل درس محطة، وبين الخطوط محطات تحويل «ورشة القواعد»') + '</small></span></div>';
   h += '<div class="mt-lv" role="tablist">' + IDX.levels.map(function (L) { var n = IDX.lessons.filter(function (l) { return l.level === L.id; }).length, dn = IDX.lessons.filter(function (l) { return l.level === L.id && D[l.key]; }).length;
     return '<button role="tab" data-mlv="' + L.id + '" class="' + (L.id === lv ? 'on' : '') + '"><span class="ru">' + L.ru + '</span><small class="ar">' + (n ? A.ad(dn) + '/' + A.ad(n) : 'قريب') + '</small></button>'; }).join('') + '</div>';
   if (cur >= 0) { var x = st[cur];
-    h += '<a class="mt-next" href="' + (x.l ? '#' + K.id + '/' + x.l.key : '#forge/' + (x.boss ? 'boss/' + lv : 't/' + lv + '/' + x.k)) + '"><span class="tx"><small class="ar">المحطة الجاية</small>' +
-      (x.l ? '<b class="ru">' + esc(x.l.ru) + '</b>' : '<b class="ar">' + (x.boss ? 'زعيم المستوى' : 'تحويل: أنهي حالة؟') + '</b>') + '</span><span class="btn sm">' + A.G('اركب', 'اركبي') + '</span></a>'; }
+    h += '<a class="mt-next" href="' + (x.l ? '#' + K.id + '/' + x.l.key : '#' + x.wk + '/' + (x.boss ? 'boss/' + lv : 't/' + lv + '/' + x.k)) + '"><span class="tx"><small class="ar">المحطة الجاية</small>' +
+      (x.l ? '<b class="ru">' + esc(x.l.ru) + '</b>' : '<b class="ar">' + (x.boss ? 'زعيم المستوى' : K.id === 'cases' ? 'تحويل: أنهي حالة؟' : 'تحويل: ورشة القواعد') + '</b>') + '</span><span class="btn sm">' + A.G('اركب', 'اركبي') + '</span></a>'; }
   h += '<div class="mt-map" id="mtmap"><div class="mt-train" id="mttrain" aria-hidden="true"><svg viewBox="0 0 24 44"><rect x="2" y="2" width="20" height="40" rx="9" fill="#E9EEF6"/><rect x="5" y="7" width="14" height="9" rx="3" fill="#1B2A4A"/><rect x="5" y="20" width="14" height="5" rx="2" fill="#C2301F"/><circle class="hl" cx="8" cy="38" r="2" fill="#FFE7A3"/><circle class="hl" cx="16" cy="38" r="2" fill="#FFE7A3"/></svg></div>';
   st.forEach(function (x, i) {
     if (x.head) { h += '<div class="mt-lh" style="--lc:' + F_LINE(x.head.id) + '"><span class="mt-badge ru">' + esc(K.id === 'grammar' ? String(IDX.cases.indexOf(x.head) + 1) : x.head.id === 'buk' ? 'Б' : x.head.ru.replace(/́/g, '').slice(0, 1)) + '</span><span><span class="ru">' + esc(x.head.ru) + '</span> <span class="ar">' + esc(x.head.ar) + '</span></span><span class="cnt">' + x.dn + '/' + x.n + '</span></div>'; return; }
     if (x.xf) {
-      var href = s.token ? (x.open ? '#forge/' + (x.boss ? 'boss/' + lv : 't/' + lv + '/' + x.k) : '') : (x.boss ? '' : '#forge/demo');
+      var href = s.token ? (x.open ? '#' + x.wk + '/' + (x.boss ? 'boss/' + lv : 't/' + lv + '/' + x.k) : '') : (x.boss ? '' : '#' + x.wk + '/demo');
       var cols = x.cols.map(function (c, j) { return F_LINE(c) + ' ' + Math.round(j * 100 / x.cols.length) + '% ' + Math.round((j + 1) * 100 / x.cols.length) + '%'; }).join(',');
       h += '<a class="mt-st mt-xf' + (x.boss ? ' boss' : '') + ((x.pct || 0) >= 70 ? ' done' : '') + (i === cur ? ' cur' : '') + (href ? '' : ' lock') + '" data-mt="' + i + '"' + (href ? ' href="' + href + '"' : ' role="link" aria-disabled="true"') + ' style="--lc:' + F_LINE(x.c) + ';--lc2:' + F_LINE(x.c) + ';--cols:' + cols + '">' +
-        '<span class="mt-tr"><span class="mt-dot"><i></i></span></span><span class="mt-sign"><span class="mt-nm"><b class="ar">' + (x.boss ? 'زعيم المستوى: كل الحالات' : 'محطة تحويل: أنهي حالة؟') + '</b><small class="ar">' +
-        (!s.token ? (x.boss ? 'بالكود' : 'جرّب ٥ جمل ببلاش') : !x.open ? (x.boss ? A.G('خلص دروس من ٣ خطوط عشان يفتح', 'خلصي دروس من ٣ خطوط عشان يفتح') : A.G('خلص درس من الخط ده الأول', 'خلصي درس من الخط ده الأول')) : (x.pct ? 'أحسن نتيجة ' + x.pct + '٪' : (x.boss ? '١٥ جملة من كل الحالات' : '١٠ جمل: الحالات اللي فاتت كلها مع بعض'))) + '</small></span>' +
+        '<span class="mt-tr"><span class="mt-dot"><i></i></span></span><span class="mt-sign"><span class="mt-nm"><b class="ar">' + (x.boss ? (K.id === 'cases' ? 'زعيم المستوى: كل الحالات' : 'زعيم المستوى: كل القواعد') : (K.id === 'cases' ? 'محطة تحويل: أنهي حالة؟' : 'محطة تحويل: ورشة القواعد')) + '</b><small class="ar">' +
+        (!s.token ? (x.boss ? 'بالكود' : 'جرّب ٥ جمل ببلاش') : !x.open ? (x.boss ? A.G('خلص دروس من ٣ خطوط عشان يفتح', 'خلصي دروس من ٣ خطوط عشان يفتح') : A.G('خلص درس من الخط ده الأول', 'خلصي درس من الخط ده الأول')) : (x.pct ? 'أحسن نتيجة ' + x.pct + '٪' : (x.boss ? (K.id === 'cases' ? '١٥ جملة من كل الحالات' : '١٥ جملة من كل الموضوعات') : (K.id === 'cases' ? '١٠ جمل: الحالات اللي فاتت كلها مع بعض' : '١٠ جمل: الموضوعات اللي فاتت مع بعض')))) + '</small></span>' +
         (x.pct >= 70 ? '<span class="mt-sc">' + A.ico('star') + '</span>' : href ? '' : '<span class="lk">' + A.ico('lock') + '</span>') + '</span></a>';
       return;
     }

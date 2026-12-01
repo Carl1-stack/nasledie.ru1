@@ -254,7 +254,8 @@ function parse() {
   m = h.match(/^cases(?:\/(.*))?$/); if (m) return { name: 'cases', arg: m[1] || '' };
   m = h.match(/^grammar(?:\/(.*))?$/); if (m) return { name: 'grammar', arg: m[1] || '' };   // Грамма́тика (cases.js, grammar/PLAN.md, 2026-11-23)   // Падежи v2 (cases.js, 2026-11-22)
   if (h === 'course/cases') return { name: 'cases', arg: '' };   // ПДД driving-theory course (pdd.js)
-  m = h.match(/^forge(?:\/(.*))?$/); if (m) return { name: 'forge', arg: m[1] || 'game' };   // «أنهي حالة؟» (forge.js, 2026-12-01)
+  m = h.match(/^forge(?:\/(.*))?$/); if (m) return { name: 'forge', arg: m[1] || 'game' };
+  m = h.match(/^kiln(?:\/(.*))?$/); if (m) return { name: 'kiln', arg: m[1] || 'game' };   // «Гжель · ورشة القواعد» (forge.js)   // «أنهي حالة؟» (forge.js, 2026-12-01)
   if (h === 'album') return { name: 'album', arg: null };
   if (h === 'ask') return { name: 'ask', arg: null };
   m = h.match(/^boss\/(\d+)$/); if (m) return { name: 'boss', arg: +m[1] };
@@ -278,7 +279,7 @@ function render() {
   if (route.name !== 'game' && route.name !== 'boss' && route.name !== 'duel' && GM) { clearTimeout(GM.tt); GM = null; }
   if (route.name !== 'game' && route.name !== 'duel') RNG = Math.random;
   var R = { home: vHome, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
-    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge }[route.name] || vHome;
+    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge, kiln: vKiln }[route.name] || vHome;
   if (route.quiz) LS = { n: route.arg, seg: -1 };
   if (route.xv) LS = { n: route.arg, seg: -2 };   // an old quiz link opens the lesson on its quiz tab
   view.innerHTML = '';
@@ -295,7 +296,7 @@ function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
   var noTabs = route.name === 'welcome' || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask';
   tabs.hidden = noTabs;
-  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', pdd: pddOnly() ? 'home' : 'library' }[route.name];
+  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[route.name];
   tabs.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
   mini.hidden = noTabs || !P.meta || route.name === 'lesson';
   view.className = noTabs ? 'notabs' : (mini.hidden ? 'noplayer' : '');
@@ -315,6 +316,7 @@ function pddOpened() { return !!(S.acc && (S.acc.opened || []).indexOf('pdd:1') 
 function vPdd(arg) { if (window.NPDD) window.NPDD.view(arg); }
 function vCases(arg) { if (window.NCASES) window.NCASES.view(arg); }
 function vForge(arg) { if (window.NFORGE) window.NFORGE.view(arg); else go('#cases'); }
+function vKiln(arg) { if (window.NFORGE) window.NFORGE.kiln(arg); else go('#grammar'); }
 function vGrammar(arg) { if (window.NCASES) window.NCASES.view(arg, 'grammar'); }
 function grammarCard() { return '<a class="gcard hero" href="#grammar" style="margin:10px 0 4px"><span class="ni">' + ico('bulb') + '</span><span class="tx"><span class="ru">Грамма́тика</span><b class="ar">القواعد</b><small class="ar">الفعل، أفعال الحركة، الظرف، الصفة، الأرقام، الجملة: كل نقطة في درس، بالمستويات</small></span>' + ico('back', 'end') + '</a>'; }
 function casesCard() { return '<a class="gcard hero" href="#cases" style="margin:14px 0 4px"><span class="ni">' + ico('book') + '</span><span class="tx"><span class="ru">Падежи́</span><b class="ar">الحالات الإعرابية الست</b><small class="ar">كل استخدام في درس: المبتدئين، وما قبل المتوسط، والمتوسط، وفوق المتوسط</small></span>' + ico('back', 'end') + '</a>'; }
@@ -344,10 +346,10 @@ function vHome() {
   view.innerHTML = h;
 }
 function forgeCard() {   // «خمسة النهارده» (forge.js): for students who finished a case lesson
-  if (!window.NFORGE || !Object.keys(S.cases || {}).length) return '';
+  if (!window.NFORGE || !(Object.keys(S.cases || {}).length || Object.keys(S.grammar || {}).length)) return '';
   var ok = window.NFORGE.dailyDone(), due = window.NFORGE.dueCount();
-  return '<section class="shelf pad"><a class="fg-home' + (ok ? ' ok' : '') + '" href="#forge/daily"><span class="ing" aria-hidden="true"></span><span class="tx"><b class="ar">' + (ok ? 'خمسة النهارده خلصت' : 'أنهي حالة؟ · ٥ جمل النهارده') + '</b><small class="ar">' +
-    (ok ? G('الحدّادة مستنياك بكرة', 'الحدّادة مستنياكي بكرة') : due ? ad(due) + ' جملة من غلطاتك رجعت' : 'سندان، نار، ونهاية الكلمة') + '</small></span>' + ico('back', 'end') + '</a></section>';
+  return '<section class="shelf pad"><a class="fg-home' + (ok ? ' ok' : '') + '" href="#forge/daily"><span class="ing" aria-hidden="true"></span><span class="ing2" aria-hidden="true"></span><span class="tx"><b class="ar">' + (ok ? 'خمسة النهارده خلصت' : '٥ جمل النهارده: حالات وقواعد') + '</b><small class="ar">' +
+    (ok ? G('الورشة مستنياك بكرة', 'الورشة مستنياكي بكرة') : due ? ad(due) + ' جملة من غلطاتك رجعت' : 'الحدّادة وورشة الخزف: قرار، ونهاية الكلمة') + '</small></span>' + ico('back', 'end') + '</a></section>';
 }
 function posters(lv) {
   return IDX.units.map(function (u, i) { if ((u.course || 'a1') !== (lv || 'a1')) return '';
@@ -781,6 +783,7 @@ function vGames() {
     '<p class="ar" style="color:var(--dim);margin:6px 0 14px">' + G('من الدروس اللي فتحتها', 'من الدروس اللي فتحتيها') + ' في مستوى <span class="ru">' + LEVELS.filter(function (x) { return x.id === levelNow(); })[0].ru + '</span>. مفيش قلوب ولا طاقة: الغلطة بتقطع الكومبو بس، والكلمة اللي ' + G('تغلط', 'تغلطي') + ' فيها بترجعلك بكرة.</p>' +
     '<div id="gsocial">' + socialGamesHtml() + '</div>' +
     (window.NFORGE ? '<a class="gcard hero" href="#forge/' + (S.token ? 'game' : 'demo') + '" style="margin-bottom:10px"><span class="ni">' + ico('spark') + '</span><span class="tx"><span class="ru">Ку́зница падеже́й</span><b class="ar">الحدّادة: أنهي حالة؟</b><small class="ar">' + G('اختار الحالة واكتب آخر الكلمة', 'اختاري الحالة واكتبي آخر الكلمة') + (S.forge && S.forge.best ? ' · أعلى ' + ad(S.forge.best) : '') + '</small></span></a>' : '') +
+    (window.NFORGE ? '<a class="gcard hero kl-gcard" href="#kiln/' + (S.token ? 'game' : 'demo') + '" style="margin-bottom:10px"><span class="ni">' + ico('book') + '</span><span class="tx"><span class="ru">Гжель · мастерска́я</span><b class="ar">ورشة القواعد</b><small class="ar">' + G('اختار الطبق الصح واكتب الكلمة', 'اختاري الطبق الصح واكتبي الكلمة') + '</small></span></a>' : '') +
     '<div class="games" id="glist"><p class="ar" style="color:var(--dim)">بيحمّل…</p></div>' +
     '<section class="sec"><h2><span>زعيم الوحدة</span><span class="ru">Босс</span></h2><div class="games">' + bossUnits().map(function (b) {
       var won = (S.boss || {})[b.i];
@@ -1762,7 +1765,7 @@ function isoRu(m) { var pre = '', trail = (m.match(/[\s.,;:!?…]*$/) || [''])[0
   if (core.charAt(0) === '«' && core.indexOf('»') < 0) { pre = '«'; core = core.slice(1); }
   if (core.slice(-1) === '»' && core.indexOf('«') < 0) { core = core.slice(0, -1); trail = '»' + trail; }
   return core ? pre + '<span class="ru">' + core + '</span>' + trail : m; }
-function mix(s) { return esc(s).replace(/«?[Ѐ-ӿ][Ѐ-ӿ́\s.,!?…—\-«»\/]*/g, isoRu); }   // Russian inside Arabic: its own LTR island
+function mix(s) { return esc(s).replace(/(?:«|[‑-](?=[Ѐ-ӿ]))?[Ѐ-ӿ][Ѐ-ӿ́\s.,!?…—‑\-«»\/]*/g, isoRu); }   // an ending «‑ю» keeps its hyphen inside the Russian island (2026-12-01)   // Russian inside Arabic: its own LTR island
 function mixAr(s) { return esc(s).replace(/([؀-ۿ][؀-ۿ\s]*[؀-ۿ]|[؀-ۿ])/g, '<bdi dir="rtl">$1</bdi>'); }
 var QZ = null;
 function quizStartHtml(n, L) {
@@ -2675,7 +2678,7 @@ function saveOffline(n, L, btn) {
 
 /* ---------- cinematic moves between pages (2026-11-21): View Transitions where the phone has them, a soft rise elsewhere ---------- */
 var TAB_ORDER = { home: 0, library: 1, practice: 2, profile: 3 };
-function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', cases: 'library', grammar: 'library', forge: 'practice', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
+function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
 function navRender() {
   var from = route ? route.name : 'home', to = parse().name, a = tabIdx(from), b = tabIdx(to);
   var dir = a >= 0 && b >= 0 && a !== b ? (b > a ? 'fwd' : 'back') : (from === to ? 'same' : 'deep');

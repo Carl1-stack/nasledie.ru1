@@ -155,3 +155,104 @@ span.mt-m,span.mt-badge{box-sizing:border-box;padding-top:1px}
 .mt-m{font-size:19px}.mt-badge{font-size:15px}
 span.mt-code{display:flex;align-items:center;justify-content:center}
 .mt-intro{font:700 10.5px var(--ar);letter-spacing:0;padding:2px 6px;border-radius:999px;border:1px solid var(--lc);min-width:0}
+
+/* ---------- «Гжель · ورشة القواعد»: the Gzhel kiln (forge.js, kind kiln) ---------- */
+.fg.kl{background:radial-gradient(120% 70% at 50% -10%,rgba(120,160,255,.22),transparent 60%),radial-gradient(90% 60% at 50% 115%,rgba(255,170,90,.16),transparent 62%),linear-gradient(180deg,#0C1D4D 0%,#081536 55%,#050D24 100%)}
+.fg.kl .fg-smoke{opacity:0}
+.kl-sky{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;
+  background:radial-gradient(1.2px 1.2px at 12% 18%,#DDE7FF 60%,transparent 61%),radial-gradient(1px 1px at 78% 12%,#DDE7FF 60%,transparent 61%),radial-gradient(1.4px 1.4px at 64% 30%,#C9D8FF 60%,transparent 61%),
+  radial-gradient(1px 1px at 30% 40%,#C9D8FF 60%,transparent 61%),radial-gradient(1.2px 1.2px at 90% 46%,#DDE7FF 60%,transparent 61%)}
+.fg.kl .kl-sky{opacity:.55}
+.fg.kl .fg-tru{color:#9DB8FF}
+.fg.kl .fg-prog i.cur{background:linear-gradient(90deg,#2B5FC9,#9DB8FF);box-shadow:0 0 10px rgba(110,150,255,.7)}
+.fg.kl .fg-prog i.ok{background:#E9EEFF}
+.fg.kl .fg-combo{color:#9DB8FF}.fg.kl .fg-combo b{color:#E9EEFF;text-shadow:0 0 12px rgba(120,160,255,.8)}
+.kl-tag{display:inline-block;font-size:12px;color:#BFD0FF;border:1px solid rgba(157,184,255,.4);border-radius:999px;padding:2px 10px;margin:0 0 8px}
+.fg .kl-tag{color:var(--dim);border-color:var(--line)}.fg.kl .kl-tag{color:#BFD0FF;border-color:rgba(157,184,255,.4)}
+/* the porcelain card */
+.kl-card{background:linear-gradient(180deg,#FBFCFF,#EEF2FB)!important;border:1px solid #C9D6F2!important;color:#13245A;box-shadow:0 22px 50px rgba(0,0,0,.45),inset 0 0 0 6px #fff,inset 0 0 0 7px #D9E3F7!important;position:relative;overflow:hidden}
+.kl-card::before{content:"";position:absolute;inset:-30% -10% auto auto;width:180px;height:180px;border-radius:50%;opacity:.07;background:radial-gradient(circle,#1E4FB8 0 30%,transparent 31%),conic-gradient(from 0deg,#1E4FB8 0 8%,transparent 8% 17%,#1E4FB8 17% 25%,transparent 25% 34%,#1E4FB8 34% 42%,transparent 42% 50%,#1E4FB8 50% 58%,transparent 58% 67%,#1E4FB8 67% 75%,transparent 75% 84%,#1E4FB8 84% 92%,transparent 92%);pointer-events:none}
+.kl-card .fg-sent{color:#13245A}.kl-card .fg-ctx{color:#5A6B95}.kl-card .fg-ar{color:#41528A}
+/* the soft clay */
+.kl-clay{display:inline-flex;align-items:baseline;gap:6px;margin:0 4px;padding:2px 12px 4px;border-radius:12px;color:#5A4A3A;position:relative;
+  background:radial-gradient(120% 140% at 30% 20%,#FFFDF8,#E8DFD2 70%,#D9CDBD);box-shadow:inset 0 -3px 6px rgba(120,95,60,.25),0 6px 14px rgba(19,36,90,.18);animation:klBreath 2.6s ease-in-out infinite}
+.kl-clay .kl-gap{font:800 20px var(--ar);color:#8C7B66;padding:0 10px}
+@keyframes klBreath{50%{transform:translateY(-1px) scale(1.015)}}
+.kl-clay.fg-fly{z-index:60}
+/* the painted plates */
+.kl-plates{display:grid;gap:12px;margin:4px 0 0;transition:opacity .4s,transform .4s,max-height .5s;max-height:600px}
+.kl-plates.n2{grid-template-columns:repeat(2,1fr)}.kl-plates.n3{grid-template-columns:repeat(3,1fr)}.kl-plates.n4{grid-template-columns:repeat(2,1fr)}
+.kl-plates.away{opacity:.25;transform:scale(.94);pointer-events:none;max-height:0;overflow:hidden;margin:0}
+.kl-plate{position:relative;border:0;padding:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#F1F5FF 55%,#DCE5F8);cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 -6px 12px rgba(30,79,184,.12),inset 0 4px 8px rgba(255,255,255,.9);display:grid;place-items:center;color:#13245A;
+  animation:klIn .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d);transition:transform .18s,box-shadow .3s,filter .4s,opacity .4s}
+@keyframes klIn{from{opacity:0;transform:translateY(16px) rotate(-6deg) scale(.9)}to{opacity:1;transform:none}}
+.kl-plate:active{transform:scale(.96)}
+.kl-paint{position:absolute;inset:6%;width:88%;height:88%;pointer-events:none}
+.kl-paint .rim{fill:none;stroke:#1E4FB8;stroke-width:3.2}.kl-paint .rim2{fill:none;stroke:#1E4FB8;stroke-width:.9;stroke-dasharray:2 3;opacity:.7}
+.kl-paint .fl{fill:#1E4FB8;opacity:.13}.kl-paint .lv{fill:#1E4FB8;opacity:.1}
+.kl-pt{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 14%;text-align:center}
+.kl-pru{font:800 17px/1.15 var(--ru);color:#13245A;text-align:center;word-break:break-word}
+.kl-par{font-size:11.5px;line-height:1.35;color:#3E5292;text-align:center}
+.kl-plates.n2 .kl-pru{font-size:19px}.kl-plates.n2 .kl-par{font-size:12.5px}
+.kl-plate.crack{filter:grayscale(1) brightness(.7);opacity:.55;transform:rotate(-4deg) scale(.95);cursor:default}
+.kl-plate.crack::after{content:"";position:absolute;inset:10%;background:linear-gradient(115deg,transparent 46%,#5A6478 47%,transparent 49%),linear-gradient(35deg,transparent 52%,#5A6478 53%,transparent 55%);pointer-events:none;border-radius:50%}
+.kl-plate.glow{box-shadow:0 0 0 3px #9DB8FF,0 0 36px rgba(110,150,255,.85),inset 0 -6px 12px rgba(30,79,184,.18)}
+.kl-plate.glow .kl-paint .fl,.kl-plate.glow .kl-paint .lv{opacity:.5;transition:opacity .5s}
+.kl-plate.fade{opacity:.3;transform:scale(.92)}
+.kl-plate.press{animation:klPress .38s ease-out}
+@keyframes klPress{40%{transform:scale(.93)}100%{transform:none}}
+.fg.kl .fg-hint{border-color:rgba(157,184,255,.45);color:#DDE7FF}
+.kl-ar.hit{animation:fgHit .45s cubic-bezier(.2,1.6,.4,1)}
+/* fired: glazed porcelain + the cobalt bloom */
+.kl-glaze{position:relative;display:inline-block;margin:0 6px;padding:0 8px;color:#1E4FB8;font-weight:800}
+.kl-glaze .ru{position:relative;z-index:1;text-shadow:0 1px 0 #fff}
+.kl-glaze::after{content:"";position:absolute;inset:-2px -4px;border-radius:10px;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.95) 45%,transparent 60%);background-size:250% 100%;animation:klShine 1.1s .25s ease-out both;pointer-events:none;z-index:2}
+@keyframes klShine{from{background-position:120% 0}to{background-position:-60% 0}}
+.kl-bloom{position:absolute;left:50%;top:50%;width:150%;height:auto;transform:translate(-50%,-50%);z-index:0;pointer-events:none;overflow:visible}
+.kl-bloom path{fill:none;stroke:#1E4FB8;stroke-width:1.6;stroke-linecap:round;opacity:.55;stroke-dasharray:320;stroke-dashoffset:320;animation:klDraw 1.2s .15s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes klDraw{to{stroke-dashoffset:0}}
+.kl-glaze.craze{color:#5A6478}.kl-glaze.craze .kl-bloom{display:none}
+.kl-glaze.craze::before{content:"";position:absolute;inset:-2px -6px;background:linear-gradient(120deg,transparent 40%,#7D879B 41%,transparent 43%),linear-gradient(60deg,transparent 55%,#7D879B 56%,transparent 58%),linear-gradient(170deg,transparent 30%,#7D879B 31%,transparent 33%);opacity:.8;z-index:2;pointer-events:none}
+.kl-glaze.craze .ru{text-decoration:line-through;text-decoration-color:rgba(125,135,155,.6)}
+.kl-glaze.craze + *{}
+.kl-type{background:linear-gradient(180deg,rgba(20,40,100,.92),rgba(8,20,54,.95))!important;border-color:rgba(157,184,255,.35)!important}
+.kl-type .fg-stem{color:#9DB8FF;text-shadow:0 0 10px rgba(120,160,255,.6)}
+.kl-type .fg-typed{border-bottom-color:rgba(157,184,255,.8)}.kl-type .fg-typed .cur{background:#9DB8FF}
+.kl-fb.ok b{color:#DDE7FF}.fg.kl .fg-why>span{color:#9DB8FF}
+.kl-fb .fg-ar{color:#BFD0FF;margin:6px 0 0}
+.kl-dust{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
+.fg.kl .fg-ring{background:radial-gradient(closest-side,#081536 78%,transparent 80% 100%),conic-gradient(#9DB8FF calc(var(--p)*1%),rgba(242,236,225,.1) 0);box-shadow:0 0 40px rgba(110,150,255,.25)}
+.fg.kl .fg-ring b{color:#E9EEFF}
+@media (prefers-reduced-motion:reduce){.kl-clay,.kl-plate,.kl-bloom path,.kl-glaze::after{animation:none}.kl-bloom path{stroke-dashoffset:0}}
+/* home card when the daily 5 mixes both workshops */
+.fg-home .ing2{flex:none;width:24px;height:24px;border-radius:50%;margin-inline-start:-18px;background:radial-gradient(circle at 35% 30%,#fff,#DCE5F8);box-shadow:0 0 0 2px #1E4FB8 inset,0 4px 10px rgba(0,0,0,.35)}
+.kl-oven{position:fixed;left:50%;bottom:calc(var(--tabs) + var(--safe-b) - 6px);width:min(360px,96vw);transform:translateX(-50%);pointer-events:none;z-index:1;opacity:0;transition:opacity .6s}
+.fg.kl .kl-oven{opacity:.9}
+.kl-oven svg{display:block;width:100%;height:auto}
+.kl-oven .body{fill:#0E2266;stroke:#2B5FC9;stroke-width:2}.kl-oven .tile{fill:none;stroke:rgba(157,184,255,.35);stroke-width:1.2;stroke-dasharray:3 5}
+.kl-oven .mouth{fill:#06102A;stroke:#9DB8FF;stroke-width:2}.kl-oven .orn{fill:#9DB8FF;opacity:.55}
+.kl-oven .fire{opacity:.55;transform-origin:160px 136px;animation:klFire 2.4s ease-in-out infinite alternate}
+@keyframes klFire{from{opacity:.4;transform:scale(.92)}to{opacity:.7;transform:scale(1.05)}}
+.kl-oven.flare .fire{animation:klFlare 1.3s ease-out}
+@keyframes klFlare{0%{opacity:.6;transform:scale(1)}25%{opacity:1;transform:scale(1.6,1.4)}100%{opacity:.55;transform:scale(1)}}
+.kl-oven.dim .fire{animation:klDim 1s ease-out}
+@keyframes klDim{30%{opacity:.15}100%{opacity:.5}}
+.fg.kl #fgb{padding-bottom:calc(var(--tabs) + 150px + var(--safe-b))}
+@media (prefers-reduced-motion:reduce){.kl-oven .fire{animation:none}}
+/* plate size: three across on a phone, never bigger than a real saucer */
+.kl-plate{width:100%;max-width:142px;justify-self:center}
+.kl-plates.n2,.kl-plates.n4{grid-template-columns:repeat(2,minmax(0,142px));justify-content:center;column-gap:22px}
+.kl-plates.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kl-oven{width:min(300px,82vw)}
+.fg.kl .kl-oven{opacity:.75}
+.kl-pru{word-break:normal;overflow-wrap:normal;hyphens:none}
+.kl-pru.lg{font-size:14px}.kl-pru.xl{font-size:12px;line-height:1.2}
+.kl-plates.n2 .kl-pru.lg{font-size:15px}
+.kl-bloom{width:calc(100% + 56px);height:calc(100% + 26px)}
+.kl-bloom path{stroke-width:1.8;opacity:.7}
+/* a wrong answer: the sentence shows the RIGHT form, unglazed (matte cobalt), with a fine crazing — never crossed out */
+.kl-glaze.craze{color:#3D5FA8}
+.kl-glaze.craze .ru{text-decoration:none}
+.kl-glaze.craze::before{opacity:.28}
+.kl-glaze.craze::after{animation:none;background:none}
