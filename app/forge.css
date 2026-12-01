@@ -91,7 +91,7 @@
   linear-gradient(180deg,#0B1222,#070B15);position:relative;overflow:hidden;border-top:1px solid rgba(214,168,90,.18)}
 .mt::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px)}
 .mt-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;position:relative}
-.mt-m{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#C2301F;color:#fff;font:800 20px var(--ru);box-shadow:0 0 0 2px #fff inset,0 4px 14px rgba(194,48,31,.45)}
+.mt-m,span.mt-m{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:0;background:#C2301F;color:#fff;font:800 20px var(--ru);box-shadow:0 0 0 2px #fff inset,0 4px 14px rgba(194,48,31,.45)}
 .mt-head .tx{flex:1}.mt-head b{display:block;font-size:16px}.mt-head small{color:var(--dim)}
 .mt-lv{display:flex;gap:6px;margin:0 0 14px;position:relative;overflow-x:auto;scrollbar-width:none}
 .mt-lv button{flex:1;min-width:64px;border:1px solid rgba(242,236,225,.16);background:rgba(242,236,225,.04);color:var(--fg);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:0}
@@ -104,7 +104,7 @@
 .mt-map{position:relative}
 .mt-line{position:relative;margin:0 0 2px}
 .mt-lh{display:flex;align-items:center;gap:10px;padding:10px 0 6px;position:relative}
-.mt-badge{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lc);display:grid;place-items:center;font:800 14px var(--ru);color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+span.mt-badge,.mt-badge{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lc);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:0;font:800 14px var(--ru);color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .mt-lh .ru{font:700 15px var(--ru);letter-spacing:.02em}.mt-lh .ar{color:var(--dim);font-size:13px}
 .mt-lh .cnt{margin-inline-start:auto;font:700 12px var(--ru);color:var(--dim)}
 /* a station row: the track column on the reading-start side, the sign next to it */
@@ -149,3 +149,9 @@
 .fg-home .ing{flex:none;width:46px;height:30px;border-radius:8px;background:linear-gradient(180deg,#FFE7A3,#FF6A1F 70%,#C2301F);box-shadow:0 0 16px rgba(255,110,30,.8);animation:fgHeat 1.6s ease-in-out infinite alternate}
 .fg-home.ok .ing{background:linear-gradient(180deg,#FFF3C8,#D6A85A);box-shadow:0 0 12px rgba(214,168,90,.6);animation:none}
 .fg-home .tx{flex:1}.fg-home b{display:block}.fg-home small{color:var(--dim)}
+
+/* letters inside the round badges: optically centred (Montserrat capitals sit a little high); «span.» beats app.css «span.ru{display:inline}» */
+span.mt-m,span.mt-badge{box-sizing:border-box;padding-top:1px}
+.mt-m{font-size:19px}.mt-badge{font-size:15px}
+span.mt-code{display:flex;align-items:center;justify-content:center}
+.mt-intro{font:700 10.5px var(--ar);letter-spacing:0;padding:2px 6px;border-radius:999px;border:1px solid var(--lc);min-width:0}

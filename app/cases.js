@@ -103,7 +103,7 @@ function vMetro() {
     }
     var l = x.l, open = canOpen(l), d = D[l.key];
     h += '<a class="mt-st' + (x.first ? ' first' : '') + (x.last ? ' last' : '') + (d ? ' done' : '') + (i === cur ? ' cur' : '') + (open ? '' : ' lock') + '" data-mt="' + i + '" href="' + (open ? '#' + K.id + '/' + l.key : '#unlock/0') + '" style="--lc:' + F_LINE(x.c) + '">' +
-      '<span class="mt-tr"><span class="mt-dot"></span></span><span class="mt-sign"><span class="mt-code ru">' + esc(l.code === '0' ? '•' : l.code) + '</span><span class="mt-nm"><span class="ru">' + esc(l.ru) + '</span><span class="ar">' + esc(l.ar) + '</span></span>' +
+      '<span class="mt-tr"><span class="mt-dot"></span></span><span class="mt-sign">' + (l.code === '0' ? '<span class="mt-code mt-intro ar">مقدمة</span>' : '<span class="mt-code ru">' + esc(l.code) + '</span>') + '<span class="mt-nm"><span class="ru">' + esc(l.ru) + '</span><span class="ar">' + esc(l.ar) + '</span></span>' +
       (open ? (d ? '<span class="mt-sc ru">' + d + '%</span>' : (l.free ? '<span class="cs-free ar">ببلاش</span>' : '')) : '<span class="lk">' + A.ico('lock') + '</span>') + '</span></a>';
   });
   h += '</div><button class="mt-list" data-mtlist="1">' + A.G('اعرض القايمة العادية', 'اعرضي القايمة العادية') + '</button></div>';
@@ -121,11 +121,14 @@ function metroMotion(cur) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var r = e.target; setTimeout(function () { r.style.setProperty('--draw', 1); }, (rows.indexOf(r) % 8) * 70); io.unobserve(r); } }); }, { rootMargin: '0px 0px -10% 0px' });
     rows.forEach(function (r) { io.observe(r); }); try { sessionStorage.setItem('mtdraw', '1'); } catch (e) {}
   }
-  var target = map.querySelector('[data-mt="' + cur + '"]') || rows[0]; if (!target) return;
-  var y = target.offsetTop + target.offsetHeight / 2 - 22;
-  if (A.RM) { tr.style.top = y + 'px'; return; }
-  requestAnimationFrame(function () { requestAnimationFrame(function () { tr.style.top = y + 'px'; }); });
+  var target = map.querySelector('[data-mt="' + cur + '"]') || map.querySelector('.mt-st.done:last-of-type') || rows[0]; if (!target) return;
+  var place = function () { if (!document.body.contains(target)) return; var dot = target.querySelector('.mt-dot'), mr = map.getBoundingClientRect(), dr = (dot || target).getBoundingClientRect();
+    tr.style.top = Math.round(dr.top + dr.height / 2 - mr.top - 22) + 'px'; };   // measured from the station's own dot (fonts and wrapping change row heights)
+  if (A.RM) { place(); } else requestAnimationFrame(function () { requestAnimationFrame(place); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(place, 60); });
+  window.removeEventListener('resize', MT_RS); MT_RS = function () { place(); }; window.addEventListener('resize', MT_RS);
 }
+var MT_RS = function () {};
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-mlv]'); if (b) { MLV = b.dataset.mlv; vMetro(); return; }
   if (e.target.closest('[data-mtlist]')) { S().csList = 1; A.save(); vMap(); return; }
