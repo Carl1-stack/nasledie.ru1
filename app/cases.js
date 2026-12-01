@@ -68,8 +68,8 @@ function stationsOf(lv) {
   lines.forEach(function (c, ci) {
     var ls = IDX.lessons.filter(function (l) { return l.level === lv && l.case === c.id; });
     out.push({ head: c, n: ls.length, dn: ls.filter(function (l) { return D[l.key]; }).length });
-    ls.forEach(function (l, i) { out.push({ l: l, c: c.id, first: i === 0, last: i === ls.length - 1 && !(c.id !== 'buk' && real.indexOf(c) >= 1) }); });
-    if (c.id === 'buk' || real.indexOf(c) < 1 || !F) return;
+    ls.forEach(function (l, i) { out.push({ l: l, c: c.id, first: i === 0, last: i === ls.length - 1 && !(K.id === 'cases' && c.id !== 'buk' && real.indexOf(c) >= 1) }); });
+    if (K.id !== 'cases' || c.id === 'buk' || real.indexOf(c) < 1 || !F) return;
     var k = FC.indexOf(c.id) + 1, boss = c === real[real.length - 1], upto = FC.slice(0, k).filter(function (x) { return real.some(function (r) { return r.id === x; }); });
     var started = ls.some(function (l) { return D[l.key]; }), linesDone = real.filter(function (r) { return IDX.lessons.some(function (l) { return l.level === lv && l.case === r.id && D[l.key]; }); }).length;
     out.push({ xf: true, boss: boss, k: k, c: c.id, prev: real[real.indexOf(c) - 1].id, cols: upto, pct: boss ? F.boss(lv) : F.tr(lv, k), open: boss ? linesDone >= Math.min(3, real.length) : started });
@@ -83,7 +83,7 @@ function vMetro() {
   st.forEach(function (x, i) { if (cur >= 0 || x.head) return; if (x.l && canOpen(x.l) && !D[x.l.key]) cur = i; else if (x.xf && x.open && (x.pct || 0) < 70 && s.token) cur = i; });
   var h = '<section class="hero" style="height:220px"><img src="img/' + K.img + '.jpg" alt=""><div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + A.ico('back') + '</a></div>' +
     '<div class="in pad"><span class="d-ru ru t-ru" style="font-size:34px">' + K.ru + '</span><span class="ar meta">' + K.meta + '</span></div></section><div class="pad cs">';
-  h += '<div class="mt"><div class="mt-head"><span class="mt-m ru" aria-hidden="true">М</span><span class="tx"><b class="ar">خريطة الحالات</b><small class="ar">كل حالة خط، كل درس محطة، وبين الخطوط محطات تحويل «أنهي حالة؟»</small></span></div>';
+  h += '<div class="mt"><div class="mt-head"><span class="mt-m ru" aria-hidden="true">М</span><span class="tx"><b class="ar">' + (K.id === 'cases' ? 'خريطة الحالات' : 'خريطة القواعد') + '</b><small class="ar">' + (K.id === 'cases' ? 'كل حالة خط، كل درس محطة، وبين الخطوط محطات تحويل «أنهي حالة؟»' : 'كل موضوع خط، وكل درس محطة. امشي بالترتيب في مستواك') + '</small></span></div>';
   h += '<div class="mt-lv" role="tablist">' + IDX.levels.map(function (L) { var n = IDX.lessons.filter(function (l) { return l.level === L.id; }).length, dn = IDX.lessons.filter(function (l) { return l.level === L.id && D[l.key]; }).length;
     return '<button role="tab" data-mlv="' + L.id + '" class="' + (L.id === lv ? 'on' : '') + '"><span class="ru">' + L.ru + '</span><small class="ar">' + (n ? A.ad(dn) + '/' + A.ad(n) : 'قريب') + '</small></button>'; }).join('') + '</div>';
   if (cur >= 0) { var x = st[cur];
@@ -91,7 +91,7 @@ function vMetro() {
       (x.l ? '<b class="ru">' + esc(x.l.ru) + '</b>' : '<b class="ar">' + (x.boss ? 'زعيم المستوى' : 'تحويل: أنهي حالة؟') + '</b>') + '</span><span class="btn sm">' + A.G('اركب', 'اركبي') + '</span></a>'; }
   h += '<div class="mt-map" id="mtmap"><div class="mt-train" id="mttrain" aria-hidden="true"><svg viewBox="0 0 24 44"><rect x="2" y="2" width="20" height="40" rx="9" fill="#E9EEF6"/><rect x="5" y="7" width="14" height="9" rx="3" fill="#1B2A4A"/><rect x="5" y="20" width="14" height="5" rx="2" fill="#C2301F"/><circle class="hl" cx="8" cy="38" r="2" fill="#FFE7A3"/><circle class="hl" cx="16" cy="38" r="2" fill="#FFE7A3"/></svg></div>';
   st.forEach(function (x, i) {
-    if (x.head) { h += '<div class="mt-lh" style="--lc:' + F_LINE(x.head.id) + '"><span class="mt-badge ru">' + esc(x.head.id === 'buk' ? 'Б' : x.head.ru.slice(0, 1)) + '</span><span><span class="ru">' + esc(x.head.ru) + '</span> <span class="ar">' + esc(x.head.ar) + '</span></span><span class="cnt">' + x.dn + '/' + x.n + '</span></div>'; return; }
+    if (x.head) { h += '<div class="mt-lh" style="--lc:' + F_LINE(x.head.id) + '"><span class="mt-badge ru">' + esc(K.id === 'grammar' ? String(IDX.cases.indexOf(x.head) + 1) : x.head.id === 'buk' ? 'Б' : x.head.ru.replace(/́/g, '').slice(0, 1)) + '</span><span><span class="ru">' + esc(x.head.ru) + '</span> <span class="ar">' + esc(x.head.ar) + '</span></span><span class="cnt">' + x.dn + '/' + x.n + '</span></div>'; return; }
     if (x.xf) {
       var href = s.token ? (x.open ? '#forge/' + (x.boss ? 'boss/' + lv : 't/' + lv + '/' + x.k) : '') : (x.boss ? '' : '#forge/demo');
       var cols = x.cols.map(function (c, j) { return F_LINE(c) + ' ' + Math.round(j * 100 / x.cols.length) + '% ' + Math.round((j + 1) * 100 / x.cols.length) + '%'; }).join(',');
@@ -112,7 +112,9 @@ function vMetro() {
   view().innerHTML = h + '</div>';
   metroMotion(cur);
 }
-function F_LINE(c) { return (window.NFORGE && window.NFORGE.LINE[c]) || '#8D96A6'; }
+var G_LINE = { gl: '#D6342B', dv: '#2E9A4E', nar: '#1F7FC4', pril: '#24A8E0', mest: '#8A5A33', chis: '#E07B1F', sint: '#8E3FA8', slov: '#E3B505' };   // grammar series: Moscow metro lines 1–8
+function listPref(v) { var s = S(), o = typeof s.csList === 'object' && s.csList ? s.csList : {}; o[K.id] = v; s.csList = o; A.save(); }   // map or list, per course
+function F_LINE(c) { return G_LINE[c] && K.id === 'grammar' ? G_LINE[c] : (window.NFORGE && window.NFORGE.LINE[c]) || '#8D96A6'; }
 function metroMotion(cur) {
   var map = document.getElementById('mtmap'), tr = document.getElementById('mttrain'); if (!map || !tr) return;
   var rows = [].slice.call(map.querySelectorAll('.mt-st')), seen = sessionStorage.getItem('mtdraw');
@@ -131,8 +133,8 @@ function metroMotion(cur) {
 var MT_RS = function () {};
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-mlv]'); if (b) { MLV = b.dataset.mlv; vMetro(); return; }
-  if (e.target.closest('[data-mtlist]')) { S().csList = 1; A.save(); vMap(); return; }
-  if (e.target.closest('[data-mtmap]')) { S().csList = 0; A.save(); vMetro(); }
+  if (e.target.closest('[data-mtlist]')) { listPref(1); vMap(); return; }
+  if (e.target.closest('[data-mtmap]')) { listPref(0); vMetro(); }
 });
 
 /* ---------- the map: level chapters → cases → lessons ---------- */
@@ -141,7 +143,7 @@ function vMap() {
   var h = '<section class="hero" style="height:250px"><img src="img/' + K.img + '.jpg" alt=""><div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + A.ico('back') + '</a></div>' +
     '<div class="in pad"><span class="d-ru ru t-ru" style="font-size:34px">' + K.ru + '</span><span class="ar meta">' + K.meta + '</span></div></section><div class="pad cs">';
   h += '<p class="ar cs-intro">' + A.G(K.intro[0], K.intro[1]) + '</p>';
-  if (K.id === 'cases' && window.NFORGE) h += '<button class="btn ghost sm" data-mtmap="1" style="margin:0 0 12px">' + A.G('اعرض خريطة المترو', 'اعرضي خريطة المترو') + '</button>';
+  h += '<button class="btn ghost sm" data-mtmap="1" style="margin:0 0 12px">' + A.G('اعرض خريطة المترو', 'اعرضي خريطة المترو') + '</button>';
   IDX.levels.forEach(function (L) {
     var ls = IDX.lessons.filter(function (l) { return l.level === L.id; });
     var dn = ls.filter(function (l) { return D[l.key]; }).length;
@@ -416,7 +418,7 @@ function route(arg) {
   view().innerHTML = '<div class="page pad"><p class="ar" style="color:var(--dim)">بيحمّل…</p></div>';
   loadIdx().then(function () {
     var p = String(arg || '').split('/');
-    if (!p[0]) { if (K.id === 'cases' && window.NFORGE && !S().csList) vMetro(); else vMap(); return; }
+    if (!p[0]) { if (!(S().csList || {})[K.id] && S().csList !== 1) vMetro(); else vMap(); return; }
     var l = IDX.lessons.filter(function (x) { return x.key === p[0]; })[0];
     if (!l) { vMap(); return; }
     if (!canOpen(l)) { location.hash = '#unlock/0'; return; }
