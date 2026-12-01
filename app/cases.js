@@ -57,12 +57,88 @@ function loadLesson(l) {
 function done() { var s = S(); return s[K.done] || (s[K.done] = {}); }
 function view() { return document.getElementById('view'); }
 
+/* ---------- the metro map (teacher, 2026-12-01: "a decent cinematic map" → chose the Moscow metro): one map per level; every case is
+   a line in its metro colour, every lesson a station; after each line (from the 2nd) a white transfer station «أنهي حالة؟» mixes every
+   case so far (forge.js), and the level ends at the boss. Finished stations turn gold, the train glides to the next station.
+   The old chapter list stays one tap away («القايمة»). Grammar keeps the list. ---------- */
+var MLV = null;
+function stationsOf(lv) {
+  var D = done(), out = [], F = window.NFORGE, lines = IDX.cases.filter(function (c) { return IDX.lessons.some(function (l) { return l.level === lv && l.case === c.id; }); });
+  var real = lines.filter(function (c) { return c.id !== 'buk'; }), FC = ['im', 'vin', 'pr', 'rod', 'dat', 'tv'];
+  lines.forEach(function (c, ci) {
+    var ls = IDX.lessons.filter(function (l) { return l.level === lv && l.case === c.id; });
+    out.push({ head: c, n: ls.length, dn: ls.filter(function (l) { return D[l.key]; }).length });
+    ls.forEach(function (l, i) { out.push({ l: l, c: c.id, first: i === 0, last: i === ls.length - 1 && !(c.id !== 'buk' && real.indexOf(c) >= 1) }); });
+    if (c.id === 'buk' || real.indexOf(c) < 1 || !F) return;
+    var k = FC.indexOf(c.id) + 1, boss = c === real[real.length - 1], upto = FC.slice(0, k).filter(function (x) { return real.some(function (r) { return r.id === x; }); });
+    var started = ls.some(function (l) { return D[l.key]; }), linesDone = real.filter(function (r) { return IDX.lessons.some(function (l) { return l.level === lv && l.case === r.id && D[l.key]; }); }).length;
+    out.push({ xf: true, boss: boss, k: k, c: c.id, prev: real[real.indexOf(c) - 1].id, cols: upto, pct: boss ? F.boss(lv) : F.tr(lv, k), open: boss ? linesDone >= Math.min(3, real.length) : started });
+  });
+  return out;
+}
+function vMetro() {
+  var lv = MLV || A.levelNow(), D = done(), F = window.NFORGE, s = S();
+  if (!IDX.levels.some(function (x) { return x.id === lv; })) lv = 'a1';
+  var st = stationsOf(lv), cur = -1;
+  st.forEach(function (x, i) { if (cur >= 0 || x.head) return; if (x.l && canOpen(x.l) && !D[x.l.key]) cur = i; else if (x.xf && x.open && (x.pct || 0) < 70 && s.token) cur = i; });
+  var h = '<section class="hero" style="height:220px"><img src="img/' + K.img + '.jpg" alt=""><div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + A.ico('back') + '</a></div>' +
+    '<div class="in pad"><span class="d-ru ru t-ru" style="font-size:34px">' + K.ru + '</span><span class="ar meta">' + K.meta + '</span></div></section><div class="pad cs">';
+  h += '<div class="mt"><div class="mt-head"><span class="mt-m ru" aria-hidden="true">М</span><span class="tx"><b class="ar">خريطة الحالات</b><small class="ar">كل حالة خط، كل درس محطة، وبين الخطوط محطات تحويل «أنهي حالة؟»</small></span></div>';
+  h += '<div class="mt-lv" role="tablist">' + IDX.levels.map(function (L) { var n = IDX.lessons.filter(function (l) { return l.level === L.id; }).length, dn = IDX.lessons.filter(function (l) { return l.level === L.id && D[l.key]; }).length;
+    return '<button role="tab" data-mlv="' + L.id + '" class="' + (L.id === lv ? 'on' : '') + '"><span class="ru">' + L.ru + '</span><small class="ar">' + (n ? A.ad(dn) + '/' + A.ad(n) : 'قريب') + '</small></button>'; }).join('') + '</div>';
+  if (cur >= 0) { var x = st[cur];
+    h += '<a class="mt-next" href="' + (x.l ? '#' + K.id + '/' + x.l.key : '#forge/' + (x.boss ? 'boss/' + lv : 't/' + lv + '/' + x.k)) + '"><span class="tx"><small class="ar">المحطة الجاية</small>' +
+      (x.l ? '<b class="ru">' + esc(x.l.ru) + '</b>' : '<b class="ar">' + (x.boss ? 'زعيم المستوى' : 'تحويل: أنهي حالة؟') + '</b>') + '</span><span class="btn sm">' + A.G('اركب', 'اركبي') + '</span></a>'; }
+  h += '<div class="mt-map" id="mtmap"><div class="mt-train" id="mttrain" aria-hidden="true"><svg viewBox="0 0 24 44"><rect x="2" y="2" width="20" height="40" rx="9" fill="#E9EEF6"/><rect x="5" y="7" width="14" height="9" rx="3" fill="#1B2A4A"/><rect x="5" y="20" width="14" height="5" rx="2" fill="#C2301F"/><circle class="hl" cx="8" cy="38" r="2" fill="#FFE7A3"/><circle class="hl" cx="16" cy="38" r="2" fill="#FFE7A3"/></svg></div>';
+  st.forEach(function (x, i) {
+    if (x.head) { h += '<div class="mt-lh" style="--lc:' + F_LINE(x.head.id) + '"><span class="mt-badge ru">' + esc(x.head.id === 'buk' ? 'Б' : x.head.ru.slice(0, 1)) + '</span><span><span class="ru">' + esc(x.head.ru) + '</span> <span class="ar">' + esc(x.head.ar) + '</span></span><span class="cnt">' + x.dn + '/' + x.n + '</span></div>'; return; }
+    if (x.xf) {
+      var href = s.token ? (x.open ? '#forge/' + (x.boss ? 'boss/' + lv : 't/' + lv + '/' + x.k) : '') : (x.boss ? '' : '#forge/demo');
+      var cols = x.cols.map(function (c, j) { return F_LINE(c) + ' ' + Math.round(j * 100 / x.cols.length) + '% ' + Math.round((j + 1) * 100 / x.cols.length) + '%'; }).join(',');
+      h += '<a class="mt-st mt-xf' + (x.boss ? ' boss' : '') + ((x.pct || 0) >= 70 ? ' done' : '') + (i === cur ? ' cur' : '') + (href ? '' : ' lock') + '" data-mt="' + i + '"' + (href ? ' href="' + href + '"' : ' role="link" aria-disabled="true"') + ' style="--lc:' + F_LINE(x.c) + ';--lc2:' + F_LINE(x.c) + ';--cols:' + cols + '">' +
+        '<span class="mt-tr"><span class="mt-dot"><i></i></span></span><span class="mt-sign"><span class="mt-nm"><b class="ar">' + (x.boss ? 'زعيم المستوى: كل الحالات' : 'محطة تحويل: أنهي حالة؟') + '</b><small class="ar">' +
+        (!s.token ? (x.boss ? 'بالكود' : 'جرّب ٥ جمل ببلاش') : !x.open ? (x.boss ? A.G('خلص دروس من ٣ خطوط عشان يفتح', 'خلصي دروس من ٣ خطوط عشان يفتح') : A.G('خلص درس من الخط ده الأول', 'خلصي درس من الخط ده الأول')) : (x.pct ? 'أحسن نتيجة ' + x.pct + '٪' : (x.boss ? '١٥ جملة من كل الحالات' : '١٠ جمل: الحالات اللي فاتت كلها مع بعض'))) + '</small></span>' +
+        (x.pct >= 70 ? '<span class="mt-sc">' + A.ico('star') + '</span>' : href ? '' : '<span class="lk">' + A.ico('lock') + '</span>') + '</span></a>';
+      return;
+    }
+    var l = x.l, open = canOpen(l), d = D[l.key];
+    h += '<a class="mt-st' + (x.first ? ' first' : '') + (x.last ? ' last' : '') + (d ? ' done' : '') + (i === cur ? ' cur' : '') + (open ? '' : ' lock') + '" data-mt="' + i + '" href="' + (open ? '#' + K.id + '/' + l.key : '#unlock/0') + '" style="--lc:' + F_LINE(x.c) + '">' +
+      '<span class="mt-tr"><span class="mt-dot"></span></span><span class="mt-sign"><span class="mt-code ru">' + esc(l.code === '0' ? '•' : l.code) + '</span><span class="mt-nm"><span class="ru">' + esc(l.ru) + '</span><span class="ar">' + esc(l.ar) + '</span></span>' +
+      (open ? (d ? '<span class="mt-sc ru">' + d + '%</span>' : (l.free ? '<span class="cs-free ar">ببلاش</span>' : '')) : '<span class="lk">' + A.ico('lock') + '</span>') + '</span></a>';
+  });
+  h += '</div><button class="mt-list" data-mtlist="1">' + A.G('اعرض القايمة العادية', 'اعرضي القايمة العادية') + '</button></div>';
+  if ((IDX.reviews || []).length) h += '<section class="sec" style="margin-top:18px"><h2><span>مراجعة شاملة (حالتين في كل درس)</span><span class="ru">Повторе́ние</span></h2><div class="links">' +
+    IDX.reviews.map(function (r) { return '<a class="lrow" href="' + A.oldCase(r.n) + '">' + A.ico('book') + '<span class="tx"><b>' + esc(r.ar) + '</b><small class="ru">' + esc(r.ru) + '</small></span>' + A.ico('back', 'end') + '</a>'; }).join('') + '</div></section>';
+  view().innerHTML = h + '</div>';
+  metroMotion(cur);
+}
+function F_LINE(c) { return (window.NFORGE && window.NFORGE.LINE[c]) || '#8D96A6'; }
+function metroMotion(cur) {
+  var map = document.getElementById('mtmap'), tr = document.getElementById('mttrain'); if (!map || !tr) return;
+  var rows = [].slice.call(map.querySelectorAll('.mt-st')), seen = sessionStorage.getItem('mtdraw');
+  if (!seen && !A.RM && 'IntersectionObserver' in window) {
+    rows.forEach(function (r) { r.style.setProperty('--draw', 0); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var r = e.target; setTimeout(function () { r.style.setProperty('--draw', 1); }, (rows.indexOf(r) % 8) * 70); io.unobserve(r); } }); }, { rootMargin: '0px 0px -10% 0px' });
+    rows.forEach(function (r) { io.observe(r); }); try { sessionStorage.setItem('mtdraw', '1'); } catch (e) {}
+  }
+  var target = map.querySelector('[data-mt="' + cur + '"]') || rows[0]; if (!target) return;
+  var y = target.offsetTop + target.offsetHeight / 2 - 22;
+  if (A.RM) { tr.style.top = y + 'px'; return; }
+  requestAnimationFrame(function () { requestAnimationFrame(function () { tr.style.top = y + 'px'; }); });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-mlv]'); if (b) { MLV = b.dataset.mlv; vMetro(); return; }
+  if (e.target.closest('[data-mtlist]')) { S().csList = 1; A.save(); vMap(); return; }
+  if (e.target.closest('[data-mtmap]')) { S().csList = 0; A.save(); vMetro(); }
+});
+
 /* ---------- the map: level chapters → cases → lessons ---------- */
 function vMap() {
   var lv = A.levelNow(), D = done();
   var h = '<section class="hero" style="height:250px"><img src="img/' + K.img + '.jpg" alt=""><div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + A.ico('back') + '</a></div>' +
     '<div class="in pad"><span class="d-ru ru t-ru" style="font-size:34px">' + K.ru + '</span><span class="ar meta">' + K.meta + '</span></div></section><div class="pad cs">';
   h += '<p class="ar cs-intro">' + A.G(K.intro[0], K.intro[1]) + '</p>';
+  if (K.id === 'cases' && window.NFORGE) h += '<button class="btn ghost sm" data-mtmap="1" style="margin:0 0 12px">' + A.G('اعرض خريطة المترو', 'اعرضي خريطة المترو') + '</button>';
   IDX.levels.forEach(function (L) {
     var ls = IDX.lessons.filter(function (l) { return l.level === L.id; });
     var dn = ls.filter(function (l) { return D[l.key]; }).length;
@@ -337,7 +413,7 @@ function route(arg) {
   view().innerHTML = '<div class="page pad"><p class="ar" style="color:var(--dim)">بيحمّل…</p></div>';
   loadIdx().then(function () {
     var p = String(arg || '').split('/');
-    if (!p[0]) { vMap(); return; }
+    if (!p[0]) { if (K.id === 'cases' && window.NFORGE && !S().csList) vMetro(); else vMap(); return; }
     var l = IDX.lessons.filter(function (x) { return x.key === p[0]; })[0];
     if (!l) { vMap(); return; }
     if (!canOpen(l)) { location.hash = '#unlock/0'; return; }

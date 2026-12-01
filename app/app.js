@@ -254,6 +254,7 @@ function parse() {
   m = h.match(/^cases(?:\/(.*))?$/); if (m) return { name: 'cases', arg: m[1] || '' };
   m = h.match(/^grammar(?:\/(.*))?$/); if (m) return { name: 'grammar', arg: m[1] || '' };   // Грамма́тика (cases.js, grammar/PLAN.md, 2026-11-23)   // Падежи v2 (cases.js, 2026-11-22)
   if (h === 'course/cases') return { name: 'cases', arg: '' };   // ПДД driving-theory course (pdd.js)
+  m = h.match(/^forge(?:\/(.*))?$/); if (m) return { name: 'forge', arg: m[1] || 'game' };   // «أنهي حالة؟» (forge.js, 2026-12-01)
   if (h === 'album') return { name: 'album', arg: null };
   if (h === 'ask') return { name: 'ask', arg: null };
   m = h.match(/^boss\/(\d+)$/); if (m) return { name: 'boss', arg: +m[1] };
@@ -277,7 +278,7 @@ function render() {
   if (route.name !== 'game' && route.name !== 'boss' && route.name !== 'duel' && GM) { clearTimeout(GM.tt); GM = null; }
   if (route.name !== 'game' && route.name !== 'duel') RNG = Math.random;
   var R = { home: vHome, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
-    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar }[route.name] || vHome;
+    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge }[route.name] || vHome;
   if (route.quiz) LS = { n: route.arg, seg: -1 };
   if (route.xv) LS = { n: route.arg, seg: -2 };   // an old quiz link opens the lesson on its quiz tab
   view.innerHTML = '';
@@ -294,7 +295,7 @@ function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
   var noTabs = route.name === 'welcome' || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask';
   tabs.hidden = noTabs;
-  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', pdd: pddOnly() ? 'home' : 'library' }[route.name];
+  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', pdd: pddOnly() ? 'home' : 'library' }[route.name];
   tabs.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
   mini.hidden = noTabs || !P.meta || route.name === 'lesson';
   view.className = noTabs ? 'notabs' : (mini.hidden ? 'noplayer' : '');
@@ -313,6 +314,7 @@ function pddOnly() { return !!(S.acc && S.token && String(S.acc.scope || '') ===
 function pddOpened() { return !!(S.acc && (S.acc.opened || []).indexOf('pdd:1') >= 0); }
 function vPdd(arg) { if (window.NPDD) window.NPDD.view(arg); }
 function vCases(arg) { if (window.NCASES) window.NCASES.view(arg); }
+function vForge(arg) { if (window.NFORGE) window.NFORGE.view(arg); else go('#cases'); }
 function vGrammar(arg) { if (window.NCASES) window.NCASES.view(arg, 'grammar'); }
 function grammarCard() { return '<a class="gcard hero" href="#grammar" style="margin:10px 0 4px"><span class="ni">' + ico('bulb') + '</span><span class="tx"><span class="ru">Грамма́тика</span><b class="ar">القواعد</b><small class="ar">الفعل، أفعال الحركة، الظرف، الصفة، الأرقام، الجملة: كل نقطة في درس، بالمستويات</small></span>' + ico('back', 'end') + '</a>'; }
 function casesCard() { return '<a class="gcard hero" href="#cases" style="margin:14px 0 4px"><span class="ni">' + ico('book') + '</span><span class="tx"><span class="ru">Падежи́</span><b class="ar">الحالات الإعرابية الست</b><small class="ar">كل استخدام في درس: المبتدئين، وما قبل المتوسط، والمتوسط، وفوق المتوسط</small></span>' + ico('back', 'end') + '</a>'; }
@@ -331,6 +333,7 @@ function vHome() {
   var md = mistDue().length;
   h += installCard();
   if (md) h += '<section class="shelf pad"><a class="lrow due" href="#mistakes">' + ico('review') + '<span class="tx"><b>' + G('راجع غلطاتك', 'راجعي غلطاتك') + ' · ' + ad(md) + ' سؤال</b><small>' + G('الأسئلة اللي غلطت فيها رجعت عشان تثبت', 'الأسئلة اللي غلطتي فيها رجعت عشان تثبت') + '</small></span>' + ico('back', 'end') + '</a></section>';
+  h += forgeCard();
   h += rmdCard();
   h += socialHtml();
   h += '<section class="shelf pad"><h2><span>' + (levelNow() === 'b1' ? 'أجزاء كورس المتوسط' : 'الوحدات') + '</span><span class="ru">' + (levelNow() === 'b1' ? 'В1' : 'А1') + '</span></h2><div class="hs ltr">' + posters(levelNow()) + '</div></section>';
@@ -339,6 +342,12 @@ function vHome() {
     '<a class="wcard" href="' + LINKS.videos(n) + '">' + ico('film') + '<b>فيديوهات الدرس</b><small>روسي حقيقي من يوتيوب</small></a>' +
     '<a class="wcard" href="' + LINKS.level + '">' + ico('test') + '<b>اختبار المستوى</b><small>' + G('اعرف مستواك الحقيقي', 'اعرفي مستواكي الحقيقي') + '</small></a></div></section>';
   view.innerHTML = h;
+}
+function forgeCard() {   // «خمسة النهارده» (forge.js): for students who finished a case lesson
+  if (!window.NFORGE || !Object.keys(S.cases || {}).length) return '';
+  var ok = window.NFORGE.dailyDone(), due = window.NFORGE.dueCount();
+  return '<section class="shelf pad"><a class="fg-home' + (ok ? ' ok' : '') + '" href="#forge/daily"><span class="ing" aria-hidden="true"></span><span class="tx"><b class="ar">' + (ok ? 'خمسة النهارده خلصت' : 'أنهي حالة؟ · ٥ جمل النهارده') + '</b><small class="ar">' +
+    (ok ? G('الحدّادة مستنياك بكرة', 'الحدّادة مستنياكي بكرة') : due ? ad(due) + ' جملة من غلطاتك رجعت' : 'سندان، نار، ونهاية الكلمة') + '</small></span>' + ico('back', 'end') + '</a></section>';
 }
 function posters(lv) {
   return IDX.units.map(function (u, i) { if ((u.course || 'a1') !== (lv || 'a1')) return '';
@@ -771,6 +780,7 @@ function vGames() {
     '<div class="ph1"><h1 class="ar">ألعاب وتحديات</h1><span class="ru">Игра́ть</span></div>' +
     '<p class="ar" style="color:var(--dim);margin:6px 0 14px">' + G('من الدروس اللي فتحتها', 'من الدروس اللي فتحتيها') + ' في مستوى <span class="ru">' + LEVELS.filter(function (x) { return x.id === levelNow(); })[0].ru + '</span>. مفيش قلوب ولا طاقة: الغلطة بتقطع الكومبو بس، والكلمة اللي ' + G('تغلط', 'تغلطي') + ' فيها بترجعلك بكرة.</p>' +
     '<div id="gsocial">' + socialGamesHtml() + '</div>' +
+    (window.NFORGE ? '<a class="gcard hero" href="#forge/' + (S.token ? 'game' : 'demo') + '" style="margin-bottom:10px"><span class="ni">' + ico('spark') + '</span><span class="tx"><span class="ru">Ку́зница падеже́й</span><b class="ar">الحدّادة: أنهي حالة؟</b><small class="ar">' + G('اختار الحالة واكتب آخر الكلمة', 'اختاري الحالة واكتبي آخر الكلمة') + (S.forge && S.forge.best ? ' · أعلى ' + ad(S.forge.best) : '') + '</small></span></a>' : '') +
     '<div class="games" id="glist"><p class="ar" style="color:var(--dim)">بيحمّل…</p></div>' +
     '<section class="sec"><h2><span>زعيم الوحدة</span><span class="ru">Босс</span></h2><div class="games">' + bossUnits().map(function (b) {
       var won = (S.boss || {})[b.i];
@@ -2665,7 +2675,7 @@ function saveOffline(n, L, btn) {
 
 /* ---------- cinematic moves between pages (2026-11-21): View Transitions where the phone has them, a soft rise elsewhere ---------- */
 var TAB_ORDER = { home: 0, library: 1, practice: 2, profile: 3 };
-function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', cases: 'library', grammar: 'library', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
+function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', cases: 'library', grammar: 'library', forge: 'practice', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
 function navRender() {
   var from = route ? route.name : 'home', to = parse().name, a = tabIdx(from), b = tabIdx(to);
   var dir = a >= 0 && b >= 0 && a !== b ? (b > a ? 'fwd' : 'back') : (from === to ? 'same' : 'deep');
@@ -2929,7 +2939,7 @@ document.addEventListener('click', function (e) {
 
 /* ---------- boot ---------- */
 if (window.NCASES) window.NCASES.init({ S: function () { return S; }, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, mixAr: mixAr, chime: chime, buzz: buzz, touchStreak: touchStreak,
-  save: save, levelNow: levelNow, xvHtml: xvHtml, playOne: playOne,
+  save: save, levelNow: levelNow, xvHtml: xvHtml, playOne: playOne, RM: RM,
   /* the teacher's recording of a case lesson (2026-11-24): same player, chapters and resume as the A1 lessons */
   hasVid: function (key) { return !!vidOf('cases', key); }, vidHtml: function (key) { return videoHtml('cases', key, 'img/u3.jpg'); }, bindVid: function () { bindVideo(null); }, oldCase: function (n) { return LINKS.cases(n); },
   /* Жа́ра for the conjugation cards (cases.js, 2026-11-22): fly to a point, spread the wings, fly home */
@@ -2939,6 +2949,15 @@ if (window.NCASES) window.NCASES.init({ S: function () { return S; }, API: API, 
     st: function (st) { var c = document.getElementById('cat'); if (!c) return; if (st) { c.dataset.st = st; clearTimeout(BIRD.sto); } else delete c.dataset.st; },
     home: function () { BIRD.away = false; var c = document.getElementById('cat'); if (!c || c.hidden) return; delete c.dataset.st; var sp = birdSpot(); if (sp) birdMove(c, sp); }
   }, embers: embers, feather: dropFeather });
+/* «Ку́зница падеже́й · أنهي حالة؟» (forge.js, 2026-12-01) */
+if (window.NFORGE) window.NFORGE.init({ S: function () { return S; }, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, chime: chime, buzz: buzz, save: save, touchStreak: touchStreak,
+  levelNow: levelNow, embers: embers, RM: RM,
+  celebrate: function (html) { var o = overlay(html + '<button class="btn" data-close>' + G('كمّل', 'كمّلي') + '</button>', 'm-done'); var shoot = burstCanvas(o.querySelector('canvas')); chime(); buzz();
+    [0, 1, 2].forEach(function (i) { setTimeout(function () { shoot(innerWidth * (.3 + .2 * i), innerHeight * .38, 30); }, 250 + i * 240); }); },
+  bird: { here: function () { var c = document.getElementById('cat'); return !!(c && !c.hidden && !S.noCat && !RM); },
+    to: function (x, y, done) { var c = document.getElementById('cat'); if (!c || c.hidden || S.noCat) { if (done) done(); return; } BIRD.away = true; clearTimeout(catT); c.classList.remove('talk'); birdMove(c, { x: x - 35, y: y - 27 }, done); },
+    st: function (st) { var c = document.getElementById('cat'); if (!c) return; if (st) c.dataset.st = st; else delete c.dataset.st; },
+    home: function () { BIRD.away = false; var c = document.getElementById('cat'); if (!c || c.hidden) return; delete c.dataset.st; var sp = birdSpot(); if (sp) birdMove(c, sp); } } });
 if (window.NTOUR) window.NTOUR.init({ S: function () { return S; }, G: G, ad: ad, mix: mix, go: go, store: store, chime: chime, embers: embers, pddOnly: pddOnly,
   route: function () { return parse(); }, say: function (t, ms) { catSay(t, ms); },
   bird: {   // Жа́ра for the tour: shown even where she usually hides (chat) or was hidden in the settings, flies to each stop
