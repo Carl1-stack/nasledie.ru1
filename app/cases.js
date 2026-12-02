@@ -172,7 +172,7 @@ var R = {
   say: function (d) { return '<div class="cs-box">' + paras(d.paras, d.pa_paras) + '</div>' + (d.ex || []).map(function (e) { return exRow(e); }).join(''); },
   table: function (d) {
     var th = d.head.map(function (x) { return '<th>' + seg(x) + '</th>'; }).join('');
-    var rows = d.rows.map(function (r, ri) { return '<tr>' + r.map(function (c, i) { var id = d.ca && d.ca[ri] && d.ca[ri][i]; return '<td' + (i === 0 ? ' class="lab"' : '') + '>' + (id ? '<span class="cs-cell">' + pb(id) + seg(c) + '</span>' : seg(c)) + '</td>'; }).join('') + '</tr>'; }).join('');
+    var rows = d.rows.map(function (r, ri) { return '<tr' + ((d.light || []).indexOf(ri) >= 0 ? ' class="lt"' : '') + '>' + r.map(function (c, i) { var id = d.ca && d.ca[ri] && d.ca[ri][i]; return '<td' + (i === 0 ? ' class="lab"' : '') + '>' + (id ? '<span class="cs-cell">' + pb(id) + seg(c) + '</span>' : seg(c)) + '</td>'; }).join('') + '</tr>'; }).join('');
     return '<div class="cs-tw"><table class="cs-t"><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + (d.notes && d.notes.length ? '<div class="cs-box sm">' + paras(d.notes) + '</div>' : '');
   },
   uses: function (d) { return d.rows.map(function (r) { return exRow(r, r.why); }).join(''); },

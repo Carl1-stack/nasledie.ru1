@@ -139,3 +139,6 @@
 #cat[data-st=wings] .cat-btn{filter:drop-shadow(0 0 18px rgba(255,150,60,.9)) drop-shadow(0 0 40px rgba(255,90,30,.55))}
 #cat{transition:none}
 @media (prefers-reduced-motion:reduce){.vbw.lit{animation:none}.vb-fire{animation:none}.vb-bd{transition:none}}
+
+/* rows for a higher level (caselib table(light=…), 2026-12-02): lighter, the A1 core rows stay bold */
+.cs tr.lt td{opacity:.5}
