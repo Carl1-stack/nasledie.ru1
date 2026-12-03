@@ -78,6 +78,93 @@
 :root[data-theme="light"] :is(input,textarea,select){background:#FFFBF2;color:#2A1B12;border-color:rgba(120,72,30,.3)}
 :root[data-theme="light"] .player{background:linear-gradient(180deg,rgba(243,232,210,0),#F3E8D2 22%)}
 
-/* metro map + forge scenes keep their night panel: in Palekh it reads as a black-lacquer box, so the text inside keeps the night colours */
-:root[data-theme="light"] :is(.mt,.fg,.kl){--bg:#080D18;--fg:#F2ECE1;--dim:#9BA6BA;--line:rgba(242,236,225,.14);--card:#121B2E;--gold:#D6A85A;--gold-hi:#F0D49B;--pr:#E3BF7E;color:var(--fg)}
-:root[data-theme="light"] .mt{border:1px solid rgba(201,150,63,.55);border-radius:14px;margin:0 8px;box-shadow:inset 0 0 0 3px #0B1222,inset 0 0 0 4px rgba(201,150,63,.35),0 14px 28px -18px rgba(60,20,6,.8)}
+/* ===== metro map = a printed Moscow metro scheme on paper (teacher, 2026-12-03) ===== */
+:root[data-theme="light"] .mt{background:radial-gradient(130% 40% at 50% 0%,rgba(176,58,46,.07),transparent 60%),linear-gradient(180deg,#FFFBF1,#F8EEDA);border-top:3px solid transparent;border-image:repeating-linear-gradient(90deg,#B03A2E 0 12px,#C9963F 12px 24px) 3;color:var(--fg)}
+:root[data-theme="light"] .mt::before{opacity:.6;background:repeating-linear-gradient(0deg,rgba(120,72,30,.035) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(120,72,30,.035) 0 1px,transparent 1px 22px)}
+:root[data-theme="light"] .mt-lv button{background:#FFFDF6;border-color:rgba(120,72,30,.25);color:#2A1B12;box-shadow:0 2px 6px -4px rgba(90,40,10,.5)}
+:root[data-theme="light"] .mt-lv button.on{border-color:#B03A2E;background:linear-gradient(180deg,#FFF3DA,#F6E2BA);box-shadow:inset 0 0 0 1px #B03A2E,0 6px 14px -10px rgba(122,32,24,.7)}
+:root[data-theme="light"] .mt-lv button.on .ru{color:#9A3A26}
+:root[data-theme="light"] .mt-next{color:#2A1B12;background:linear-gradient(90deg,#FFF1D6,#FFFBF1);border-color:rgba(176,58,46,.45);box-shadow:inset 0 0 0 3px #FFFBF1,inset 0 0 0 4px rgba(176,58,46,.18),0 10px 20px -16px rgba(90,40,10,.6)}
+:root[data-theme="light"] .mt-next small{color:#9A3A26}
+:root[data-theme="light"] .mt-dot{background:#fff;border-color:var(--lc)}
+:root[data-theme="light"] .mt-st.done .mt-dot{background:radial-gradient(circle at 35% 30%,#FBE3A6,#C9963F 70%);border-color:#9A6A1A;box-shadow:0 0 0 2px #FFFBF1,0 0 10px rgba(201,150,63,.7)}
+:root[data-theme="light"] .mt-st.cur .mt-dot{background:#fff;border-color:#B03A2E;animation:mtPulseL 1.8s ease-out infinite}
+@keyframes mtPulseL{0%{box-shadow:0 0 0 0 rgba(176,58,46,.5)}100%{box-shadow:0 0 0 14px rgba(176,58,46,0)}}
+:root[data-theme="light"] .mt-sign{background:#FFFDF6;border-color:rgba(120,72,30,.18);box-shadow:0 4px 10px -8px rgba(90,40,10,.55)}
+:root[data-theme="light"] .mt-st.cur .mt-sign{border-color:#B03A2E;background:linear-gradient(180deg,#FFF6E3,#FFFDF6);box-shadow:0 0 0 1px rgba(176,58,46,.35),0 8px 16px -12px rgba(122,32,24,.7)}
+:root[data-theme="light"] .mt-st.done .mt-sign{border-color:rgba(184,134,47,.55);background:linear-gradient(180deg,#FFF8E6,#FFFDF6)}
+:root[data-theme="light"] .mt-code{filter:saturate(1.1) brightness(.82)}
+:root[data-theme="light"] .mt-sc{color:#9A6A1A}
+:root[data-theme="light"] .mt-xf .mt-dot{background:#fff;border-color:#2A1B12;box-shadow:0 0 0 3px #FFFBF1,0 2px 10px rgba(90,40,10,.35)}
+:root[data-theme="light"] .mt-xf.done .mt-dot{box-shadow:0 0 0 3px #C9963F,0 0 14px rgba(201,150,63,.6)}
+:root[data-theme="light"] .mt-xf .mt-sign{background:linear-gradient(90deg,#FFE9D2,#FFFDF6);border-color:rgba(200,90,40,.45)}
+:root[data-theme="light"] .mt-xf.boss .mt-sign{background:linear-gradient(90deg,#FBE3B0,#FFF1DC);border-color:#B8862F}
+:root[data-theme="light"] .mt-train svg{filter:drop-shadow(0 3px 4px rgba(90,40,10,.35))}
+:root[data-theme="light"] .mt-badge{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(90,40,10,.3)}
+:root[data-theme="light"] .mt-m{box-shadow:0 0 0 2px #fff inset,0 4px 10px rgba(176,58,46,.35)}
+
+/* ===== the forge = Palekh paper: lacquer anvils with gold, the ingot still red-hot ===== */
+:root[data-theme="light"] .fg{background:radial-gradient(110% 45% at 50% 110%,rgba(201,80,40,.16),transparent 62%),radial-gradient(rgba(120,72,30,.05) 1px,transparent 1.2px) 0 0/7px 7px,#F3E8D2;color:var(--fg)}
+:root[data-theme="light"] .fg-smoke{opacity:.45;background:radial-gradient(60% 40% at 30% 100%,rgba(230,110,50,.18),transparent 70%),radial-gradient(50% 35% at 75% 100%,rgba(200,70,40,.12),transparent 70%)}
+:root[data-theme="light"] .fg-tru{color:#9A3A26}
+:root[data-theme="light"] .fg-combo{color:#9A3A26}:root[data-theme="light"] .fg-combo b{color:#B03A2E;text-shadow:0 1px 0 #fff}
+:root[data-theme="light"] .fg-prog i{background:rgba(120,72,30,.14)}:root[data-theme="light"] .fg-prog i.cur{background:linear-gradient(90deg,#B03A2E,#E0A04A);box-shadow:0 0 6px rgba(176,58,46,.45)}
+:root[data-theme="light"] .fg-prog i.ok{background:#C9963F}:root[data-theme="light"] .fg-prog i.no{background:#BFAE95}
+:root[data-theme="light"] .fg-card{background:#FFFBF1;border:1px solid rgba(120,72,30,.24);box-shadow:inset 0 0 0 4px #FFFBF1,inset 0 0 0 5px rgba(176,58,46,.2),0 16px 30px -20px rgba(90,40,10,.6)}
+:root[data-theme="light"] .fg-ingot{box-shadow:0 0 12px rgba(255,110,30,.6),0 0 26px rgba(255,80,20,.25),inset 0 -3px 6px rgba(120,20,0,.45);animation:none}
+:root[data-theme="light"] .fg-gold{color:#9A6A1A;text-shadow:0 1px 0 #fff,0 0 10px rgba(232,180,80,.55);animation:fgWeldL .9s ease-out}
+@keyframes fgWeldL{0%{color:#E07A2A;text-shadow:0 0 22px #FFB347}100%{color:#9A6A1A;text-shadow:0 1px 0 #fff,0 0 10px rgba(232,180,80,.55)}}
+:root[data-theme="light"] .fg-fix{color:#2A1B12;border-bottom-color:#B03A2E}
+:root[data-theme="light"] .fg-clue{background:#FFFDF6;border-color:rgba(120,72,30,.3)}
+:root[data-theme="light"] .fg-clue .fg-q{color:rgba(120,72,30,.3)}
+:root[data-theme="light"] .fg-clue.on{background:linear-gradient(180deg,#FFF1D6,#FFFBF1);border-color:rgba(176,58,46,.5)}
+:root[data-theme="light"] :is(.fg-clue.on .ru,.fg-clue.on .ar:not(small)){color:#9A3A26}
+:root[data-theme="light"] .fg-a{background:radial-gradient(120% 90% at 50% 0%,rgba(201,150,63,.22),transparent 60%),linear-gradient(180deg,#2E1E14,#1A100A);color:#FBEBC8;
+  box-shadow:inset 0 0 0 2px #1A100A,inset 0 0 0 3px rgba(201,150,63,.55),0 10px 18px -10px rgba(60,20,6,.75)}
+:root[data-theme="light"] .fg-a svg{fill:#C9963F;filter:drop-shadow(0 1px 0 rgba(255,230,170,.35))}
+:root[data-theme="light"] .fg-an{color:#FBEBC8}:root[data-theme="light"] .fg-ao{color:#D8C4A0}
+:root[data-theme="light"] .fg-a.hot svg{fill:#E0703A}:root[data-theme="light"] .fg-a.hot{box-shadow:inset 0 0 0 2px var(--lc),0 0 22px rgba(224,112,58,.55)}
+:root[data-theme="light"] .fg-type{background:#FFFBF1;border-color:rgba(176,58,46,.4);box-shadow:inset 0 0 0 4px #FFFBF1,inset 0 0 0 5px rgba(176,58,46,.18),0 14px 26px -18px rgba(90,40,10,.6)}
+:root[data-theme="light"] .fg-stem{color:#B0461E;text-shadow:0 0 8px rgba(255,170,70,.35)}
+:root[data-theme="light"] .fg-typed{color:#2A1B12;border-bottom-color:#B03A2E}:root[data-theme="light"] .fg-typed .cur{background:#B03A2E}
+:root[data-theme="light"] .fg-fb.ok b{color:#2E7D4F}:root[data-theme="light"] .fg-fb.no b{color:#B03A2E}
+:root[data-theme="light"] .fg-right{color:#2A1B12}
+:root[data-theme="light"] .fg-why{color:#2A1B12;background:rgba(120,72,30,.07)}:root[data-theme="light"] .fg-why>span{color:#9A3A26}
+:root[data-theme="light"] .fg-ring{background:radial-gradient(closest-side,#F3E8D2 78%,transparent 80% 100%),conic-gradient(#B03A2E calc(var(--p)*1%),rgba(120,72,30,.14) 0);box-shadow:0 0 26px rgba(176,58,46,.18)}
+:root[data-theme="light"] .fg-ring b{color:#9A3A26}
+:root[data-theme="light"] .fg-pc{background:#FFFDF6}
+:root[data-theme="light"] .fg-pass{color:#2E7D4F}
+:root[data-theme="light"] .fg-home{color:#2A1B12;background:radial-gradient(80% 120% at 0% 100%,rgba(230,110,50,.18),transparent 60%),#FFFBF1;border-color:rgba(176,58,46,.4);box-shadow:inset 0 0 0 3px #FFFBF1,inset 0 0 0 4px rgba(176,58,46,.16),0 10px 22px -18px rgba(90,40,10,.55)}
+:root[data-theme="light"] .fg-home small{color:var(--dim)}
+/* the Russian keyboard of the games: ivory keys */
+:root[data-theme="light"] .kr button{background:linear-gradient(180deg,#FFFDF6,#F1E5CC);border-color:rgba(120,72,30,.25);color:#2A1B12;box-shadow:0 2px 0 rgba(120,72,30,.25)}
+:root[data-theme="light"] .kr button:active{background:#EBDBB8}
+:root[data-theme="light"] .kr button.go{background:linear-gradient(180deg,#C24A37,#962E23);color:#FFE9C2;border-color:rgba(232,190,110,.7)}
+
+/* ===== the Gzhel kiln = Palekh paper with painted cobalt ===== */
+:root[data-theme="light"] .fg.kl{background:radial-gradient(110% 50% at 50% -10%,rgba(30,79,184,.10),transparent 60%),radial-gradient(rgba(120,72,30,.05) 1px,transparent 1.2px) 0 0/7px 7px,#F3E8D2}
+:root[data-theme="light"] .fg.kl .kl-sky{opacity:0}
+:root[data-theme="light"] .fg.kl .fg-tru{color:#1E4FB8}
+:root[data-theme="light"] .fg.kl .fg-prog i.cur{background:linear-gradient(90deg,#1E4FB8,#7E9CE6);box-shadow:0 0 6px rgba(30,79,184,.4)}
+:root[data-theme="light"] .fg.kl .fg-prog i.ok{background:#1E4FB8}
+:root[data-theme="light"] .fg.kl .fg-combo{color:#1E4FB8}:root[data-theme="light"] .fg.kl .fg-combo b{color:#1E4FB8;text-shadow:0 1px 0 #fff}
+:root[data-theme="light"] .fg.kl .kl-tag{color:#1E4FB8;border-color:rgba(30,79,184,.35)}
+:root[data-theme="light"] .kl-card{box-shadow:0 16px 30px -18px rgba(19,36,90,.45),inset 0 0 0 6px #fff,inset 0 0 0 7px #D9E3F7!important}
+:root[data-theme="light"] .kl-plate{box-shadow:0 8px 18px -6px rgba(19,36,90,.35),inset 0 -6px 12px rgba(30,79,184,.12),inset 0 4px 8px rgba(255,255,255,.9)}
+:root[data-theme="light"] .kl-plate.glow{box-shadow:0 0 0 3px #1E4FB8,0 0 24px rgba(30,79,184,.45),inset 0 -6px 12px rgba(30,79,184,.18)}
+:root[data-theme="light"] .fg.kl .fg-hint{border-color:rgba(30,79,184,.4);color:#1E4FB8;background:#FFFFFF}
+:root[data-theme="light"] .kl-type{background:linear-gradient(180deg,#FBFCFF,#EEF2FB)!important;border-color:#C9D6F2!important;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #D9E3F7,0 14px 26px -18px rgba(19,36,90,.45)}
+:root[data-theme="light"] .kl-type .fg-tq{color:#41528A}
+:root[data-theme="light"] .kl-type .fg-stem{color:#1E4FB8;text-shadow:none}
+:root[data-theme="light"] .kl-type .fg-typed{color:#13245A;border-bottom-color:#1E4FB8}:root[data-theme="light"] .kl-type .fg-typed .cur{background:#1E4FB8}
+:root[data-theme="light"] .kl-fb.ok b{color:#1E4FB8}:root[data-theme="light"] .fg.kl .fg-why>span{color:#1E4FB8}
+:root[data-theme="light"] .kl-fb .fg-ar{color:#41528A}
+:root[data-theme="light"] .fg.kl .fg-ring{background:radial-gradient(closest-side,#F3E8D2 78%,transparent 80% 100%),conic-gradient(#1E4FB8 calc(var(--p)*1%),rgba(120,72,30,.14) 0);box-shadow:0 0 26px rgba(30,79,184,.15)}
+:root[data-theme="light"] .fg.kl .fg-ring b{color:#1E4FB8}
+:root[data-theme="light"] .kl-oven .body{fill:#FBFCFF;stroke:#1E4FB8}:root[data-theme="light"] .kl-oven .tile{stroke:rgba(30,79,184,.4)}
+:root[data-theme="light"] .kl-oven .mouth{fill:#13245A;stroke:#1E4FB8}:root[data-theme="light"] .kl-oven .orn{fill:#1E4FB8;opacity:.6}
+:root[data-theme="light"] .fg.kl .kl-oven{opacity:.9}
+:root[data-theme="light"] .mt-st.lock{opacity:1}
+:root[data-theme="light"] .mt-st.lock .mt-sign{opacity:.6}
+:root[data-theme="light"] .fg.kl .kr button.go{background:linear-gradient(180deg,#2B5FC9,#1E4FB8);color:#fff;border-color:#13245A}
+:root[data-theme="light"] .fg.kl .kr button{background:linear-gradient(180deg,#FFFFFF,#EEF2FB);border-color:#C9D6F2;color:#13245A;box-shadow:0 2px 0 rgba(30,79,184,.25)}
