@@ -1,0 +1,83 @@
+/* Наследие · light mode = «Па́лех» (teacher, 2026-12-03: "the light mood = Палех, buttons more decent and cinematic,
+   keep the old decoration, never change the dark mood").
+   Every rule here starts with :root[data-theme="light"], so the dark (Cinema) look can never change from this file.
+   Old manuscript paper, cinnabar + gold leaf, black-lacquer accents; photos stay a dark «cinema band» so titles read.
+   All existing ornaments (Khokhloma vine, буквица, Firebird, Gzhel corners, Ramadan) are kept as they are. */
+
+:root[data-theme="light"]{
+  --bg:#F3E8D2; --fg:#2A1B12; --dim:#6B5440; --line:rgba(120,72,30,.22); --card:#FBF4E4; --bar:rgba(238,224,196,.97); --mini:#2A1B12;
+  --gold:#B8862F; --gold-hi:#9A3A26; --ink:#2A1B12; --pr:#8A5A16; --green:#2E7D4F; --red:#B03A2E;
+  --cin:#B03A2E; --cin-d:#7A2018; --leaf:#C9963F; --paper:#FBF4E4; --lacquer:#1E130D;
+  color-scheme:light;
+}
+/* paper */
+:root[data-theme="light"] body{background:#F3E8D2 radial-gradient(rgba(120,72,30,.055) 1px,transparent 1.2px) 0 0/7px 7px;color:var(--fg)}
+:root[data-theme="light"] ::selection{background:#E9C98B;color:#2A1B12}
+
+/* ---- the photos: a dark cinema band, framed by a Palekh rule, then the paper ---- */
+:root[data-theme="light"] .hero:after{background:linear-gradient(180deg,rgba(30,14,6,.5) 0%,rgba(30,14,6,0) 26%,rgba(36,16,6,.18) 52%,rgba(30,14,6,.9) 100%)}
+:root[data-theme="light"] .hero{border-bottom:3px solid transparent;border-image:repeating-linear-gradient(90deg,#B03A2E 0 12px,#C9963F 12px 24px) 3}
+:root[data-theme="light"] .hero .t-ru{color:#FBF1DD}
+:root[data-theme="light"] .hero .t-ar{color:#F0C97A}
+:root[data-theme="light"] .hero .meta{color:#EBD9BC}
+:root[data-theme="light"] .hero .pr{color:#F0C97A}
+
+/* ---- buttons: lacquered cinnabar with a gold-leaf edge ---- */
+:root[data-theme="light"] .btn{
+  background:linear-gradient(180deg,#C9523E 0%,#A6301F 52%,#7E2117 100%);color:#FFECCB;
+  border:1px solid rgba(232,190,110,.75);
+  box-shadow:inset 0 1px 0 rgba(255,226,180,.45),inset 0 -3px 8px rgba(60,10,4,.35),0 1px 0 rgba(255,250,235,.8),0 10px 22px -12px rgba(122,32,24,.85);
+  text-shadow:0 1px 0 rgba(60,10,4,.45);position:relative;transition:transform .15s,box-shadow .2s,filter .2s}
+:root[data-theme="light"] .btn:hover{filter:brightness(1.06)}
+:root[data-theme="light"] .btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,226,180,.3),inset 0 -1px 4px rgba(60,10,4,.4),0 4px 10px -6px rgba(122,32,24,.8)}
+:root[data-theme="light"] .btn.ghost{background:linear-gradient(180deg,#FFF9EC,#F1E3C6);color:#5A2A14;border:1px solid rgba(176,58,46,.38);text-shadow:none;
+  box-shadow:inset 0 1px 0 #fff,0 6px 14px -10px rgba(90,40,10,.6)}
+:root[data-theme="light"] .btn.gold{background:linear-gradient(180deg,#E7C27A 0%,#C9963F 55%,#9C6B1E 100%);color:#2A1B12;border-color:rgba(120,72,30,.55);text-shadow:0 1px 0 rgba(255,240,200,.6)}
+:root[data-theme="light"] .btn:disabled{filter:grayscale(.6) opacity(.6)}
+
+/* ---- cards: paper with a fine Palekh double frame ---- */
+:root[data-theme="light"] :is(.card,.lcard,.rule,.cj,.box,.mcard,.gcard,.lvl,.pcard,.tcard,.lrow,.wcard,.note,.goal,.qstart,.fbcard,.acard,.aa,.passage,.rnight){
+  background-color:var(--paper);border-color:rgba(120,72,30,.24);
+  box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(176,58,46,.16),0 10px 22px -18px rgba(90,40,10,.55)}
+:root[data-theme="light"] .box.gold{background:linear-gradient(180deg,#FFF6E0,#F6E6C2);border-color:rgba(184,134,47,.55)}
+:root[data-theme="light"] .gcard.hero{background:radial-gradient(120% 120% at 90% 0%,rgba(201,150,63,.28),transparent 60%),linear-gradient(160deg,#2A1B12,#1E130D);color:#F7E2B5;border-color:rgba(201,150,63,.6)}
+:root[data-theme="light"] .gcard.hero :is(b,.tx b){color:#FBEBC8}
+:root[data-theme="light"] .gcard.hero small{color:#D8C4A0}
+:root[data-theme="light"] .gcard.hero .ru{color:#F0C97A}
+
+/* the light surfaces the dark look draws with white glass become warm ink washes */
+:root[data-theme="light"] :is(.score .rv .it,.rnight,.moment .rec,.lvl,.badge .md,.gopts button,.topts button,.sfix .it,.rule-ex,.cj-c){background-color:rgba(120,72,30,.06)}
+:root[data-theme="light"] :is(.bar,.gbar){background:rgba(120,72,30,.14)}
+:root[data-theme="light"] .xr{border-top-color:rgba(120,72,30,.18)}
+:root[data-theme="light"] .cctl button{background:rgba(42,27,18,.08);color:#2A1B12}
+
+/* ---- tab bar, segments, chips ---- */
+:root[data-theme="light"] .tabs{background:linear-gradient(180deg,#F2E4C8,#E8D6B1);border-top:1px solid rgba(176,58,46,.55);box-shadow:inset 0 1px 0 #FBF1DD,0 -10px 24px -18px rgba(90,40,10,.5)}
+:root[data-theme="light"] .tabs a{color:#8A6A4A}
+:root[data-theme="light"] .tabs a.on{color:var(--cin)}
+:root[data-theme="light"] .seg button{background:#EADBBE;color:#6E3A1C;border-color:rgba(120,72,30,.2)}
+:root[data-theme="light"] .seg button.on{background:linear-gradient(180deg,#C24A37,#962E23);color:#FFE9C2;border-color:rgba(232,190,110,.7);box-shadow:inset 0 1px 0 rgba(255,220,170,.4)}
+:root[data-theme="light"] .seg3 button{background:#FBF4E4;color:#5A2A14}
+:root[data-theme="light"] .seg3 button.on{background:linear-gradient(180deg,#C24A37,#962E23);color:#FFE9C2;border-color:rgba(232,190,110,.7)}
+:root[data-theme="light"] .chip{background:rgba(42,27,18,.78);color:#F7E2B5;border-color:rgba(201,150,63,.5)}
+:root[data-theme="light"] .pb{color:var(--cin);border-color:rgba(176,58,46,.4);background:#FFF8EA}
+:root[data-theme="light"] .tog{background:#D9C6A2}
+:root[data-theme="light"] .tog.on{background:var(--cin)}
+
+/* ---- text accents that were gold on navy: deeper on paper so they read ---- */
+:root[data-theme="light"] :is(.vhead .ru,.rhead .ru,.sec h2 .ru,.cs-lab,.mh .ru){color:#9A3A26}
+:root[data-theme="light"] .pr{color:#8A5A16}
+:root[data-theme="light"] .cj-v b{color:#B03A2E}
+:root[data-theme="light"] .cj-v{color:#3A2516}
+:root[data-theme="light"] .rule-n{background:rgba(176,58,46,.12);color:#9A3A26}
+:root[data-theme="light"] .rchips span{background:#FFF6E3;border-color:rgba(176,58,46,.28);color:#2A1B12}
+:root[data-theme="light"] .tl{color:#6B5440}
+
+/* ---- mini player, sheets, toasts, inputs ---- */
+:root[data-theme="light"] .mini{background:linear-gradient(180deg,#2A1B12,#1E130D);color:#F7E2B5;border-top:1px solid rgba(201,150,63,.5)}
+:root[data-theme="light"] :is(input,textarea,select){background:#FFFBF2;color:#2A1B12;border-color:rgba(120,72,30,.3)}
+:root[data-theme="light"] .player{background:linear-gradient(180deg,rgba(243,232,210,0),#F3E8D2 22%)}
+
+/* metro map + forge scenes keep their night panel: in Palekh it reads as a black-lacquer box, so the text inside keeps the night colours */
+:root[data-theme="light"] :is(.mt,.fg,.kl){--bg:#080D18;--fg:#F2ECE1;--dim:#9BA6BA;--line:rgba(242,236,225,.14);--card:#121B2E;--gold:#D6A85A;--gold-hi:#F0D49B;--pr:#E3BF7E;color:var(--fg)}
+:root[data-theme="light"] .mt{border:1px solid rgba(201,150,63,.55);border-radius:14px;margin:0 8px;box-shadow:inset 0 0 0 3px #0B1222,inset 0 0 0 4px rgba(201,150,63,.35),0 14px 28px -18px rgba(60,20,6,.8)}

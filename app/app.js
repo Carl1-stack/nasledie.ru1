@@ -77,10 +77,16 @@ function isFree(n) { return !!(LES[n] && LES[n].free); }
 function photoFor(n) { return 'img/' + (LESSON_PHOTO[n] || (LES[n] && LES[n].photo) || UNIT_PHOTO[unitOf(n)]) + '.jpg'; }
 function unitOf(n) { return Math.floor((n - 1) / 5); }
 
+var MQL = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+function themeMode() { if (S.theme !== 'light' && S.theme !== 'dark' && S.theme !== 'auto') S.theme = S.light ? 'light' : 'auto'; return S.theme; }   // old phones: «الوضع الفاتح» on → light, else follow the phone
+function isLight() { var m = themeMode(); return m === 'light' || (m === 'auto' && !!(MQL && MQL.matches)); }
+if (MQL) { var onScheme = function () { if (themeMode() === 'auto') applyPrefs(); }; if (MQL.addEventListener) MQL.addEventListener('change', onScheme); else if (MQL.addListener) MQL.addListener(onScheme); }
 function applyPrefs() {
   document.body.classList.toggle('nopr', !!S.hidePr);
   document.body.classList.toggle('notr', !!S.hideTr);
-  document.documentElement.setAttribute('data-theme', S.light ? 'light' : 'dark');
+  var lt = isLight();
+  document.documentElement.setAttribute('data-theme', lt ? 'light' : 'dark');
+  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', lt ? '#EBDCBE' : '#080D18');
   if (typeof gzhelDecor === 'function' && document.getElementById('app')) gzhelDecor();
   document.querySelectorAll('[data-g]').forEach(function (el) { var p = el.dataset.g.split('|'); el.textContent = G(p[0], p[1]); });
 }
@@ -634,7 +640,7 @@ function gzhelCorner(svg) {   // Gzhel: cobalt brush petals (light theme only)
 }
 function gzhelDecor() {
   var box = document.getElementById('gzhel');
-  if (!S.light) { if (box) box.remove(); return; }
+  if (!isLight()) { if (box) box.remove(); return; }
   if (box) return;
   box = document.createElement('div'); box.id = 'gzhel'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = '<svg class="gz tl" viewBox="0 0 150 150"></svg><svg class="gz br" viewBox="0 0 150 150"></svg>';
@@ -2438,7 +2444,8 @@ function vProfile() {
     '<section class="sec"><h2><span>الإعدادات</span></h2>' +
 
     setRow('hideTr', 'إخفاء الترجمة في الحوارات', G('عشان تفهم بالروسي بس', 'عشان تفهمي بالروسي بس')) +
-    setRow('light', 'الوضع الفاتح', 'للمذاكرة في النور') +
+    '<div class="set"><span class="tx">شكل التطبيق<small>«تلقائي» بيمشي مع الموبايل: فاتح بالنهار، غامق بالليل</small></span><span class="seg3">' +
+      [['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'غامق']].map(function (x) { return '<button data-act="theme" data-m="' + x[0] + '" class="' + (themeMode() === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</span></div>' +
     '<button class="set gold" data-act="tour"><span class="tx">جولة مع ژارا<small>' + G('هفرّجك', 'هفرّجك') + ' على التطبيق كله من الأول، وكل صفحة ' + G('هتفتحها', 'هتفتحيها') + ' هشرحها تاني</small></span>' + ico('feather') + '</button>' +
     '<button class="set" data-act="report"><span class="tx">بلّغ عن مشكلة أو غلطة<small>زرار مش شغال، صوت مش مظبوط، كلمة غلط: بتوصل للمدرس على طول</small></span>' + ico('send') + '</button>' +
     (isInstalled() ? '' : '<button class="set" data-act="install"><span class="tx">' + G('ثبّت', 'ثبّتي') + ' التطبيق على الموبايل<small>أسرع، ومن غير نت، والتنبيهات بتوصل</small></span>' + ico('down') + '</button>') +
@@ -2572,6 +2579,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'offline') { saveOffline(LS.n, LS.L, act); }
   else if (a === 'goal') { goalTick(+act.dataset.i, act); }
   else if (a === 'levels') { levelSheet(); }
+  else if (a === 'theme') { S.theme = act.dataset.m; save(); applyPrefs(); act.parentNode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === act); }); }
   else if (a === 'ask-send') { askSend(); }
   else if (a === 'ask-clear') { S.askHist = []; store(); vAsk(); }
   else if (a === 'birdstory') { birdStory(); }
