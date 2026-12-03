@@ -6,7 +6,7 @@
 
 :root[data-theme="light"]{
   --bg:#F3E8D2; --fg:#2A1B12; --dim:#6B5440; --line:rgba(120,72,30,.22); --card:#FBF4E4; --bar:rgba(238,224,196,.97); --mini:#2A1B12;
-  --gold:#B8862F; --gold-hi:#9A3A26; --ink:#2A1B12; --pr:#8A5A16; --green:#2E7D4F; --red:#B03A2E;
+  --gold:#85601A; --gold-hi:#9A3A26; --ink:#FFF4DC; --pr:#8A5A16; --green:#2E7D4F; --red:#B03A2E;
   --cin:#B03A2E; --cin-d:#7A2018; --leaf:#C9963F; --paper:#FBF4E4; --lacquer:#1E130D;
   color-scheme:light;
 }
@@ -56,9 +56,9 @@
 :root[data-theme="light"] .tabs a{color:#8A6A4A}
 :root[data-theme="light"] .tabs a.on{color:var(--cin)}
 :root[data-theme="light"] .seg button{background:#EADBBE;color:#6E3A1C;border-color:rgba(120,72,30,.2)}
-:root[data-theme="light"] .seg button.on{background:linear-gradient(180deg,#C24A37,#962E23);color:#FFE9C2;border-color:rgba(232,190,110,.7);box-shadow:inset 0 1px 0 rgba(255,220,170,.4)}
+:root[data-theme="light"] .seg button.on{background:linear-gradient(180deg,#B03A2E,#82251B);color:#FFE9C2;border-color:rgba(232,190,110,.7);box-shadow:inset 0 1px 0 rgba(255,220,170,.4)}
 :root[data-theme="light"] .seg3 button{background:#FBF4E4;color:#5A2A14}
-:root[data-theme="light"] .seg3 button.on{background:linear-gradient(180deg,#C24A37,#962E23);color:#FFE9C2;border-color:rgba(232,190,110,.7)}
+:root[data-theme="light"] .seg3 button.on{background:linear-gradient(180deg,#B03A2E,#82251B);color:#FFE9C2;border-color:rgba(232,190,110,.7)}
 :root[data-theme="light"] .chip{background:rgba(42,27,18,.78);color:#F7E2B5;border-color:rgba(201,150,63,.5)}
 :root[data-theme="light"] .pb{color:var(--cin);border-color:rgba(176,58,46,.4);background:#FFF8EA}
 :root[data-theme="light"] .tog{background:#D9C6A2}
@@ -93,7 +93,7 @@
 :root[data-theme="light"] .mt-sign{background:#FFFDF6;border-color:rgba(120,72,30,.18);box-shadow:0 4px 10px -8px rgba(90,40,10,.55)}
 :root[data-theme="light"] .mt-st.cur .mt-sign{border-color:#B03A2E;background:linear-gradient(180deg,#FFF6E3,#FFFDF6);box-shadow:0 0 0 1px rgba(176,58,46,.35),0 8px 16px -12px rgba(122,32,24,.7)}
 :root[data-theme="light"] .mt-st.done .mt-sign{border-color:rgba(184,134,47,.55);background:linear-gradient(180deg,#FFF8E6,#FFFDF6)}
-:root[data-theme="light"] .mt-code{filter:saturate(1.1) brightness(.82)}
+:root[data-theme="light"] .mt-code{filter:saturate(1.2) brightness(.6)}
 :root[data-theme="light"] .mt-sc{color:#9A6A1A}
 :root[data-theme="light"] .mt-xf .mt-dot{background:#fff;border-color:#2A1B12;box-shadow:0 0 0 3px #FFFBF1,0 2px 10px rgba(90,40,10,.35)}
 :root[data-theme="light"] .mt-xf.done .mt-dot{box-shadow:0 0 0 3px #C9963F,0 0 14px rgba(201,150,63,.6)}
@@ -139,7 +139,7 @@
 /* the Russian keyboard of the games: ivory keys */
 :root[data-theme="light"] .kr button{background:linear-gradient(180deg,#FFFDF6,#F1E5CC);border-color:rgba(120,72,30,.25);color:#2A1B12;box-shadow:0 2px 0 rgba(120,72,30,.25)}
 :root[data-theme="light"] .kr button:active{background:#EBDBB8}
-:root[data-theme="light"] .kr button.go{background:linear-gradient(180deg,#C24A37,#962E23);color:#FFE9C2;border-color:rgba(232,190,110,.7)}
+:root[data-theme="light"] .kr button.go{background:linear-gradient(180deg,#B03A2E,#82251B);color:#FFE9C2;border-color:rgba(232,190,110,.7)}
 
 /* ===== the Gzhel kiln = Palekh paper with painted cobalt ===== */
 :root[data-theme="light"] .fg.kl{background:radial-gradient(110% 50% at 50% -10%,rgba(30,79,184,.10),transparent 60%),radial-gradient(rgba(120,72,30,.05) 1px,transparent 1.2px) 0 0/7px 7px,#F3E8D2}
@@ -168,3 +168,42 @@
 :root[data-theme="light"] .mt-st.lock .mt-sign{opacity:.6}
 :root[data-theme="light"] .fg.kl .kr button.go{background:linear-gradient(180deg,#2B5FC9,#1E4FB8);color:#fff;border-color:#13245A}
 :root[data-theme="light"] .fg.kl .kr button{background:linear-gradient(180deg,#FFFFFF,#EEF2FB);border-color:#C9D6F2;color:#13245A;box-shadow:0 2px 0 rgba(30,79,184,.25)}
+
+/* ===== full-app pass (2026-12-03) ===== */
+:root[data-theme="light"] ::selection{background:#E9C98B;color:#2A1B12}
+/* case / grammar lesson tabs are <a class="sg"> */
+:root[data-theme="light"] .seg a.sg{background:#EADBBE;color:#6E3A1C;border-color:rgba(120,72,30,.2)}
+:root[data-theme="light"] .seg a.sg.on{background:linear-gradient(180deg,#B03A2E,#82251B);color:#FFE9C2;border-color:rgba(232,190,110,.7);box-shadow:inset 0 1px 0 rgba(255,220,170,.4)}
+/* tables: a cinnabar-lacquer head row instead of navy */
+:root[data-theme="light"] .cs-t th{background:linear-gradient(180deg,#A6301F,#7E2117);color:#FFECCB}
+:root[data-theme="light"] .cs-t td{border-color:rgba(120,72,30,.18)}
+:root[data-theme="light"] .dt thead th{color:#9A3A26}
+/* the situation strip: a full Palekh frame, no side bar */
+:root[data-theme="light"] .cs-sit{background:#FFFBF1;border:1px solid rgba(176,58,46,.28);box-shadow:inset 0 0 0 3px #FFFBF1,inset 0 0 0 4px rgba(176,58,46,.14)}
+:root[data-theme="light"] .cs-sc.foc{background:rgba(184,134,47,.12)}
+:root[data-theme="light"] .cs-pb{background:#FFF8EA;border-color:rgba(133,96,26,.45);color:#85601A}
+/* black-lacquer boxes: the profile card and Лера's call card (Palekh's own technique) */
+:root[data-theme="light"] :is(.prof .pcard,.call){--fg:#F7E8C8;--dim:#D8C4A0;--gold:#D6A85A;--gold-hi:#F0C97A;--ink:#1E130D;--line:rgba(240,212,155,.22);color:#F7E8C8;
+  background:radial-gradient(120% 90% at 85% 0%,rgba(201,150,63,.26),transparent 60%),linear-gradient(160deg,#2E1E14,#170E08);border:1px solid rgba(201,150,63,.55);
+  box-shadow:inset 0 0 0 3px #1E130D,inset 0 0 0 4px rgba(201,150,63,.35),0 16px 30px -18px rgba(60,20,6,.8)}
+:root[data-theme="light"] .av{background:linear-gradient(145deg,#5A2A14,#2A1B12);color:#F0C97A}
+:root[data-theme="light"] .medal{background:#2A1B12}
+:root[data-theme="light"] .lvb{background:rgba(0,0,0,.35)}
+/* Firebird card: paper with a warm ember glow */
+:root[data-theme="light"] .fbcard{background:radial-gradient(80% 120% at 85% 60%,rgba(224,112,58,.18) 0%,#FFFBF1 70%);border-color:rgba(176,58,46,.3)}
+:root[data-theme="light"] .fbcard b{color:#9A3A26}
+/* small gold fills keep their shine; text on them is cream */
+:root[data-theme="light"] :is(.pb.playing,.cs-pb.playing,.xsn,.qb,.ik,.chip2.on,.lchips button.on,.goal.on .box,.big,.rbtn,.ch-bar button.go,.pd-snd,.pd-tag.new){background:linear-gradient(180deg,#9C701F,#6E4E14);color:#FFF4DC}
+:root[data-theme="light"] .xpl{background:rgba(133,96,26,.92);color:#FFF4DC}
+:root[data-theme="light"] .vidbox{box-shadow:0 14px 30px -16px rgba(60,20,6,.6)}
+
+/* chats on paper: the other person = ivory, me = a soft sage, a fixed line = gold-washed */
+:root[data-theme="light"] :is(.gchat){background:#FFFBF1;border-color:rgba(120,72,30,.22);box-shadow:inset 0 0 0 3px #FFFBF1,inset 0 0 0 4px rgba(176,58,46,.12)}
+:root[data-theme="light"] :is(.cbm,.chatdemo .cb){background:#F3E6CC;color:#2A1B12;box-shadow:0 2px 4px -2px rgba(90,40,10,.35)}
+:root[data-theme="light"] :is(.cbm.me,.chatdemo .cb.r,.chatdemo .cb.me){background:#DCE8D3;color:#1F2A1C}
+:root[data-theme="light"] .cbm.me.fix{background:#F6E2B4;border-color:#B8862F}
+:root[data-theme="light"] :is(.cbm small.ru,.chatdemo .cb small){color:#9A3A26}
+:root[data-theme="light"] .cbm small.ar{color:#6B5440}
+:root[data-theme="light"] .chip2.on span{color:inherit}
+:root[data-theme="light"] .gcard.hero{box-shadow:inset 0 0 0 3px #1E130D,inset 0 0 0 4px rgba(201,150,63,.4),0 14px 26px -18px rgba(60,20,6,.8)}
+:root[data-theme="light"] .gcard.hero{border:1px solid rgba(201,150,63,.6);border-image:none}
