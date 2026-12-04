@@ -36,7 +36,7 @@
 :root[data-theme="light"] .btn:disabled{filter:grayscale(.6) opacity(.6)}
 
 /* ---- cards: paper with a fine Palekh double frame ---- */
-:root[data-theme="light"] :is(.card,.lcard,.rule,.cj,.box,.mcard,.gcard,.lvl,.pcard,.tcard,.lrow,.wcard,.note,.goal,.qstart,.fbcard,.acard,.aa,.passage,.rnight){
+:root[data-theme="light"] :is(.card,.lcard,.rule,.cj,.box,.mcard,.gcard,.lvl,.pcard,.tcard,.lrow,.wcard,.note,.goal,.qstart,.fbcard,.acard,.aa,.passage,.rnight,.rv-card,.rv-sum,.rv-tease){
   background-color:var(--paper);border-color:rgba(120,72,30,.24);
   box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(176,58,46,.16),0 10px 22px -18px rgba(90,40,10,.55)}
 :root[data-theme="light"] .box.gold{background:linear-gradient(180deg,#FFF6E0,#F6E6C2);border-color:rgba(184,134,47,.55)}
@@ -207,3 +207,16 @@
 :root[data-theme="light"] .chip2.on span{color:inherit}
 :root[data-theme="light"] .gcard.hero{box-shadow:inset 0 0 0 3px #1E130D,inset 0 0 0 4px rgba(201,150,63,.4),0 14px 26px -18px rgba(60,20,6,.8)}
 :root[data-theme="light"] .gcard.hero{border:1px solid rgba(201,150,63,.6);border-image:none}
+
+/* «آراء الطلاب» wall on paper (reviews.css; the popup stays black lacquer in both themes) */
+:root[data-theme="light"] .rv-card::before{color:var(--cin);opacity:.1}
+:root[data-theme="light"] .rv-parts2 div{background:var(--paper);border-color:var(--line)}
+:root[data-theme="light"] .rv-dist em{background:linear-gradient(270deg,#B03A2E,#7A2018)}
+:root[data-theme="light"] .rv-st svg path{fill:rgba(120,72,30,.18)}:root[data-theme="light"] .rv-st svg.on path{fill:#B8862E}
+:root[data-theme="light"] .rv-filter button.on{background:linear-gradient(180deg,#B03A2E,#82251B);color:#FFE9C2;border-color:#82251B}
+:root[data-theme="light"] .rv-pin{background:linear-gradient(180deg,#B03A2E,#82251B);color:#FFE9C2}
+:root[data-theme="light"] .rv-play.on{background:linear-gradient(180deg,#9C701F,#6E4E14);color:#FFF4DC}
+:root[data-theme="light"] .rv-reply{background:rgba(120,72,30,.05);border-color:rgba(120,72,30,.35)}
+:root[data-theme="light"] .welcome .rv-tease{background:rgba(20,12,6,.55);color:#F7E8C8;border-image:none;border:1px solid rgba(214,168,90,.5);box-shadow:0 14px 30px -20px rgba(0,0,0,.7)}
+:root[data-theme="light"] .welcome .rv-tavg b{color:#F0D49B}:root[data-theme="light"] .welcome .rv-tavg small{color:#E0CFAE}:root[data-theme="light"] .welcome .rv-tmore{color:#E8C47A}
+:root[data-theme="light"] .welcome .rv-st svg.on path{fill:#E8B860}

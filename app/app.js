@@ -266,6 +266,7 @@ function parse() {
   m = h.match(/^forge(?:\/(.*))?$/); if (m) return { name: 'forge', arg: m[1] || 'game' };
   m = h.match(/^kiln(?:\/(.*))?$/); if (m) return { name: 'kiln', arg: m[1] || 'game' };   // «Гжель · ورشة القواعد» (forge.js)   // «أنهي حالة؟» (forge.js, 2026-12-01)
   if (h === 'album') return { name: 'album', arg: null };
+  if (h === 'reviews' || h === 'review') return { name: h, arg: null };   // «آراء الطلاب» (reviews.js, 2026-12-04)
   if (h === 'ask') return { name: 'ask', arg: null };
   m = h.match(/^boss\/(\d+)$/); if (m) return { name: 'boss', arg: +m[1] };
   m = h.match(/^duel\/(new|\d+)$/); if (m) return { name: 'duel', arg: m[1] };
@@ -283,12 +284,12 @@ function parse() {
 var lastHash = '#home';
 function render() {
   route = parse();
-  if (!S.onboarded && route.name !== 'welcome' && route.name !== 'open') { route = { name: 'welcome', arg: null }; }
+  if (!S.onboarded && route.name !== 'welcome' && route.name !== 'open' && route.name !== 'reviews') { route = { name: 'welcome', arg: null }; }
   if (route.name !== 'chat' && route.name !== 'call') stopVoice();
   if (route.name !== 'game' && route.name !== 'boss' && route.name !== 'duel' && GM) { clearTimeout(GM.tt); GM = null; }
   if (route.name !== 'game' && route.name !== 'duel') RNG = Math.random;
   var R = { home: vHome, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
-    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, files: vFiles, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge, kiln: vKiln }[route.name] || vHome;
+    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, files: vFiles, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge, kiln: vKiln, reviews: function () { if (window.NREV) NREV.page(); else vHome(); }, review: function () { history.replaceState(null, '', '#home'); vHome(); if (window.NREV) NREV.route(); } }[route.name] || vHome;
   if (route.quiz) LS = { n: route.arg, seg: -1 };
   if (route.xv) LS = { n: route.arg, seg: -2 };   // an old quiz link opens the lesson on its quiz tab
   if (route.rd) LS = { n: route.arg, seg: -3 };
@@ -301,12 +302,13 @@ function render() {
   applyPrefs();
   if (document.getElementById('cat')) catPlace();
   if (window.NTOUR) NTOUR.screen(route);
+  if (window.NREV) { document.querySelectorAll('[data-rvt]').forEach(NREV.tease); if (route.name === 'home') NREV.maybe('open', 2600); }
 }
 function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
-  var noTabs = route.name === 'welcome' || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask';
+  var noTabs = route.name === 'welcome' || (route.name === 'reviews' && !S.onboarded) || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask';
   tabs.hidden = noTabs;
-  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', files: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[route.name];
+  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', reviews: 'library', review: 'home', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', files: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[route.name];
   tabs.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
   mini.hidden = noTabs || !P.meta || route.name === 'lesson';
   view.className = noTabs ? 'notabs' : (mini.hidden ? 'noplayer' : '');
@@ -445,6 +447,7 @@ function vLibrary() {
     [1, 2, 3].map(function (r) { var a = (r - 1) * 10 + 1; return lrow(LINKS.review(r), 'review', 'مراجعة ' + ad(r), 'كويز على الدروس من ' + ad(a) + ' لـ ' + ad(a + 9)); }).join('') + '</div></section>';
   h += '<section class="sec"><h2><span>كمان في المكتبة</span></h2><div class="links">' +
     lrow(LINKS.level, 'test', 'اختبار المستوى', 'زي الامتحان الروسي الرسمي، بالخمس مهارات') +
+    lrow('#reviews', 'star', 'آراء الطلاب', 'نجوم وكلام الطلاب عن الشرح والمادة والتطبيق') +
 
     '</div></section>';
   h += credits() + '</div>';
@@ -1361,7 +1364,7 @@ function celebrate(n) {
     '<h3 class="d-ar">' + mix(G('برافو يا ', 'برافو يا ') + (S.name || '').split(' ')[0] + '!') + '</h3><p class="ar">الدرس ' + ad(n) + ' خلص بـ ٣ نجوم</p><span class="ru msub">' + esc(L.ru || '') + '</span>' +
     (function () { var ld = lessonsDoneCount(); return [5, 10, 15, 20, 25, 30].indexOf(ld) >= 0 ? '<button class="btn ghost" data-share-lessons="' + ld + '">' + G('شارك', 'شاركي') + ': ' + ad(ld) + ' درس</button>' : ''; })() +
     '<button class="btn" data-close>' + G('كمّل', 'كمّلي') + '</button>', 'm-done');
-  o.addEventListener('click', function (e) { if (e.target.closest('[data-share-lessons]')) shareLessons(+e.target.closest('[data-share-lessons]').dataset.shareLessons); if (e.target.closest('[data-close]')) setTimeout(askPush, 600); });
+  o.addEventListener('click', function (e) { if (e.target.closest('[data-share-lessons]')) shareLessons(+e.target.closest('[data-share-lessons]').dataset.shareLessons); if (e.target.closest('[data-close]')) setTimeout(function () { askPush(); if (window.NREV) NREV.maybe('lesson', 900); }, 600); });
   var shoot = burstCanvas(o.querySelector('canvas')); chime(); buzz();
   o.querySelectorAll('.mstars svg').forEach(function (s, i) { setTimeout(function () { s.classList.add('on'); var r = s.getBoundingClientRect(); shoot(r.left + r.width / 2, r.top + r.height / 2); }, 300 + i * 260); });
 }
@@ -1383,7 +1386,7 @@ function streakMoment(count) {
     '<p class="ar freeze">' + ico('check') + ' ' + (S.freezes ? 'معاك ' + ad(S.freezes) + (S.freezes === 1 ? ' حماية' : ' حمايات') + ': لو ' + G('غبت', 'غبتي') + ' يوم السلسلة مش هتقع' : 'كل ٧ أيام أو حصة زوم ' + G('بتكسب', 'بتكسبي') + ' حماية للسلسلة') + '</p>' +
     (count === 7 || count % 30 === 0 ? '<button class="btn ghost" data-share-streak="' + count + '">' + G('شارك', 'شاركي') + ' الإنجاز</button>' : '') +
     '<button class="btn" data-close>يلا</button>', 'm-fire' + (full ? ' full' : ''));
-  o.addEventListener('click', function (e) { var b = e.target.closest('[data-share-streak]'); if (b) shareStreak(+b.dataset.shareStreak); });
+  o.addEventListener('click', function (e) { var b = e.target.closest('[data-share-streak]'); if (b) shareStreak(+b.dataset.shareStreak); if (e.target.closest('[data-close]') && count % 7 === 0 && window.NREV) NREV.maybe('streak', 900); });
   if (full) { chime([784, 988, 1175, 1568]); buzz([20, 50, 20, 50, 20, 50, 60]); } else chime([1175, 1568]);
 }
 function palekhCert(u, after) {   // the unit certificate waits in a black-lacquer box; the lid opens, the gold frame draws itself
@@ -1393,7 +1396,7 @@ function palekhCert(u, after) {   // the unit certificate waits in a black-lacqu
     '<div class="pin"><span class="ru pt">Сертифика́т</span><span class="d-ar">شهادة إتمام</span><b class="ar">' + esc(S.name || '') + '</b><small class="ar">الوحدة ' + ad(u + 1) + ' · ' + esc(U.ar) + '</small><span class="ru ps">' + esc(U.ru) + ' · А1</span></div>' +
     '<div class="plid"><span class="ru">Насле́дие</span></div></div></div><button class="btn" data-close data-cert-next="' + u + '">' + G('نزّل الشهادة', 'نزّلي الشهادة') + '</button>', 'm-palekh');
   setTimeout(function () { o.classList.add('open'); o.querySelectorAll('.pfr rect, .pfr path').forEach(function (p, i) { drawIn(p, 1300, 450 + i * 160); }); chime([659, 880, 1046.5, 1318.5]); }, 500);
-  o.querySelector('[data-cert-next]').addEventListener('click', function () { if (after) after(); });
+  o.querySelector('[data-cert-next]').addEventListener('click', function () { if (after) after(); if (window.NREV) NREV.maybe('unit', 1800); });
 }
 
 /* ---------- dialogue in gold, word by word (timed across each line's sound) ---------- */
@@ -2076,7 +2079,7 @@ function startDialogue(from) {
 function vUnlock(n) {
   var h = '<div class="lockpage"><section class="hero"><img src="' + photoFor(n || 6) + '" alt="" style="filter:saturate(.6)"><div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + ico('back') + '</a></div>' +
     '<div class="in pad"><span class="d-ar ar t-ar" style="font-size:28px">' + lockTitle() + '</span></div></section><div class="pad" style="display:grid;gap:14px">' +
-    '<p class="ar" style="margin:0;color:var(--dim)">' + lockText() + '</p>' +
+    '<p class="ar" style="margin:0;color:var(--dim)">' + lockText() + '</p>' + (S.token ? '' : '<div data-rvt hidden></div>') +
     (CONF.whatsapp ? '<a class="btn block" href="https://wa.me/' + esc(CONF.whatsapp.replace(/\D/g, '')) + '">كلمنا على واتساب</a><span class="ru" style="text-align:center;display:block;color:var(--dim)">' + esc(CONF.whatsapp) + '</span>' : '') +
     '<label class="ar" for="code" style="font-weight:800">' + G('عندك كود؟', 'عندك كود؟') + '</label><input class="f code" id="code" autocomplete="off" placeholder="A1-XXXX-XXXX">' +
     '<button class="btn block" data-act="code">افتح الكورس</button></div></div>';
@@ -2485,7 +2488,8 @@ function badges() {
     { ic: 'spark', ar: '٣٠ يوم ورا بعض', on: best >= 30 },
     { ic: 'feather', ar: 'غلبت زعيم', on: Object.keys(S.boss || {}).length > 0 },
     { ic: 'book', ar: '١٠٠ كلمة في الألبوم', on: Object.keys(S.album || {}).length >= 100 },
-    { ic: 'mic', ar: 'إملاء من غير غلط', on: !!S.dictPerfect }
+    { ic: 'mic', ar: 'إملاء من غير غلط', on: !!S.dictPerfect },
+    { ic: 'star', ar: 'سفير <span class="ru">Насле́дие</span>', on: !!(S.rv && S.rv.done) }
   ];
 }
 function vProfile() {
@@ -2526,6 +2530,8 @@ function vProfile() {
     rmdRow() +
     (S.token ? '<button class="set" data-act="invite"><span class="tx">' + G('اعزم صاحبك', 'اعزمي صاحبتك') + '<small>لو اشترك، إنتوا الاتنين بتاخدوا هدية من المدرس</small><small id="friends"></small></span>' + ico('send') + '</button>' : '') +
     (IDX.a1path ? '<a class="set" href="#files"><span class="tx">ملف القضايا<small>' + ad(filesSolved()) + ' من ٣٠ لغز اتحلّ</small></span>' + ico('book') + '</a>' : '') +
+    (window.NREV && NREV.eligible() ? '<button class="set gold" data-rvopen><span class="tx">' + (S.rv && S.rv.done ? G('عدّل رأيك', 'عدّلي رأيك') : G('قولنا رأيك', 'قوليلنا رأيك')) + '<small>نجوم للشرح والمادة والتطبيق، وكلمتين ' + G('منك', 'منك') + ' تساعد طالب جديد</small></span>' + ico('star') + '</button>' : '') +
+    '<a class="set" href="#reviews"><span class="tx">آراء الطلاب<small>' + G('شوف', 'شوفي') + ' الطلاب التانيين قالوا إيه</small></span>' + ico('book') + '</a>' +
     '<a class="set" href="#certs"><span class="tx">شهاداتي<small>شهادة لكل وحدة ' + G('تخلصها', 'تخلصيها') + '</small></span>' + ico('star') + '</a>' +
     '<a class="set" href="#welcome"><span class="tx">' + G('غيّر اسمك وصورتك', 'غيّري اسمك وصورتك') + '</span>' + ico('back') + '</a>' +
     '</section>' +
@@ -2580,7 +2586,7 @@ function vWelcome() {
     view.innerHTML = '<section class="welcome"><img class="bg" src="img/u1.jpg" alt=""><div class="in pad"><img class="logo" src="img/logo.png" alt="">' +
       '<span class="d-ru ru t-ru">Насле́дие</span><span class="d-ar ar t-ar">روسي من أول كلمة</span>' +
       '<p class="ar">حوارات من الحياة الحقيقية، صوت لكل جملة، ونطق بالحروف العربي. ١٠ دقايق في اليوم كفاية.</p>' +
-      '<button class="btn block" data-act="w-next">يلا نبدأ</button></div></section>';
+      '<button class="btn block" data-act="w-next">يلا نبدأ</button><div data-rvt hidden></div></div></section>';
     return;
   }
   if (W.step === 1) {
@@ -2757,7 +2763,7 @@ function saveOffline(n, L, btn) {
 
 /* ---------- cinematic moves between pages (2026-11-21): View Transitions where the phone has them, a soft rise elsewhere ---------- */
 var TAB_ORDER = { home: 0, library: 1, practice: 2, profile: 3 };
-function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', files: 'profile', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
+function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', reviews: 'library', review: 'home', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', files: 'profile', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
 function navRender() {
   var from = route ? route.name : 'home', to = parse().name, a = tabIdx(from), b = tabIdx(to);
   var dir = a >= 0 && b >= 0 && a !== b ? (b > a ? 'fwd' : 'back') : (from === to ? 'same' : 'deep');
@@ -3040,6 +3046,9 @@ if (window.NFORGE) window.NFORGE.init({ S: function () { return S; }, API: API, 
     to: function (x, y, done) { var c = document.getElementById('cat'); if (!c || c.hidden || S.noCat) { if (done) done(); return; } BIRD.away = true; clearTimeout(catT); c.classList.remove('talk'); birdMove(c, { x: x - 35, y: y - 27 }, done); },
     st: function (st) { var c = document.getElementById('cat'); if (!c) return; if (st) c.dataset.st = st; else delete c.dataset.st; },
     home: function () { BIRD.away = false; var c = document.getElementById('cat'); if (!c || c.hidden) return; delete c.dataset.st; var sp = birdSpot(); if (sp) birdMove(c, sp); } } });
+if (window.NREV) window.NREV.init({ S: function () { return S; }, API: API, store: store, save: save, G: G, ad: ad, esc: esc, ico: ico, mix: mix, overlay: overlay, chime: chime, buzz: buzz, burstCanvas: burstCanvas, toast: toast,
+  levelNow: levelNow, pddOnly: pddOnly, pickMime: pickMime, shareBlob: shareBlob, view: function () { return view; }, RM: RM,
+  doneCount: function () { return lessonsDoneCount() + Object.keys(S.cases || {}).length + Object.keys(S.grammar || {}).length; } });
 if (window.NTOUR) window.NTOUR.init({ S: function () { return S; }, G: G, ad: ad, mix: mix, go: go, store: store, chime: chime, embers: embers, pddOnly: pddOnly,
   route: function () { return parse(); }, say: function (t, ms) { catSay(t, ms); },
   bird: {   // Жа́ра for the tour: shown even where she usually hides (chat) or was hidden in the settings, flies to each stop

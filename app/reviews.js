@@ -1,0 +1,300 @@
+/* «آراء الطلاب» · student reviews (teacher, 2026-12-04)
+   - who is asked: a code, or a phone with ≥ 2 finished lessons («طالب موثّق» = a code)
+   - when: once on the next open (campaign), «بعدين» brings it back once after 3 days;
+     later only at good moments (3-star lesson, finished unit, 7-day streak), at most every 7 days, 4 asks in all
+   - the form: overall stars → teaching / material / app + words (+ an optional voice review) → name or «طالبة من …» + consent
+   - a low rating also opens a private «إيه اللي نحسّنه؟» (only the teacher sees it)
+   - thanks: a Palekh scroll with the student's words, a gold seal, Лера's «Спаси́бо!», the «سفير» badge, one streak freeze; share card
+   - the wall: #reviews (full page) + a teaser on the welcome screen, the code screen and the library; only reviews the teacher approved
+   Bridge: NREV.init(A) from app.js. */
+(function () {
+  'use strict';
+  var A = null, WALL = null, WALL_T = 0, CACHE_KEY = 'nasledie.rvwall', REC = {}, DAY = 864e5;
+  var STAR = 'M29 4 L36.5 20.5 L54 22.5 L41 34.5 L44.5 52 L29 43.2 L13.5 52 L17 34.5 L4 22.5 L21.5 20.5 Z';
+  var CITIES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'المنصورة', 'طنطا', 'الزقازيق', 'أسيوط', 'سوهاج', 'المنيا', 'الأقصر', 'أسوان', 'الإسماعيلية', 'بورسعيد', 'السويس', 'دمياط', 'الفيوم', 'بني سويف', 'قنا', 'كفر الشيخ', 'دمنهور', 'شبين الكوم', 'بنها', 'الغردقة', 'مرسى مطروح', 'العريش', 'خارج مصر'];
+  var LV = { a1: 'А1', a2: 'А2', b1: 'В1', b2: 'В2', cases: 'الحالات', grammar: 'القواعد', pdd: 'ПДД' };
+  var WORDS = ['', 'محتاجين نتحسن', 'مش قد كده', 'كويس', 'حلو أوي', 'ممتاز!'];
+
+  function S() { return A.S(); }
+  function st() { var s = S(); if (!s.rv) s.rv = { asks: 0, last: 0, later: 0, done: 0 }; return s.rv; }
+  function G(m, f) { return A.G(m, f); }
+  function esc(x) { return A.esc(x); }
+  function ad(x) { return A.ad(x); }
+  function stars(n, cls) { var h = '<span class="rv-st' + (cls ? ' ' + cls : '') + '" aria-label="' + n + ' من ٥">'; for (var i = 1; i <= 5; i++) h += '<svg viewBox="0 0 58 58" class="' + (i <= Math.round(n) ? 'on' : '') + '"><path d="' + STAR + '"/></svg>'; return h + '</span>'; }
+
+  /* ---------- who and when ---------- */
+  function eligible() { return !!(S().token || A.doneCount() >= 2); }
+  function busy() { return !!document.querySelector('.moment, .sheetwrap') || (window.NTOUR && NTOUR.on && NTOUR.on()); }
+  function shouldAsk(kind) {
+    var r = st(), now = Date.now();
+    if (!eligible() || r.done || r.asks >= 4 || !A.API) return false;
+    if (kind === 'open') return r.asks === 0 || (r.asks === 1 && r.later && now - r.later >= 3 * DAY);
+    return r.asks >= 1 && now - (r.last || 0) >= 7 * DAY;   // good moments come after the campaign ask
+  }
+  function maybe(kind, delay) {
+    if (!shouldAsk(kind)) return false;
+    setTimeout(function () { if (!busy() && shouldAsk(kind)) open(kind); }, delay == null ? 1600 : delay);
+    return true;
+  }
+
+  /* ---------- the form ---------- */
+  var F = null;
+  function open(kind) {
+    if (!eligible()) { A.toast(G('بعد درسين هنستنى رأيك', 'بعد درسين هنستنى رأيك')); return; }
+    var r = st(); r.asks = (r.asks || 0) + 1; r.last = Date.now(); A.store();
+    var old = r.mine || {};
+    F = { step: 0, stars: old.stars || 0, teach: old.teach || 0, material: old.material || 0, app: old.app || 0, body: old.body || '', priv: '', anon: !!old.anon, city: old.city || '', pub: true, kind: kind || 'open' };
+    var o = A.overlay('<div class="rv-sheet" role="dialog" aria-label="رأيك"><i class="rv-c tl"></i><i class="rv-c tr"></i><i class="rv-c bl"></i><i class="rv-c br"></i><div class="rv-body"></div></div>', 'm-review');
+    o.addEventListener('click', onClick); o.addEventListener('input', onInput); o.addEventListener('change', onInput);
+    F.o = o; draw();
+  }
+  function seal() {   // the gold medallion on top of the sheet: an eight-petal rosette around «Н»
+    var p = ''; for (var i = 0; i < 8; i++) p += '<path d="M40 6 C47 16 47 24 40 30 C33 24 33 16 40 6 Z" transform="rotate(' + i * 45 + ' 40 40)"/>';
+    return '<svg class="rv-seal" viewBox="0 0 80 80" aria-hidden="true"><g class="pet">' + p + '</g><circle cx="40" cy="40" r="17"/><text x="40" y="47.5" text-anchor="middle">Н</text></svg>';
+  }
+  function dots() { return '<div class="rv-dots">' + [0, 1, 2].map(function (i) { return '<i class="' + (i === F.step ? 'on' : i < F.step ? 'done' : '') + '"></i>'; }).join('') + '</div>'; }
+  function rowStars(k, label) {
+    var v = F[k], h = '<div class="rv-row"><span class="ar">' + label + '</span><span class="rv-st sm" role="radiogroup" aria-label="' + label + '">';
+    for (var i = 1; i <= 5; i++) h += '<button type="button" data-part="' + k + '" data-v="' + i + '" class="' + (i <= v ? 'on' : '') + '" aria-label="' + i + '"><svg viewBox="0 0 58 58"><path d="' + STAR + '"/></svg></button>';
+    return h + '</span></div>';
+  }
+  function draw() {
+    var b = F.o.querySelector('.rv-body'), s = S(), first = (s.name || '').split(' ')[0], h = '';
+    if (F.step === 0) {
+      h = seal() + '<span class="ru rv-ru">Ва́ше мне́ние</span><h3 class="d-ar">رأيك يهمنا</h3>' +
+        '<p class="ar">' + (first ? esc(first) + '، ' : '') + G('رأيك', 'رأيك') + ' في الدروس والشرح هيساعد طالب جديد يختار، وهيساعدنا نبقى أحسن. دقيقة واحدة.</p>' +
+        '<div class="rv-big" role="radiogroup" aria-label="كام نجمة">' + [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-star="' + i + '" class="' + (i <= F.stars ? 'on' : '') + '" aria-label="' + i + ' نجوم"><svg viewBox="0 0 58 58"><path d="' + STAR + '"/></svg></button>'; }).join('') + '</div>' +
+        '<b class="ar rv-word">' + (F.stars ? WORDS[F.stars] : G('دوس على النجوم', 'دوسي على النجوم')) + '</b>' +
+        '<button class="btn ghost sm" data-rv="later">بعدين</button>';
+    } else if (F.step === 1) {
+      h = '<h3 class="d-ar sm">' + G('قولنا أكتر', 'قوليلنا أكتر') + '</h3>' +
+        '<div class="rv-parts">' + rowStars('teach', 'طريقة الشرح') + rowStars('material', 'المادة والدروس') + rowStars('app', 'التطبيق') + '</div>' +
+        '<div class="rv-chips">' + ['أكتر حاجة عجبتني', 'الدروس فادتني في', G('أنصح بيه أي حد', 'أنصح بيه أي حد')].map(function (c) { return '<button type="button" data-chip="' + esc(c) + '">' + esc(c) + '…</button>'; }).join('') + '</div>' +
+        '<textarea class="f rv-txt" maxlength="600" rows="4" placeholder="' + G('اكتب رأيك هنا (اختياري)', 'اكتبي رأيك هنا (اختياري)') + '" aria-label="رأيك">' + esc(F.body) + '</textarea>' +
+        voiceBox() +
+        (F.stars <= 3 ? '<div class="rv-priv"><label class="ar" for="rvpriv">إيه اللي نحسّنه؟ <small>(للمدرس بس، مش هيتنشر)</small></label><textarea class="f" id="rvpriv" maxlength="1000" rows="3">' + esc(F.priv) + '</textarea></div>' : '') +
+        '<div class="row2"><button class="btn" data-rv="next">' + G('كمّل', 'كمّلي') + '</button><button class="btn ghost" data-rv="back">رجوع</button></div>';
+    } else {
+      var lv = LV[level()] || 'А1', fem = s.g === 'f';
+      h = '<h3 class="d-ar sm">رأيك يظهر إزاي؟</h3>' +
+        '<div class="rv-who">' +
+          '<button type="button" data-anon="0" class="' + (F.anon ? '' : 'on') + '"><b class="ar">' + (first ? esc(first) : G('اسمك', 'اسمك')) + '</b><small><span class="ru">' + esc(lv) + '</span></small></button>' +
+          '<button type="button" data-anon="1" class="' + (F.anon ? 'on' : '') + '"><b class="ar">' + (fem ? 'طالبة' : 'طالب') + ' من ' + esc(F.city || '…') + '</b><small class="ar">من غير اسم</small></button>' +
+        '</div>' +
+        (F.anon ? '<select class="f rv-city" aria-label="المدينة"><option value="">' + G('اختار مدينتك', 'اختاري مدينتك') + '</option>' + CITIES.map(function (c) { return '<option' + (c === F.city ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') +
+        '<label class="rv-ok"><input type="checkbox" class="rv-pub"' + (F.pub ? ' checked' : '') + '><span class="ar">' + G('موافق', 'موافقة') + ' إن رأيي يظهر للطلاب الجداد في التطبيق والموقع، بعد ما المدرس يشوفه</span></label>' +
+        '<div class="row2"><button class="btn" data-rv="send">' + G('ابعت رأيي', 'ابعتي رأيي') + '</button><button class="btn ghost" data-rv="back">رجوع</button></div>';
+    }
+    b.innerHTML = dots() + h;
+    b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+  }
+  function level() { return A.pddOnly() ? 'pdd' : (A.levelNow() || 'a1'); }
+  function voiceBox() {
+    if (!window.MediaRecorder || !navigator.mediaDevices) return '';
+    var has = REC.blob;
+    return '<div class="rv-voice"><button type="button" class="rbtn' + (REC.mr && REC.mr.state === 'recording' ? ' on' : '') + '" data-rv="rec" aria-label="سجّل">' + A.ico(REC.mr && REC.mr.state === 'recording' ? 'stop' : 'mic') + '</button>' +
+      '<span class="ar">' + (has ? 'رأيك بصوتك جاهز ✓ ' + '<button type="button" class="lnk" data-rv="recplay">اسمعه</button> · <button type="button" class="lnk" data-rv="recdel">امسحه</button>' : G('أو قول رأيك بصوتك (لحد دقيقة)', 'أو قولي رأيك بصوتك (لحد دقيقة)')) + '</span></div>';
+  }
+  function recToggle() {
+    if (REC.mr && REC.mr.state === 'recording') { REC.mr.stop(); return; }
+    var mime = A.pickMime(); if (mime === null) return;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      REC.chunks = []; REC.blob = null;
+      var mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); REC.mr = mr;
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) REC.chunks.push(e.data); };
+      mr.onstop = function () { stream.getTracks().forEach(function (t) { t.stop(); }); clearTimeout(REC.tt);
+        REC.secs = Math.round((Date.now() - REC.t0) / 1000); REC.mime = (mr.mimeType || mime || 'audio/webm').split(';')[0];
+        REC.blob = REC.secs >= 2 ? new Blob(REC.chunks, { type: REC.mime }) : null; if (F && F.step === 1) redrawVoice(); };
+      mr.start(); REC.t0 = Date.now(); REC.tt = setTimeout(function () { if (mr.state === 'recording') mr.stop(); }, 60000);
+      redrawVoice();
+    }).catch(function () { A.toast(G('اسمح للتطبيق يستخدم المايك', 'اسمحي للتطبيق يستخدم المايك')); });
+  }
+  function redrawVoice() { var v = F && F.o.querySelector('.rv-voice'); if (v) v.outerHTML = voiceBox(); }
+
+  function onInput(e) {
+    var t = e.target;
+    if (t.classList.contains('rv-txt')) F.body = t.value;
+    else if (t.id === 'rvpriv') F.priv = t.value;
+    else if (t.classList.contains('rv-city')) { F.city = t.value; var w = F.o.querySelector('[data-anon="1"] b'); if (w) w.textContent = (S().g === 'f' ? 'طالبة' : 'طالب') + ' من ' + (F.city || '…'); }
+    else if (t.classList.contains('rv-pub')) F.pub = t.checked;
+  }
+  function onClick(e) {
+    var t = e.target.closest('[data-star],[data-part],[data-chip],[data-anon],[data-rv]'); if (!t) return;
+    if (t.dataset.star) return pickStar(+t.dataset.star);
+    if (t.dataset.part) { F[t.dataset.part] = +t.dataset.v; t.parentNode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.v <= +t.dataset.v); }); A.chime([880 + 110 * +t.dataset.v]); return; }
+    if (t.dataset.chip) { var ta = F.o.querySelector('.rv-txt'); ta.value = (ta.value ? ta.value.replace(/\s*$/, '\n') : '') + t.dataset.chip + ' '; F.body = ta.value; ta.focus(); return; }
+    if (t.dataset.anon != null) { F.anon = t.dataset.anon === '1'; draw(); return; }
+    var a = t.dataset.rv;
+    if (a === 'later') { st().later = Date.now(); A.store(); close(); return; }
+    if (a === 'back') { F.step = Math.max(0, F.step - 1); draw(); return; }
+    if (a === 'next') { if (!F.body.trim() && !REC.blob && F.step === 1 && !F.nudged) { F.nudged = 1; A.toast(G('جملة واحدة منك تفرق جدًا، ولو مش عايز اضغط «كمّل» تاني', 'جملة واحدة منك تفرق جدًا، ولو مش عايزة اضغطي «كمّلي» تاني')); return; } F.step = 2; draw(); return; }
+    if (a === 'rec') return recToggle();
+    if (a === 'recplay' && REC.blob) { new Audio(URL.createObjectURL(REC.blob)).play().catch(function () {}); return; }
+    if (a === 'recdel') { REC.blob = null; redrawVoice(); return; }
+    if (a === 'send') return send(t);
+  }
+  function pickStar(n) {
+    F.stars = n; ['teach', 'material', 'app'].forEach(function (k) { if (!F[k]) F[k] = n; });
+    var bs = F.o.querySelectorAll('[data-star]'), shoot = A.burstCanvas(F.o.querySelector('canvas'));
+    bs.forEach(function (b, i) {
+      b.classList.remove('on', 'pop');
+      if (i < n) setTimeout(function () { b.classList.add('on', 'pop'); A.chime([660 * Math.pow(1.122, i)]); if (i === n - 1) { var r = b.getBoundingClientRect(); shoot(r.left + r.width / 2, r.top + r.height / 2); } }, 80 + i * 90);
+    });
+    A.buzz([10]);
+    F.o.querySelector('.rv-word').textContent = WORDS[n];
+    clearTimeout(F.adv); F.adv = setTimeout(function () { if (F && F.step === 0) { F.step = 1; draw(); } }, 650 + n * 90);
+  }
+  function close() { if (!F) return; var o = F.o; F = null; if (REC.mr && REC.mr.state === 'recording') REC.mr.stop(); o.classList.remove('in'); setTimeout(function () { o.remove(); }, 350); }
+  function send(btn) {
+    if (F.anon && !F.city) { A.toast(G('اختار مدينتك', 'اختاري مدينتك')); return; }
+    btn.disabled = true; var s = S();
+    var body = { device: s.device, name: (s.name || '').split(' ')[0], anon: F.anon, city: F.city, g: s.g || 'm', level: level(), stars: F.stars, teach: F.teach, material: F.material, app: F.app,
+      body: F.body.trim(), private: F.priv.trim(), lessons: A.doneCount(), pub: F.pub };
+    fetch(A.API + '/api/review' + (s.token ? '?t=' + encodeURIComponent(s.token) : ''), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { btn.disabled = false; A.toast(j.reason === 'limit' ? 'محاولات كتير النهارده، ' + G('جرب', 'جربي') + ' بكره' : 'متبعتش، ' + G('جرب', 'جربي') + ' تاني'); return; }
+        var r = st(), first = !r.done; r.done = Date.now(); r.id = j.id; r.mine = { stars: F.stars, teach: F.teach, material: F.material, app: F.app, body: body.body, anon: F.anon, city: F.city }; A.store();
+        var reward = first && reward1();
+        if (REC.blob) fetch(A.API + '/api/review/voice?vk=' + encodeURIComponent(j.vk) + '&secs=' + REC.secs, { method: 'POST', headers: { 'content-type': REC.mime }, body: REC.blob }).catch(function () {});
+        REC.blob = null; var snap = { stars: F.stars, body: body.body, pub: F.pub };
+        close(); setTimeout(function () { thanks(snap, reward); }, 380);
+      }).catch(function () { btn.disabled = false; A.toast('مفيش نت، ' + G('جرب', 'جربي') + ' تاني'); });
+  }
+  function reward1() {   // once: one streak freeze (the streak keeps at most 2)
+    var s = S(), had = s.freezes || 0; s.freezes = Math.min(2, had + 1); A.save(); return s.freezes > had ? 'freeze' : 'full';
+  }
+
+  /* ---------- the thank-you moment: Palekh scroll + gold seal + «Спаси́бо!» ---------- */
+  function thanks(r, reward) {
+    var s = S(), first = (s.name || '').split(' ')[0];
+    var words = r.body ? '«' + esc(r.body.length > 150 ? r.body.slice(0, 148) + '…' : r.body) + '»' : '<span class="ar">' + WORDS[r.stars] + '</span>';
+    var o = A.overlay('<div class="rv-scroll"><i class="rl top"></i><div class="sh"><div class="pp">' + stars(r.stars) + '<p class="ar q">' + words + '</p>' +
+        '<small class="ar">' + esc(first || '') + '</small></div></div><i class="rl bot"></i>' + seal() + '</div>' +
+      '<span class="ru rv-thx">Спаси́бо!</span>' +
+      '<p class="ar">' + (first ? 'شكرًا يا ' + esc(first) + '! ' : 'شكرًا! ') + (r.pub ? 'رأيك وصل للمدرس، ولما ينشره هيساعد طالب جديد يختار' : 'رأيك وصل للمدرس، وهيفضل بينك وبينه') + '</p>' +
+      '<div class="rv-gifts"><span class="ar">' + A.ico('star') + ' وسام سفير <span class="ru">Насле́дие</span></span>' +
+        (reward === 'freeze' ? '<span class="ar">' + A.ico('check') + ' حماية للسلسلة +١</span>' : reward === 'full' ? '<span class="ar">' + A.ico('check') + ' سلسلتك محمية بالكامل</span>' : '') + '</div>' +
+      (r.pub && r.stars >= 4 ? '<button class="btn ghost" data-rvshare>' + G('شارك رأيك', 'شاركي رأيك') + '</button>' : '') +
+      '<button class="btn" data-close>تمام</button>', 'm-thanks');
+    o.addEventListener('click', function (e) { if (e.target.closest('[data-rvshare]')) shareReview(r); });
+    var shoot = A.burstCanvas(o.querySelector('canvas'));
+    setTimeout(function () { o.classList.add('unroll'); }, 250);
+    setTimeout(function () { o.classList.add('sealed'); var sl = o.querySelector('.rv-seal'), b = sl.getBoundingClientRect(); shoot(b.left + b.width / 2, b.top + b.height / 2); A.buzz([30, 40, 20]); A.chime([523.25, 659.25, 784, 1046.5]); }, 1350);
+    setTimeout(function () { var s2 = S(); if (!s2.noHello) { var au = new Audio('audio/hello/thanks.mp3'); au.play().catch(function () {}); } }, 1700);
+  }
+
+  /* ---------- share card (canvas PNG, same family as the streak cards) ---------- */
+  function wrap(x, text, maxW) { var ws = text.split(/\s+/), lines = [], cur = ''; ws.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines; }
+  function shareReview(r) {
+    var c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H; var x = c.getContext('2d');
+    Promise.all(['700 80px "Aref Ruqaa"', '400 120px Oranienbaum', '700 54px Cairo'].map(function (f) { return document.fonts ? document.fonts.load(f) : 0; })).catch(function () {}).then(function () {
+      var g = x.createRadialGradient(W / 2, H * .3, 40, W / 2, H / 2, W); g.addColorStop(0, '#2A1C12'); g.addColorStop(1, '#0B0705'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.strokeStyle = '#D6A85A'; x.lineWidth = 5; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 2; x.strokeRect(58, 58, W - 116, H - 116);
+      var t = function (s, f, col, y, rtl) { x.font = f; x.fillStyle = col; x.textAlign = 'center'; x.direction = rtl ? 'rtl' : 'ltr'; x.fillText(s, W / 2, y); };
+      t('Насле́дие', '400 104px Oranienbaum', '#F0D49B', 210);
+      var p = new Path2D(STAR);
+      for (var i = 0; i < 5; i++) { x.save(); x.translate(W / 2 + 2.5 * 110 - (i + 1) * 110 + 6, 290); x.scale(1.7, 1.7); x.fillStyle = i < r.stars ? '#E8B860' : 'rgba(240,212,155,.18)'; x.fill(p); x.restore(); }
+      x.font = '700 54px Cairo'; x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#F2ECE1';
+      var lines = wrap(x, '«' + (r.body || WORDS[r.stars]).replace(/\s+/g, ' ').slice(0, 220) + '»', W - 260).slice(0, 7);
+      var y0 = 560 + (7 - lines.length) * 34; lines.forEach(function (l, i) { x.fillText(l, W / 2, y0 + i * 82); });
+      t((S().name || '').split(' ')[0], '700 52px Cairo', '#D6A85A', 1130, true);
+      t('رأيي في كورس الروسي · Heritage', '600 38px Cairo', '#B9A890', 1210, true);
+      c.toBlob(function (b) { A.shareBlob(b, 'رأيي في كورس الروسي «Насле́дие»'); }, 'image/png');
+    });
+  }
+
+  /* ---------- the wall ---------- */
+  function load(force) {
+    if (WALL && !force && Date.now() - WALL_T < 5 * 60000) return Promise.resolve(WALL);
+    if (!WALL) { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && c.stats) WALL = c; } catch (e) {} }
+    if (!A.API) return Promise.resolve(WALL);
+    return fetch(A.API + '/api/reviews').then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { WALL = { stats: j.stats, reviews: j.reviews }; WALL_T = Date.now(); try { localStorage.setItem(CACHE_KEY, JSON.stringify(WALL)); } catch (e) {} }
+      return WALL;
+    }).catch(function () { return WALL; });
+  }
+  function who(r) {
+    var fem = r.g === 'f';
+    return (r.name ? '<b class="ar">' + esc(r.name) + '</b>' : '<b class="ar">' + (fem ? 'طالبة' : 'طالب') + (r.city ? ' من ' + esc(r.city) : '') + '</b>') +
+      '<span class="rv-lv">' + (LV[r.level] && /[А-я]/.test(LV[r.level]) ? '<span class="ru">' + LV[r.level] + '</span>' : esc(LV[r.level] || '')) + '</span>' +
+      (r.verified ? '<span class="rv-ver ar">' + A.ico('check') + (fem ? 'طالبة موثّقة' : 'طالب موثّق') + '</span>' : '');
+  }
+  function when(ms) { var d = Math.round((Date.now() - ms) / DAY); return d < 1 ? 'النهارده' : d < 2 ? 'امبارح' : d < 30 ? 'من ' + ad(d) + ' يوم' : d < 365 ? 'من ' + ad(Math.round(d / 30)) + ' شهر' : 'من سنة'; }
+  function card(r) {
+    return '<article class="rv-card' + (r.pinned ? ' pin' : '') + '">' + (r.pinned ? '<span class="rv-pin ar">مختار</span>' : '') +
+      '<div class="rv-top">' + stars(r.stars) + '<small class="ar">' + when(r.at) + '</small></div>' +
+      (r.body ? '<p class="ar">' + A.mix(r.body) + '</p>' : '') +
+      (r.voice ? '<button class="rv-play" data-rvplay="' + (+r.id) + '" aria-label="اسمع رأيه بصوته">' + A.ico('play') + '<span class="ar">' + (r.g === 'f' ? 'اسمع رأيها بصوتها' : 'اسمع رأيه بصوته') + (r.secs ? ' · ' + ad(r.secs) + ' ث' : '') + '</span></button>' : '') +
+      '<div class="rv-who2">' + who(r) + '</div>' +
+      (r.reply ? '<div class="rv-reply"><small class="ar">رد المدرس</small><p class="ar">' + A.mix(r.reply) + '</p></div>' : '') + '</article>';
+  }
+  function bars(st) {
+    return '<div class="rv-sum"><div class="rv-avg"><b>' + (st.avg ? st.avg.toFixed(1).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }).replace('.', '٫') : '—') + '</b>' + stars(st.avg) + '<small class="ar">' + ad(st.n) + ' ' + (st.n === 1 ? 'رأي' : st.n <= 10 ? 'آراء' : 'رأي') + '</small></div>' +
+      '<div class="rv-dist">' + [5, 4, 3, 2, 1].map(function (k) { var n = st.dist[k - 1] || 0; return '<div><span class="ar">' + ad(k) + '</span><i><em style="transform:scaleX(' + (st.n ? n / st.n : 0).toFixed(3) + ')"></em></i><small class="ar">' + ad(n) + '</small></div>'; }).join('') + '</div></div>' +
+      '<div class="rv-parts2">' + [['teach', 'الشرح'], ['material', 'المادة'], ['app', 'التطبيق']].map(function (p) { return '<div><b class="ar">' + (st[p[0]] ? ad(st[p[0]].toFixed(1)).replace('.', '٫') : '—') + '</b><small class="ar">' + p[1] + '</small></div>'; }).join('') + '</div>';
+  }
+  var FILTER = 'all';
+  function page() {
+    var h = '<div class="page pad rv-page"><div class="rv-back"><a class="back" href="' + (S().onboarded ? '#library' : '#welcome') + '" aria-label="رجوع">' + A.ico('back') + '</a></div>' +
+      '<div class="ph1"><h1 class="ar">آراء الطلاب</h1><span class="ru">О́тзывы</span></div><div id="rvwall"><p class="note ar">بيحمّل…</p></div>' + mineBtn() + '</div>';
+    A.view().innerHTML = h;
+    load().then(fill); load(true).then(fill);
+  }
+  function mineBtn() {
+    var r = st();
+    if (!eligible()) return '<p class="note ar rv-hint">' + G('بعد ما تخلص درسين، أو بكود، تقدر تكتب رأيك هنا', 'بعد ما تخلصي درسين، أو بكود، تقدري تكتبي رأيك هنا') + '</p>';
+    return '<button class="btn block rv-write" data-rvopen>' + (r.done ? G('عدّل رأيك', 'عدّلي رأيك') : G('اكتب رأيك', 'اكتبي رأيك')) + '</button>';
+  }
+  function fill(w) {
+    var el = document.getElementById('rvwall'); if (!el) return;
+    if (!w || !w.stats) { el.innerHTML = '<p class="note ar">مفيش نت دلوقتي</p>'; return; }
+    if (!w.stats.n) { el.innerHTML = '<div class="rv-empty">' + seal() + '<p class="ar">لسه مفيش آراء منشورة. ' + (eligible() ? G('كن أول واحد يكتب رأيه!', 'كوني أول واحدة تكتب رأيها!') : 'قريب هتلاقي هنا آراء الطلاب') + '</p></div>'; return; }
+    var lvls = {}; w.reviews.forEach(function (r) { lvls[r.level === 'grammar' ? 'cases' : r.level] = 1; });
+    var tabs = Object.keys(lvls).length > 1 ? '<div class="rv-filter">' + [['all', 'الكل']].concat(Object.keys(lvls).map(function (k) { return [k, k === 'cases' ? 'الحالات والقواعد' : LV[k]]; })).map(function (t) {
+      return '<button data-rvf="' + t[0] + '" class="' + (FILTER === t[0] ? 'on' : '') + '">' + (/[А-я]/.test(t[1]) ? '<span class="ru">' + t[1] + '</span>' : '<span class="ar">' + t[1] + '</span>') + '</button>'; }).join('') + '</div>' : '';
+    var list = w.reviews.filter(function (r) { var k = r.level === 'grammar' ? 'cases' : r.level; return FILTER === 'all' || k === FILTER; });
+    el.innerHTML = bars(w.stats) + tabs + '<div class="rv-list">' + list.map(card).join('') + '</div>';
+  }
+  function tease(el) {   // a short strip: average + count + one rotating quote → #reviews
+    if (!el) return;
+    load().then(function (w) {
+      if (!w || !w.stats || !w.stats.n || !document.body.contains(el)) { el.hidden = true; return; }
+      var q = w.reviews.filter(function (r) { return r.body && r.stars >= 4; }).slice(0, 5), i = 0;
+      el.hidden = false;
+      el.innerHTML = '<a class="rv-tease" href="#reviews"><span class="rv-tavg"><b>' + w.stats.avg.toFixed(1).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }).replace('.', '٫') + '</b>' + stars(w.stats.avg, 'sm') + '<small class="ar">' + ad(w.stats.n) + ' ' + (w.stats.n <= 10 && w.stats.n > 1 ? 'آراء' : 'رأي') + ' من طلابنا</small></span>' +
+        (q.length ? '<span class="rv-tq ar">«' + A.mix(q[0].body.length > 90 ? q[0].body.slice(0, 88) + '…' : q[0].body) + '»</span>' : '') + '<span class="rv-tmore ar">شوف كل الآراء</span></a>';
+      if (q.length > 1 && !A.RM) {
+        var tq = el.querySelector('.rv-tq'), iv = setInterval(function () {
+          if (!document.body.contains(tq)) return clearInterval(iv);
+          tq.classList.add('out'); setTimeout(function () { i = (i + 1) % q.length; var b = q[i].body; tq.innerHTML = '«' + A.mix(b.length > 90 ? b.slice(0, 88) + '…' : b) + '»'; tq.classList.remove('out'); }, 420);
+        }, 5200);
+      }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest('[data-rvf]'); if (f) { FILTER = f.dataset.rvf; fill(WALL); return; }
+    if (e.target.closest('[data-rvopen]')) { open('manual'); return; }
+    var p = e.target.closest('[data-rvplay]');
+    if (p) { var id = p.dataset.rvplay; if (REC.play) { REC.play.pause(); if (REC.playId === id) { REC.play = null; REC.playId = null; p.classList.remove('on'); return; } }
+      document.querySelectorAll('.rv-play.on').forEach(function (b) { b.classList.remove('on'); });
+      REC.play = new Audio(A.API + '/api/review/voice/' + id); REC.playId = id; p.classList.add('on'); REC.play.onended = function () { p.classList.remove('on'); REC.play = null; }; REC.play.play().catch(function () { p.classList.remove('on'); }); }
+  });
+
+  /* fetch the phone's own review once (status + text), so «عدّل رأيك» knows it across reinstalls of the same code */
+  function syncMine() {
+    var s = S(); if (!A.API || st().synced) return;
+    fetch(A.API + '/api/review/mine?device=' + encodeURIComponent(s.device || '') + (s.token ? '&t=' + encodeURIComponent(s.token) : '')).then(function (r) { return r.json(); }).then(function (j) {
+      st().synced = 1; if (j && j.review) { var r = st(); r.done = r.done || j.review.at; r.id = j.review.id; r.mine = r.mine || { stars: j.review.stars, teach: j.review.teach, material: j.review.material, app: j.review.app, body: j.review.body }; }
+      A.store();
+    }).catch(function () {});
+  }
+
+  window.NREV = {
+    init: function (a) { A = a; setTimeout(syncMine, 4000); },
+    maybe: maybe, open: open, page: page, tease: tease, eligible: eligible,
+    done: function () { return !!st().done; },
+    route: function () {   // #review (from a push): open the form if this phone may write
+      if (eligible()) setTimeout(function () { if (!busy()) open('push'); }, 500); else A.toast(G('بعد ما تخلص درسين هنستنى رأيك', 'بعد ما تخلصي درسين هنستنى رأيك'));
+    }
+  };
+})();
