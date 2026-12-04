@@ -27,10 +27,8 @@
   function busy() { return !!document.querySelector('.moment, .sheetwrap') || (window.NTOUR && NTOUR.on && NTOUR.on()); }
   function shouldAsk(kind) {
     var r = st(), now = Date.now();
-    if (!eligible() || r.done || r.asks >= 4 || !A.API) return false;
-    if (r.asks === 0) return true;   // never asked yet: any open or good moment asks at once
-    if (kind === 'open') return r.asks === 1 && r.later && now - r.later >= 3 * DAY;
-    return now - (r.last || 0) >= 7 * DAY;   // good moments come after the campaign ask
+    if (!eligible() || r.done || !A.API) return false;
+    return !r.last || new Date(r.last).toDateString() !== new Date(now).toDateString();   // until sent: once a day, on the first open or good moment (teacher, 2026-12-04)   // good moments come after the campaign ask
   }
   function maybe(kind, delay) {
     if (!shouldAsk(kind)) return false;
@@ -42,12 +40,13 @@
 
   /* ---------- the form ---------- */
   var F = null;
-  function open(kind) {
-    if (!eligible()) { A.toast(G('بعد أول درس هنستنى رأيك', 'بعد أول درس هنستنى رأيك')); return; }
-    var r = st(); r.asks = (r.asks || 0) + 1; r.last = Date.now(); if (!r.done) r.later = Date.now(); A.store();   // closed without sending = «بعدين»
+  function open(kind, force) {
+    if (!force && !eligible()) { A.toast(G('بعد أول درس هنستنى رأيك', 'بعد أول درس هنستنى رأيك')); return; }
+    var r = st();   // it counts as «asked today» only once the student closes it (a reload while it is open shows it again)
     var old = r.mine || {};
-    F = { step: 0, stars: old.stars || 0, teach: old.teach || 0, material: old.material || 0, app: old.app || 0, body: old.body || '', priv: '', anon: !!old.anon, city: old.city || '', pub: true, kind: kind || 'open' };
+    F = { force: !!force, step: 0, stars: old.stars || 0, teach: old.teach || 0, material: old.material || 0, app: old.app || 0, body: old.body || '', priv: '', anon: !!old.anon, city: old.city || '', pub: true, kind: kind || 'open' };
     var o = A.overlay('<div class="rv-sheet" role="dialog" aria-label="رأيك"><i class="rv-c tl"></i><i class="rv-c tr"></i><i class="rv-c bl"></i><i class="rv-c br"></i><div class="rv-body"></div></div>', 'm-review');
+    o.addEventListener('click', function (e) { if (e.target === o) skipped(); });
     o.addEventListener('click', onClick); o.addEventListener('input', onInput); o.addEventListener('change', onInput);
     F.o = o; draw();
   }
@@ -128,7 +127,7 @@
     if (t.dataset.chip) { var ta = F.o.querySelector('.rv-txt'); ta.value = (ta.value ? ta.value.replace(/\s*$/, '\n') : '') + t.dataset.chip + ' '; F.body = ta.value; ta.focus(); return; }
     if (t.dataset.anon != null) { F.anon = t.dataset.anon === '1'; draw(); return; }
     var a = t.dataset.rv;
-    if (a === 'later') { st().later = Date.now(); A.store(); close(); return; }
+    if (a === 'later') { skipped(); close(); return; }
     if (a === 'back') { F.step = Math.max(0, F.step - 1); draw(); return; }
     if (a === 'next') { if (!F.body.trim() && !REC.blob && F.step === 1 && !F.nudged) { F.nudged = 1; A.toast(G('جملة واحدة منك تفرق جدًا، ولو مش عايز اضغط «كمّل» تاني', 'جملة واحدة منك تفرق جدًا، ولو مش عايزة اضغطي «كمّلي» تاني')); return; } F.step = 2; draw(); return; }
     if (a === 'rec') return recToggle();
@@ -136,6 +135,7 @@
     if (a === 'recdel') { REC.blob = null; redrawVoice(); return; }
     if (a === 'send') return send(t);
   }
+  function skipped() { var r = st(); r.asks = (r.asks || 0) + 1; r.last = r.later = Date.now(); A.store(); }
   function pickStar(n) {
     F.stars = n; ['teach', 'material', 'app'].forEach(function (k) { if (!F[k]) F[k] = n; });
     var bs = F.o.querySelectorAll('[data-star]'), shoot = A.burstCanvas(F.o.querySelector('canvas'));
@@ -152,7 +152,7 @@
     if (F.anon && !F.city) { A.toast(G('اختار مدينتك', 'اختاري مدينتك')); return; }
     btn.disabled = true; var s = S();
     var body = { device: s.device, name: (s.name || '').split(' ')[0], anon: F.anon, city: F.city, g: s.g || 'm', level: level(), stars: F.stars, teach: F.teach, material: F.material, app: F.app,
-      body: F.body.trim(), private: F.priv.trim(), lessons: A.doneCount(), pub: F.pub };
+      body: F.body.trim(), private: F.priv.trim(), lessons: A.doneCount(), pub: F.pub, via: F.force ? 'push' : '' };
     fetch(A.API + '/api/review' + (s.token ? '?t=' + encodeURIComponent(s.token) : ''), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) { btn.disabled = false; A.toast(j.reason === 'limit' ? 'محاولات كتير النهارده، ' + G('جرب', 'جربي') + ' بكره' : 'متبعتش، ' + G('جرب', 'جربي') + ' تاني'); return; }
@@ -292,12 +292,17 @@
     }).catch(function () {});
   }
 
+  document.addEventListener('visibilitychange', function () {   // back from the background counts as an open too (the daily gate keeps it to once a day)
+    if (document.visibilityState !== 'visible' || !A || !S().onboarded) return;
+    if (/^#?(home|library|unit\/\d+|profile|practice|cases.*|grammar.*|pdd.*|inbox.*|reviews)?$/.test(location.hash)) maybe('open', 1800);
+  });
   window.NREV = {
     init: function (a) { A = a; setTimeout(syncMine, 4000); },
     maybe: maybe, open: open, page: page, tease: tease, eligible: eligible,
     done: function () { return !!st().done; },
-    route: function () {   // #review (from a push): open the form if this phone may write
-      if (eligible()) setTimeout(function () { if (!busy()) open('push'); }, 500); else A.toast(G('بعد ما تخلص أول درس هنستنى رأيك', 'بعد ما تخلصي أول درس هنستنى رأيك'));
+    route: function () {   // #review (the teacher's notification): open the form for anyone, as soon as the screen is free
+      if (st().done) { A.toast(G('رأيك وصلنا، شكرًا! تقدر تعدّله من «حسابي»', 'رأيك وصلنا، شكرًا! تقدري تعدّليه من «حسابي»')); return; }
+      var tries = 0; (function w() { setTimeout(function () { if (document.querySelector('.m-review')) return; if (busy() && ++tries < 30) return w(); open('push', true); }, tries ? 1500 : 600); })();
     }
   };
 })();

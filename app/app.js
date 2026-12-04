@@ -266,7 +266,8 @@ function parse() {
   m = h.match(/^forge(?:\/(.*))?$/); if (m) return { name: 'forge', arg: m[1] || 'game' };
   m = h.match(/^kiln(?:\/(.*))?$/); if (m) return { name: 'kiln', arg: m[1] || 'game' };   // «Гжель · ورشة القواعد» (forge.js)   // «أنهي حالة؟» (forge.js, 2026-12-01)
   if (h === 'album') return { name: 'album', arg: null };
-  if (h === 'reviews' || h === 'review') return { name: h, arg: null };   // «آراء الطلاب» (reviews.js, 2026-12-04)
+  if (h === 'reviews' || h === 'review') return { name: h, arg: null };
+  m = h.match(/^review\/(\d+)$/); if (m) { (S.inbox || []).forEach(function (x) { if (x.id === +m[1] && !x.read) { x.read = true; noteOpened(x.id); } }); store(); return { name: 'review', arg: null }; }   // a review push opens the form itself   // «آراء الطلاب» (reviews.js, 2026-12-04)
   if (h === 'ask') return { name: 'ask', arg: null };
   m = h.match(/^boss\/(\d+)$/); if (m) return { name: 'boss', arg: +m[1] };
   m = h.match(/^duel\/(new|\d+)$/); if (m) return { name: 'duel', arg: m[1] };
@@ -1303,6 +1304,7 @@ function ago(ms) {
 function vInbox(open) {
   var list = S.inbox || [];
   if (open) { list.forEach(function (m) { if (m.id === open && !m.read) { m.read = true; noteOpened(m.id); } }); store(); }
+  if (open && list.some(function (m) { return m.id === open && /#review$/.test(m.url || ''); })) { history.replaceState(null, '', '#home'); vHome(); if (window.NREV) NREV.route(); return; }   // older review pushes point at the inbox
   var h = '<div class="page pad"><div class="topbar" style="padding:0"><a class="back" href="#home" aria-label="رجوع">' + ico('back') + '</a>' +
     (list.some(function (m) { return !m.read; }) ? '<button class="chip" data-act="readall">' + G('علّم الكل مقري', 'علّمي الكل مقري') + '</button>' : '') + '</div>' +
     '<div class="ph1"><h1 class="ar">الرسايل</h1><span class="ru">Сообще́ния</span></div>';
