@@ -76,6 +76,11 @@ function stationsOf(lv) {
   });
   return out;
 }
+function a1At(key) {   // A1 merge: the conversation lesson this rule lesson is a side station of (index.json a1path)
+  var P = A.a1path && A.a1path(); if (!P) return '';
+  for (var n in P) if ((P[n].rules || []).some(function (r) { return r.key === key; })) return '<span class="mt-a1 ar">محطة جنب درس ' + A.ad(+n) + '</span>';
+  return '';
+}
 function vMetro() {
   var lv = MLV || A.levelNow(), D = done(), F = window.NFORGE, s = S();
   if (!IDX.levels.some(function (x) { return x.id === lv; })) lv = 'a1';
@@ -103,7 +108,7 @@ function vMetro() {
     }
     var l = x.l, open = canOpen(l), d = D[l.key];
     h += '<a class="mt-st' + (x.first ? ' first' : '') + (x.last ? ' last' : '') + (d ? ' done' : '') + (i === cur ? ' cur' : '') + (open ? '' : ' lock') + '" data-mt="' + i + '" href="' + (open ? '#' + K.id + '/' + l.key : '#unlock/0') + '" style="--lc:' + F_LINE(x.c) + '">' +
-      '<span class="mt-tr"><span class="mt-dot"></span></span><span class="mt-sign">' + (l.code === '0' ? '<span class="mt-code mt-intro ar">مقدمة</span>' : '<span class="mt-code ru">' + esc(l.code) + '</span>') + '<span class="mt-nm"><span class="ru">' + esc(l.ru) + '</span><span class="ar">' + esc(l.ar) + '</span></span>' +
+      '<span class="mt-tr"><span class="mt-dot"></span></span><span class="mt-sign">' + (l.code === '0' ? '<span class="mt-code mt-intro ar">مقدمة</span>' : '<span class="mt-code ru">' + esc(l.code) + '</span>') + '<span class="mt-nm"><span class="ru">' + esc(l.ru) + '</span><span class="ar">' + esc(l.ar) + '</span>' + a1At(l.key) + '</span>' +
       (open ? (d ? '<span class="mt-sc ru">' + d + '%</span>' : (l.free ? '<span class="cs-free ar">ببلاش</span>' : '')) : '<span class="lk">' + A.ico('lock') + '</span>') + '</span></a>';
   });
   h += '</div><button class="mt-list" data-mtlist="1">' + A.G('اعرض القايمة العادية', 'اعرضي القايمة العادية') + '</button></div>';

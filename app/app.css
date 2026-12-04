@@ -156,7 +156,7 @@ body.notr .ly .tr{display:none}
 .wrow .ar{display:block;font-size:13px;color:var(--dim)}
 .vhead{font-size:14px;font-weight:800;margin:18px 0 4px;display:flex;justify-content:space-between;gap:10px}
 .vhead .ru{font:600 12px var(--ru);color:var(--gold-hi)}
-.passage{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.passage{direction:ltr;text-align:left;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
 .passage .ru{font:500 17px/1.75 var(--ru);display:block}
 .passage:not(.lines) span.ru{display:inline}
 .gloss{margin-top:12px;border-radius:14px;padding:10px 14px;background:rgba(214,168,90,.08);border:1px solid rgba(214,168,90,.3)}
@@ -1093,3 +1093,28 @@ body.tour-on .toast{z-index:49}
 .inst{display:grid;gap:6px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(232,163,61,.14),rgba(232,163,61,.04));border:1px solid rgba(232,163,61,.35)}
 .inst b{font-size:15px}.inst small{color:var(--dim);font-size:12.5px;line-height:1.7}.inst .row2{margin-top:4px}
 .inst-steps{margin:8px 0 14px;padding-inline-start:22px;display:grid;gap:8px;line-height:1.8;font-size:14.5px}
+/* A1 merge (2026-12-04): riddle, gold rule words, «لاحظ», «واجب القواعد», «ملف القضايا» */
+.box.riddle{border:1px solid var(--gold);background:linear-gradient(180deg,rgba(232,163,61,.10),transparent);margin-bottom:12px}
+.box.riddle.ok{border-style:dashed;opacity:.92}
+.box.riddle .btn{margin:8px 0 6px;display:inline-flex;gap:8px;align-items:center}
+.box.riddle small{display:block;color:var(--dim)}
+a.gw{color:var(--gold);text-decoration:none;border-bottom:1.5px dotted var(--gold);font-weight:700}
+a.gw.ok{border-bottom-style:solid}
+a.gw i{font:600 10px/1 var(--ar);font-style:normal;margin-inline-start:4px;padding:2px 5px;border-radius:8px;background:var(--gold);color:var(--ink);vertical-align:super}
+.box.notice{margin-top:12px}
+.box.notice .nx{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line)}
+.box.notice .nx:first-of-type{border-top:0}
+.box.rules{margin-top:14px}
+.box.rules .lrow.rl.ok .ico{color:var(--gold)}
+.vnote{margin-bottom:10px}
+.files{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.file{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none}
+.file .no{min-width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-weight:700}
+.file .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.file .tx small{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .cd{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:42%}
+.file .cd i{font:600 11px/1.4 var(--ru);font-style:normal;padding:1px 6px;border-radius:8px;border:1px solid var(--line)}
+.file .cd i.y{border-color:var(--gold);color:var(--gold)}
+.file.ok .no{border-color:var(--gold);color:var(--gold)}
+.file.all .no{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.file.lock{opacity:.55}

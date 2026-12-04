@@ -72,8 +72,9 @@ function accessOk(n) {
   if (a.state === 'active' && inScope(a.scope, n)) return true;
   return (a.opened || []).indexOf(crs(n) + ':' + srvNum(n)) >= 0 || !!(S.offline && S.offline[n]);
 }
-function canOpen(n) { var l = LES[n]; return !!(l && (l.free || accessOk(n))); }
-function isFree(n) { return !!(LES[n] && LES[n].free); }
+var LOCALDATA = location.hostname === 'localhost' && localStorage.getItem('nasledie.localdata') === '1';   // local testing only: every lesson from app/data/
+function canOpen(n) { var l = LES[n]; return !!(l && (l.free || LOCALDATA || accessOk(n))); }
+function isFree(n) { return !!(LES[n] && (LES[n].free || LOCALDATA)); }
 function photoFor(n) { return 'img/' + (LESSON_PHOTO[n] || (LES[n] && LES[n].photo) || UNIT_PHOTO[unitOf(n)]) + '.jpg'; }
 function unitOf(n) { return Math.floor((n - 1) / 5); }
 
@@ -243,6 +244,8 @@ function parse() {
   var h = (location.hash || '').replace(/^#/, '');
   var m = h.match(/^lesson\/(\d+)\/videos$/) || h.match(/^view\/videos\/([1-9]\d*)$/);
   if (m) return { name: 'lesson', arg: +m[1], xv: true };
+  m = h.match(/^lesson\/(\d+)\/read$/);
+  if (m) return { name: 'lesson', arg: +m[1], rd: true };   // A1 merge: «ملف القضايا» opens the reading tab
   if (/^view\/videos(\/0)?$/.test(h)) return { name: 'library', arg: null };
   m = h.match(/^(unit|lesson|unlock)\/(\d+)$/);
   if (m) return { name: m[1], arg: +m[2] };
@@ -285,9 +288,10 @@ function render() {
   if (route.name !== 'game' && route.name !== 'boss' && route.name !== 'duel' && GM) { clearTimeout(GM.tt); GM = null; }
   if (route.name !== 'game' && route.name !== 'duel') RNG = Math.random;
   var R = { home: vHome, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
-    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge, kiln: vKiln }[route.name] || vHome;
+    open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, files: vFiles, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge, kiln: vKiln }[route.name] || vHome;
   if (route.quiz) LS = { n: route.arg, seg: -1 };
   if (route.xv) LS = { n: route.arg, seg: -2 };   // an old quiz link opens the lesson on its quiz tab
+  if (route.rd) LS = { n: route.arg, seg: -3 };
   view.innerHTML = '';
   R(route.arg);
   if (route.name !== 'open') lastHash = location.hash || '#home';
@@ -302,7 +306,7 @@ function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
   var noTabs = route.name === 'welcome' || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask';
   tabs.hidden = noTabs;
-  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[route.name];
+  var tab = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', files: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[route.name];
   tabs.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
   mini.hidden = noTabs || !P.meta || route.name === 'lesson';
   view.className = noTabs ? 'notabs' : (mini.hidden ? 'noplayer' : '');
@@ -327,6 +331,70 @@ function vGrammar(arg) { if (window.NCASES) window.NCASES.view(arg, 'grammar'); 
 function grammarCard() { return '<a class="gcard hero" href="#grammar" style="margin:10px 0 4px"><span class="ni">' + ico('bulb') + '</span><span class="tx"><span class="ru">Грамма́тика</span><b class="ar">القواعد</b><small class="ar">الفعل، أفعال الحركة، الظرف، الصفة، الأرقام، الجملة: كل نقطة في درس، بالمستويات</small></span>' + ico('back', 'end') + '</a>'; }
 function casesCard() { return '<a class="gcard hero" href="#cases" style="margin:14px 0 4px"><span class="ni">' + ico('book') + '</span><span class="tx"><span class="ru">Падежи́</span><b class="ar">الحالات الإعرابية الست</b><small class="ar">كل استخدام في درس: المبتدئين، وما قبل المتوسط، والمتوسط، وفوق المتوسط</small></span>' + ico('back', 'end') + '</a>'; }
 function pddCard() { return hasCourse('pdd') || pddOpened() ? '<a class="gcard hero" href="#pdd" style="margin:14px 0 4px"><span class="ni">' + ico('test') + '</span><span class="tx"><span class="ru">ПДД</span><b class="ar">رخصة القيادة في روسيا</b><small class="ar">الـ ٨٠٠ سؤال الرسميين، تمرين كل يوم، وامتحان زي الحقيقي</small></span>' + ico('back', 'end') + '</a>' : ''; }
+/* ---------- A1 merge (teacher, 2026-12-04): one A1 path. Every conversation lesson has 1–4 rule lessons (cases / grammar) as side
+   stations, never locked (IDX.a1path from tools/a1_links.py). The reading text opens with a riddle «محقق القواعد»; its gold forms open
+   the rule lesson; a rule lesson is "solved" once its quiz has a result (S.cases / S.grammar). «ملف القضايا» = the 30 riddles. */
+function a1rules(n) { return ((IDX && IDX.a1path || {})[n] || {}).rules || []; }
+function ruleByKey(key) { var o = null; Object.keys((IDX && IDX.a1path) || {}).some(function (n) { return a1rules(n).some(function (r) { if (r.key === key) { o = r; return true; } }); }); return o; }
+function ruleDone(r) { return !!(r && (S[r.course] || {})[r.key] != null); }
+function ruleHref(r) { return '#' + r.course + '/' + r.key; }
+function riddleSolved(n) { var k = ((IDX.a1path || {})[n] || {}).rules, rd = LS.L && LS.n === n && LS.L.reading && LS.L.reading.riddle;
+  var key = rd ? rd.key : null; return key ? ruleDone(ruleByKey(key)) : !!(k && k.length && k.every(ruleDone)); }
+function filesSolved() { var c = 0; for (var n = 1; n <= 30; n++) { var rs = a1rules(n); if (rs.length && rs.some(ruleDone)) c++; } return c; }
+function goldText(t, gold) {   // the gold forms of a reading sentence, each a link to its rule lesson (whole words only)
+  if (!gold || !gold.length) return esc(t);
+  var marks = [], W = /[А-Яа-яЁё́-]/;
+  gold.slice().sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (g) {
+    var from = 0, i;
+    while ((i = t.indexOf(g[0], from)) >= 0) {
+      var e = i + g[0].length, ok = !(i > 0 && W.test(t.charAt(i - 1))) && !(e < t.length && W.test(t.charAt(e)));
+      if (ok && !marks.some(function (m) { return i < m.e && e > m.s; })) marks.push({ s: i, e: e, key: g[1] });
+      from = i + 1;
+    }
+  });
+  if (!marks.length) return esc(t);
+  marks.sort(function (a, b) { return a.s - b.s; });
+  var out = '', at = 0;
+  marks.forEach(function (m) { var r = ruleByKey(m.key), d = ruleDone(r);
+    out += esc(t.slice(at, m.s)) + '<a class="gw' + (d ? ' ok' : '') + '" href="' + (r ? ruleHref(r) : '#') + '">' + esc(t.slice(m.s, m.e)) + (d ? '<i class="ar">اتحلت</i>' : '') + '</a>'; at = m.e; });
+  return out + esc(t.slice(at));
+}
+function riddleHtml(n, R) {
+  if (!R.riddle) return '';
+  var r = ruleByKey(R.riddle.key), d = ruleDone(r);
+  return '<div class="box riddle' + (d ? ' ok' : '') + '"><h3 class="ar">' + (d ? 'اللغز اتحل' : 'لغز: محقق القواعد') + '</h3><p class="ar">' + esc(R.riddle.ar) + '</p>' +
+    (r ? '<a class="btn' + (d ? ' ghost' : '') + '" href="' + ruleHref(r) + '"><span class="ar">' + (d ? 'افتح الحل تاني' : 'حل اللغز') + '</span><span class="ru">' + esc(r.code) + '</span></a>' : '') +
+    '<small class="ar">' + G('دوّر في النص على الكلمات الدهبي: كل كلمة بتفتح الدرس اللي بيشرحها.', 'دوّري في النص على الكلمات الدهبي: كل كلمة بتفتح الدرس اللي بيشرحها.') + '</small></div>';
+}
+function noticeHtml(R) {
+  if (!R.notice || !R.notice.length) return '';
+  return '<div class="box notice"><h3 class="ar">لاحظ</h3>' + R.notice.map(function (x) { return '<div class="nx"><span class="ru">' + esc(x[0]) + '</span><span class="ar">' + esc(x[1]) + '</span></div>'; }).join('') + '</div>';
+}
+function rulesHtml(n) {
+  var rs = a1rules(n); if (!rs.length) return '';
+  return '<div class="box rules"><h3 class="ar">واجب القواعد</h3><p class="ar dim">' + G('الدروس دي بتشرح قواعد الدرس ده: فيديو وكويز. مش إجباري، بس بيخلّي الكلام أسهل.', 'الدروس دي بتشرح قواعد الدرس ده: فيديو وكويز. مش إجباري، بس بيخلّي الكلام أسهل.') + '</p><div class="links">' +
+    rs.map(function (r) { var d = ruleDone(r); return '<a class="lrow rl' + (d ? ' ok' : '') + '" href="' + ruleHref(r) + '">' + ico(d ? 'check' : 'book') + '<span class="tx"><b class="ru">' + esc(r.code) + ' · ' + esc(r.ru) + '</b><small class="ar">' + esc(r.ar) + '</small></span>' + ico('back', 'end') + '</a>'; }).join('') + '</div></div>';
+}
+function ruleNextCard() {   // home: the first unsolved side station of the lessons the student already started
+  if (!IDX.a1path || levelNow() !== 'a1') return '';
+  for (var n = 1; n <= 30; n++) {
+    if (!(stars(n) > 0 || Object.keys(S.progress[n] || {}).length)) continue;
+    var r = a1rules(n).filter(function (x) { return !ruleDone(x); })[0];
+    if (r) return '<section class="shelf pad"><a class="lrow due rl" href="' + ruleHref(r) + '">' + ico('bulb') + '<span class="tx"><b class="ar">محطة القواعد بتاعة الدرس ' + ad(n) + '</b><small><span class="ru">' + esc(r.code) + ' · ' + esc(r.ru) + '</span></small></span>' + ico('back', 'end') + '</a></section>';
+  }
+  return '';
+}
+function vFiles() {
+  var h = '<div class="page pad"><div class="ph1"><h1 class="ar">ملف القضايا</h1><span class="ru">Де́ло №</span></div><p class="ar dim">' +
+    G('في كل درس لغز في نص القراءة. حلّه بدرس القواعد اللي بيشرحه، والقضية تتقفل.', 'في كل درس لغز في نص القراءة. حلّيه بدرس القواعد اللي بيشرحه، والقضية تتقفل.') + ' ' + ad(filesSolved()) + ' من ٣٠.</p><div class="files">';
+  for (var n = 1; n <= 30; n++) {
+    var P0 = (IDX.a1path || {})[n] || {}, rs = P0.rules || [], d = rs.some(ruleDone), all = rs.length && rs.every(ruleDone);
+    h += '<a class="file' + (all ? ' all' : d ? ' ok' : '') + (canOpen(n) ? '' : ' lock') + '" href="' + (canOpen(n) ? '#lesson/' + n + '/read' : '#unlock/' + n) + '"><span class="no">' + ad(n) + '</span>' +
+      '<span class="tx"><b class="ar">' + (all ? 'اتقفلت' : d ? 'اتحلت' : 'مفتوحة') + '</b><small class="ar">' + esc(P0.riddle || '') + '</small></span>' +
+      '<span class="cd ru">' + rs.map(function (r) { return '<i class="' + (ruleDone(r) ? 'y' : '') + '">' + esc(r.code) + '</i>'; }).join(' ') + '</span></a>';
+  }
+  view.innerHTML = h + '</div></div>';
+}
 function vHome() {
   if (pddOnly()) { vPdd(''); return; }
   var n = nextLesson(), l = LES[n];
@@ -340,6 +408,7 @@ function vHome() {
     '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : 'الوحدة ' + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div></div></section>';
   var md = mistDue().length;
   h += installCard();
+  h += ruleNextCard();
   if (md) h += '<section class="shelf pad"><a class="lrow due" href="#mistakes">' + ico('review') + '<span class="tx"><b>' + G('راجع غلطاتك', 'راجعي غلطاتك') + ' · ' + ad(md) + ' سؤال</b><small>' + G('الأسئلة اللي غلطت فيها رجعت عشان تثبت', 'الأسئلة اللي غلطتي فيها رجعت عشان تثبت') + '</small></span>' + ico('back', 'end') + '</a></section>';
   h += forgeCard();
   h += rmdCard();
@@ -433,7 +502,7 @@ function vLesson(n) {
     if (L.quiz) segs.push({ k: 'q', t: 'الكويز' });
     segs.push({ k: 'x', t: 'الواجب والمزيد' });
     LS.segs = segs;
-    if (LS.seg < 0 || LS.seg >= segs.length) { var ks = segs.map(function (x) { return x.k; }), qi = ks.indexOf('q'), yi = ks.indexOf('y'); LS.seg = LS.seg === -1 && qi >= 0 ? qi : LS.seg === -2 && yi >= 0 ? yi : 0; }
+    if (LS.seg < 0 || LS.seg >= segs.length) { var ks = segs.map(function (x) { return x.k; }), qi = ks.indexOf('q'), yi = ks.indexOf('y'), ri = ks.indexOf('r'); LS.seg = LS.seg === -1 && qi >= 0 ? qi : LS.seg === -2 && yi >= 0 ? yi : LS.seg === -3 && ri >= 0 ? ri : 0; }
     var h = '<section class="hero" style="height:260px"><img src="' + photoFor(n) + '" alt="">' +
       '<div class="topbar pad"><a class="back" href="#unit/' + ((LES[n] && LES[n].unit) + 1) + '" aria-label="رجوع">' + ico('back') + '</a><span class="chip">' + starsHtml(n) + '</span></div>' +
       '<div class="in pad"><span class="d-ru ru t-ru" style="font-size:34px">' + esc(L.ru) + '</span>' + (L.pr ? '<div class="pr">' + esc(L.pr) + '</div>' : '') +
@@ -442,7 +511,7 @@ function vLesson(n) {
       '<div id="segbody"></div>';
     view.innerHTML = h;
     renderSeg();
-  }).catch(function (e) {
+  }).catch(function (e) { if (location.hostname === 'localhost') console.error(e);
     if (e && e.reason && e.reason !== 'net') { refreshStatus().then(function () { go('#unlock/' + n); }); return; }
     view.innerHTML = '<div class="page pad"><p class="ar">الدرس مش متاح دلوقتي. ' + G('جرب', 'جربي') + ' تاني وإنت متصل بالنت.</p></div>'; });
 }
@@ -450,7 +519,8 @@ function renderSeg() {
   var s = LS.segs[LS.seg], L = LS.L, n = LS.n, b = document.getElementById('segbody'), h = '';
   view.querySelectorAll('.seg button').forEach(function (x, i) { x.classList.toggle('on', i === LS.seg); });
   if (s.k === 'm') {
-    h = '<div class="pad">' + videoHtml(vidKey(n)[0], vidKey(n)[1], photoFor(n)) + '</div>';
+    h = '<div class="pad">' + (n <= 21 && L.reading && L.reading.riddle ? '<div class="box gold vnote"><p class="ar">النص اتجدد: نص القراءة اللي في الفيديو قديم. النص الجديد (فيه لغز وقواعد) في تبويب «القراءة».</p></div>' : '') +
+      videoHtml(vidKey(n)[0], vidKey(n)[1], photoFor(n)) + '</div>';
   } else if (s.k[0] === 'd') {
     var d = L.dialogues[+s.k.slice(1)];
     h = '<div class="pad">' + lyrHtml(d) + playerHtml() + '</div>';
@@ -493,13 +563,13 @@ function renderSeg() {
     }).join('') + '</div>';
   } else if (s.k === 'r') {
     var R = L.reading;
-    h = '<div class="pad">' + (R.genre ? '<p class="scene ar">' + esc(R.genre) + '</p>' : '') + '<div class="passage' + (R.lines ? ' lines' : '') + '"><div class="ru" style="font-weight:700;margin-bottom:6px">' + esc(R.ru) + '</div>' +
-      R.text.map(function (t) { return '<span class="ru">' + esc(t) + '</span>' + (R.lines ? '' : ' '); }).join(R.lines ? '' : '') + '</div>' +
+    h = '<div class="pad">' + (R.genre ? '<p class="scene ar">' + esc(R.genre) + '</p>' : '') + riddleHtml(n, R) + '<div class="passage' + (R.lines ? ' lines' : '') + '"><div class="ru" style="font-weight:700;margin-bottom:6px">' + esc(R.ru) + '</div>' +
+      R.text.map(function (t) { return '<span class="ru">' + goldText(t, R.gold) + '</span>' + (R.lines ? '' : ' '); }).join(R.lines ? '' : '') + '</div>' + noticeHtml(R) +
       '<div class="row2"><button class="btn" data-act="read" data-slow="0">' + ico('play') + 'النص</button><button class="btn ghost" data-act="read" data-slow="1">' + ico('play') + 'بالراحة</button></div>' +
       (R.gloss.length ? '<div class="gloss"><h3 class="ar">كلمات النص</h3>' + R.gloss.map(function (g) { return '<div class="g"><span class="ru">' + esc(g[0]) + '</span><span class="ar">' + esc(g[1]) + '</span></div>'; }).join('') + '</div>' : '') +
-      recHtml(n, 'read', 'الواجب: ' + G('اقرا', 'اقري') + ' النص بصوتك وابعته للمدرس') + '</div>';
+      recHtml(n, 'read', 'الواجب: ' + G('اقرا', 'اقري') + ' النص بصوتك وابعته للمدرس') + rulesHtml(n) + '</div>';
   } else {
-    h = '<div class="pad">' + (L.homework ? '<div class="box"><h3 class="ar">واجب الكلام</h3>' + L.homework.map(function (it) { return '<h4 class="ar">' + esc(it.t) + '</h4>' + parasHtml(it.p); }).join('') + '</div>' : '') +
+    h = '<div class="pad">' + rulesHtml(n) + (L.homework ? '<div class="box"><h3 class="ar">واجب الكلام</h3>' + L.homework.map(function (it) { return '<h4 class="ar">' + esc(it.t) + '</h4>' + parasHtml(it.p); }).join('') + '</div>' : '') +
       (L.next ? '<div class="box gold"><h3 class="ar">' + esc(L.next.title_ar || 'الدرس الجاي') + '</h3><p class="ru">' + esc(L.next.title_ru || '') + '</p>' +
         (L.next.words || []).map(function (w) { return '<div class="nx"><span class="ru">' + esc(w[0]) + '</span><span class="ar">' + esc(w[1]) + '</span></div>'; }).join('') + '</div>' : '') +
       '<div class="links">' + (L.quiz ? '' : lrow(LINKS.quiz(n), 'test', 'كويز الدرس', '٣٠ سؤال، والنتيجة بتوصل للمدرس')) +
@@ -2455,6 +2525,7 @@ function vProfile() {
     remindRow() +
     rmdRow() +
     (S.token ? '<button class="set" data-act="invite"><span class="tx">' + G('اعزم صاحبك', 'اعزمي صاحبتك') + '<small>لو اشترك، إنتوا الاتنين بتاخدوا هدية من المدرس</small><small id="friends"></small></span>' + ico('send') + '</button>' : '') +
+    (IDX.a1path ? '<a class="set" href="#files"><span class="tx">ملف القضايا<small>' + ad(filesSolved()) + ' من ٣٠ لغز اتحلّ</small></span>' + ico('book') + '</a>' : '') +
     '<a class="set" href="#certs"><span class="tx">شهاداتي<small>شهادة لكل وحدة ' + G('تخلصها', 'تخلصيها') + '</small></span>' + ico('star') + '</a>' +
     '<a class="set" href="#welcome"><span class="tx">' + G('غيّر اسمك وصورتك', 'غيّري اسمك وصورتك') + '</span>' + ico('back') + '</a>' +
     '</section>' +
@@ -2686,7 +2757,7 @@ function saveOffline(n, L, btn) {
 
 /* ---------- cinematic moves between pages (2026-11-21): View Transitions where the phone has them, a soft rise elsewhere ---------- */
 var TAB_ORDER = { home: 0, library: 1, practice: 2, profile: 3 };
-function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
+function tabIdx(name) { var t = { unit: 'library', lesson: 'library', course: 'library', quiz: 'library', watch: 'library', unlock: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', chat: 'practice', call: 'practice', certs: 'profile', files: 'profile', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice', pdd: pddOnly() ? 'home' : 'library' }[name] || name; return TAB_ORDER[t] === undefined ? -1 : TAB_ORDER[t]; }
 function navRender() {
   var from = route ? route.name : 'home', to = parse().name, a = tabIdx(from), b = tabIdx(to);
   var dir = a >= 0 && b >= 0 && a !== b ? (b > a ? 'fwd' : 'back') : (from === to ? 'same' : 'deep');
@@ -2949,7 +3020,7 @@ document.addEventListener('click', function (e) {
 });
 
 /* ---------- boot ---------- */
-if (window.NCASES) window.NCASES.init({ S: function () { return S; }, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, mixAr: mixAr, chime: chime, buzz: buzz, touchStreak: touchStreak,
+if (window.NCASES) window.NCASES.init({ S: function () { return S; }, a1path: function () { return IDX && IDX.a1path; }, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, mixAr: mixAr, chime: chime, buzz: buzz, touchStreak: touchStreak,
   save: save, levelNow: levelNow, xvHtml: xvHtml, playOne: playOne, RM: RM,
   /* the teacher's recording of a case lesson (2026-11-24): same player, chapters and resume as the A1 lessons */
   hasVid: function (key) { return !!vidOf('cases', key); }, vidHtml: function (key) { return videoHtml('cases', key, 'img/u3.jpg'); }, bindVid: function () { bindVideo(null); }, oldCase: function (n) { return LINKS.cases(n); },

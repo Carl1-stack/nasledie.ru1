@@ -142,3 +142,4 @@
 
 /* rows for a higher level (caselib table(light=…), 2026-12-02): lighter, the A1 core rows stay bold */
 .cs tr.lt td{opacity:.5}
+.mt-a1{display:block;font:500 11px/1.4 var(--ar);color:var(--gold);opacity:.85}
