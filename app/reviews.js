@@ -23,25 +23,28 @@
   function stars(n, cls) { var h = '<span class="rv-st' + (cls ? ' ' + cls : '') + '" aria-label="' + n + ' من ٥">'; for (var i = 1; i <= 5; i++) h += '<svg viewBox="0 0 58 58" class="' + (i <= Math.round(n) ? 'on' : '') + '"><path d="' + STAR + '"/></svg>'; return h + '</span>'; }
 
   /* ---------- who and when ---------- */
-  function eligible() { return !!(S().token || A.doneCount() >= 2); }
+  function eligible() { return !!(S().token || A.doneCount() >= 1); }   // a code, or the first finished lesson (teacher, 2026-12-04)
   function busy() { return !!document.querySelector('.moment, .sheetwrap') || (window.NTOUR && NTOUR.on && NTOUR.on()); }
   function shouldAsk(kind) {
     var r = st(), now = Date.now();
     if (!eligible() || r.done || r.asks >= 4 || !A.API) return false;
-    if (kind === 'open') return r.asks === 0 || (r.asks === 1 && r.later && now - r.later >= 3 * DAY);
-    return r.asks >= 1 && now - (r.last || 0) >= 7 * DAY;   // good moments come after the campaign ask
+    if (r.asks === 0) return true;   // never asked yet: any open or good moment asks at once
+    if (kind === 'open') return r.asks === 1 && r.later && now - r.later >= 3 * DAY;
+    return now - (r.last || 0) >= 7 * DAY;   // good moments come after the campaign ask
   }
   function maybe(kind, delay) {
     if (!shouldAsk(kind)) return false;
-    setTimeout(function () { if (!busy() && shouldAsk(kind)) open(kind); }, delay == null ? 1600 : delay);
+    var tries = 0;
+    (function wait() { setTimeout(function () {   // another sheet open (reminder, celebration, tour)? wait for it, up to a minute
+      if (!shouldAsk(kind)) return; if (busy()) { if (++tries < 30) wait(); return; } open(kind); }, tries ? 2000 : (delay == null ? 1600 : delay)); })();
     return true;
   }
 
   /* ---------- the form ---------- */
   var F = null;
   function open(kind) {
-    if (!eligible()) { A.toast(G('بعد درسين هنستنى رأيك', 'بعد درسين هنستنى رأيك')); return; }
-    var r = st(); r.asks = (r.asks || 0) + 1; r.last = Date.now(); A.store();
+    if (!eligible()) { A.toast(G('بعد أول درس هنستنى رأيك', 'بعد أول درس هنستنى رأيك')); return; }
+    var r = st(); r.asks = (r.asks || 0) + 1; r.last = Date.now(); if (!r.done) r.later = Date.now(); A.store();   // closed without sending = «بعدين»
     var old = r.mine || {};
     F = { step: 0, stars: old.stars || 0, teach: old.teach || 0, material: old.material || 0, app: old.app || 0, body: old.body || '', priv: '', anon: !!old.anon, city: old.city || '', pub: true, kind: kind || 'open' };
     var o = A.overlay('<div class="rv-sheet" role="dialog" aria-label="رأيك"><i class="rv-c tl"></i><i class="rv-c tr"></i><i class="rv-c bl"></i><i class="rv-c br"></i><div class="rv-body"></div></div>', 'm-review');
@@ -242,7 +245,7 @@
   }
   function mineBtn() {
     var r = st();
-    if (!eligible()) return '<p class="note ar rv-hint">' + G('بعد ما تخلص درسين، أو بكود، تقدر تكتب رأيك هنا', 'بعد ما تخلصي درسين، أو بكود، تقدري تكتبي رأيك هنا') + '</p>';
+    if (!eligible()) return '<p class="note ar rv-hint">' + G('بعد ما تخلص أول درس، أو بكود، تقدر تكتب رأيك هنا', 'بعد ما تخلصي أول درس، أو بكود، تقدري تكتبي رأيك هنا') + '</p>';
     return '<button class="btn block rv-write" data-rvopen>' + (r.done ? G('عدّل رأيك', 'عدّلي رأيك') : G('اكتب رأيك', 'اكتبي رأيك')) + '</button>';
   }
   function fill(w) {
@@ -294,7 +297,7 @@
     maybe: maybe, open: open, page: page, tease: tease, eligible: eligible,
     done: function () { return !!st().done; },
     route: function () {   // #review (from a push): open the form if this phone may write
-      if (eligible()) setTimeout(function () { if (!busy()) open('push'); }, 500); else A.toast(G('بعد ما تخلص درسين هنستنى رأيك', 'بعد ما تخلصي درسين هنستنى رأيك'));
+      if (eligible()) setTimeout(function () { if (!busy()) open('push'); }, 500); else A.toast(G('بعد ما تخلص أول درس هنستنى رأيك', 'بعد ما تخلصي أول درس هنستنى رأيك'));
     }
   };
 })();

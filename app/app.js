@@ -302,7 +302,7 @@ function render() {
   applyPrefs();
   if (document.getElementById('cat')) catPlace();
   if (window.NTOUR) NTOUR.screen(route);
-  if (window.NREV) { document.querySelectorAll('[data-rvt]').forEach(NREV.tease); if (route.name === 'home') NREV.maybe('open', 2600); }
+  if (window.NREV) { document.querySelectorAll('[data-rvt]').forEach(NREV.tease); if (!window.__rvOpen && S.onboarded && /^(home|library|unit|profile|practice|cases|grammar|pdd|inbox|reviews)$/.test(route.name) && NREV.maybe('open', 2600)) window.__rvOpen = 1; }   // every launch (app or site), first calm screen
 }
 function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
