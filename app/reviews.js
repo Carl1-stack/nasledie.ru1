@@ -292,13 +292,79 @@
     }).catch(function () {});
   }
 
+  /* ---------- social proof on the main window (teacher, 2026-12-04: «show credibility to new students automatically») ----------
+     pill  = rating next to the main button (Airbnb / Trustpilot pattern)
+     row   = swipeable real quotes with name · city · level · verified · voice · the teacher's reply (Preply / Babbel)
+     toast = a small card that slides in when a NEW review is published (ProveSource pattern; only real, approved reviews)
+     cards = two full cards on the code screen, where the student decides to pay */
+  function avgTxt(v) { return (v || 0).toFixed(1).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }).replace('.', '٫'); }
+  function nTxt(n) { return ad(n) + ' ' + (n > 1 && n <= 10 ? 'آراء' : 'رأي'); }
+  function best(w, k) { return w.reviews.filter(function (r) { return r.body && r.stars >= 4; }).sort(function (a, b) { return (b.pinned - a.pinned) || ((b.voice ? 1 : 0) - (a.voice ? 1 : 0)) || (b.at - a.at); }).slice(0, k); }
+  function mini(r) {
+    var b = r.body.length > 220 ? r.body.slice(0, 218) + '…' : r.body;
+    return '<article class="rv-mini">' + '<div class="rv-top">' + stars(r.stars) + (r.verified ? '<span class="rv-ver ar">' + A.ico('check') + (r.g === 'f' ? 'موثّقة' : 'موثّق') + '</span>' : '') + '</div>' +
+      '<p class="ar">«' + A.mix(b) + '»</p>' +
+      (r.voice ? '<button class="rv-play" data-rvplay="' + (+r.id) + '">' + A.ico('play') + '<span class="ar">' + (r.g === 'f' ? 'اسمع صوتها' : 'اسمع صوته') + '</span></button>' : '') +
+      '<div class="rv-who2">' + who(r) + '</div>' + (r.reply ? '<small class="rv-mreply ar">رد المدرس: ' + A.mix(r.reply.length > 80 ? r.reply.slice(0, 78) + '…' : r.reply) + '</small>' : '') + '</article>';
+  }
+  function fillProof(root) {
+    root = root || document;
+    var els = root.querySelectorAll('[data-rvpill],[data-rvhome],[data-rvcards]'); if (!els.length) return;
+    load().then(function (w) {
+      els.forEach(function (el) {
+        if (!document.body.contains(el)) return;
+        if (!w || !w.stats || !w.stats.n) { el.hidden = true; return; }
+        var st = w.stats, top = best(w, 8);
+        if (el.hasAttribute('data-rvpill')) {
+          el.innerHTML = stars(st.avg, 'sm') + '<b>' + avgTxt(st.avg) + '</b><span class="ar">' + nTxt(st.n) + ' من طلابنا</span>'; el.hidden = false; return;
+        }
+        if (!top.length) { el.hidden = true; return; }
+        if (el.hasAttribute('data-rvcards')) { el.innerHTML = '<h3 class="ar rv-h">طلابنا بيقولوا</h3>' + top.slice(0, 2).map(mini).join('') + '<a class="rv-tmore ar" href="#reviews">كل الآراء (' + ad(st.n) + ')</a>'; el.hidden = false; return; }
+        el.innerHTML = '<h2><span>طلابنا بيقولوا</span><a class="rv-hsum" href="#reviews">' + stars(st.avg, 'sm') + '<b>' + avgTxt(st.avg) + '</b><small class="ar">' + nTxt(st.n) + '</small></a></h2>' +
+          '<div class="rv-row2">' + top.map(mini).join('') + '<a class="rv-mini rv-all" href="#reviews"><b class="ar">شوف كل الآراء</b><small class="ar">بالنجوم والصوت وردود المدرس</small></a></div>';
+        el.hidden = false; autoSlide(el.querySelector('.rv-row2'));
+      });
+    });
+  }
+  function autoSlide(row) {   // glides to the next quote every 6 s until the student touches it
+    if (!row || A.RM || row.children.length < 3) return;
+    var stop = false; ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) { row.addEventListener(ev, function () { stop = true; }, { passive: true }); });
+    var iv = setInterval(function () {
+      if (!document.body.contains(row)) return clearInterval(iv); if (stop || document.hidden) return;
+      var w = row.children[0].getBoundingClientRect().width + 12, max = row.scrollWidth - row.clientWidth;
+      var at = Math.abs(row.scrollLeft); row.scrollTo({ left: (at + w > max + 4 ? 0 : at + w) * (getComputedStyle(row).direction === 'rtl' ? -1 : 1), behavior: 'smooth' });
+    }, 6000);
+  }
+  function proofToast() {   // a new published review slides in on the main window (once a session); free visitors also see one top review a day
+    if (A.RM === 'x' || window.__rvToast) return;
+    load(true).then(function (w) {
+      if (!w || !w.stats || !w.stats.n || window.__rvToast) return;
+      var s = S(), seen = s.rvSeen || [], fresh = w.reviews.filter(function (r) { return seen.indexOf(r.id) < 0 && r.stars >= 4; }).sort(function (a, b) { return b.at - a.at; });
+      var r = fresh[0], tag = 'رأي جديد';
+      if (!r && !s.token && s.rvDay !== new Date().toDateString()) { r = best(w, 3)[Math.floor(Math.random() * Math.min(3, best(w, 3).length))]; tag = 'من آراء طلابنا'; }
+      if (!r) return;
+      setTimeout(function () {
+        if (window.__rvToast || busy() || !/^#?(home)?$/.test(location.hash)) return; window.__rvToast = 1;
+        s.rvSeen = seen.concat(w.reviews.map(function (x) { return x.id; })).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(-300); s.rvDay = new Date().toDateString(); A.store();
+        var name = r.name || ((r.g === 'f' ? 'طالبة' : 'طالب') + (r.city ? ' من ' + r.city : '')), b = r.body ? (r.body.length > 90 ? r.body.slice(0, 88) + '…' : r.body) : WORDS[r.stars];
+        var t = document.createElement('a'); t.className = 'rv-toast'; t.href = '#reviews'; t.setAttribute('role', 'status');
+        t.innerHTML = '<span class="rv-tseal">' + esc((r.name || name).charAt(0)) + '</span><span class="rv-ttx"><small class="ar">' + tag + ' · ' + stars(r.stars, 'sm') + '</small><b class="ar">' + esc(name) + (r.verified ? ' <span class="rv-ver">' + A.ico('check') + '</span>' : '') + '</b><span class="ar">«' + A.mix(b) + '»</span></span><button class="rv-tx" aria-label="اقفل">×</button>';
+        document.body.appendChild(t); requestAnimationFrame(function () { t.classList.add('in'); });
+        var gone = function () { t.classList.remove('in'); setTimeout(function () { t.remove(); }, 500); };
+        t.querySelector('.rv-tx').addEventListener('click', function (e) { e.preventDefault(); gone(); });
+        t.addEventListener('click', function () { setTimeout(gone, 50); });
+        setTimeout(gone, 9000);
+      }, 3500);
+    });
+  }
+
   document.addEventListener('visibilitychange', function () {   // back from the background counts as an open too (the daily gate keeps it to once a day)
     if (document.visibilityState !== 'visible' || !A || !S().onboarded) return;
     if (/^#?(home|library|unit\/\d+|profile|practice|cases.*|grammar.*|pdd.*|inbox.*|reviews)?$/.test(location.hash)) maybe('open', 1800);
   });
   window.NREV = {
     init: function (a) { A = a; setTimeout(syncMine, 4000); },
-    maybe: maybe, open: open, page: page, tease: tease, eligible: eligible,
+    maybe: maybe, open: open, page: page, tease: tease, eligible: eligible, proof: fillProof, toast: proofToast,
     done: function () { return !!st().done; },
     route: function () {   // #review (the teacher's notification): open the form for anyone, as soon as the screen is free
       if (st().done) { A.toast(G('رأيك وصلنا، شكرًا! تقدر تعدّله من «حسابي»', 'رأيك وصلنا، شكرًا! تقدري تعدّليه من «حسابي»')); return; }

@@ -303,7 +303,7 @@ function render() {
   applyPrefs();
   if (document.getElementById('cat')) catPlace();
   if (window.NTOUR) NTOUR.screen(route);
-  if (window.NREV) { document.querySelectorAll('[data-rvt]').forEach(NREV.tease); if (!window.__rvOpen && S.onboarded && /^(home|library|unit|profile|practice|cases|grammar|pdd|inbox|reviews)$/.test(route.name) && NREV.maybe('open', 2600)) window.__rvOpen = 1; }   // every launch (app or site), first calm screen
+  if (window.NREV) { document.querySelectorAll('[data-rvt]').forEach(NREV.tease); NREV.proof(); if (route.name === 'home') NREV.toast(); if (!window.__rvOpen && S.onboarded && /^(home|library|unit|profile|practice|cases|grammar|pdd|inbox|reviews)$/.test(route.name) && NREV.maybe('open', 2600)) window.__rvOpen = 1; }   // every launch (app or site), first calm screen
 }
 function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
@@ -408,8 +408,9 @@ function vHome() {
     '<div class="in pad"><span class="d-ru ru t-ru sheen" data-t="' + esc(l.ru) + '">' + esc(l.ru) + '</span>' + vineTag() + (l.pr ? '<div class="pr">' + esc(l.pr) + '</div>' : '') +
     '<span class="d-ar ar t-ar">' + esc(l.ar) + '</span>' +
     '<div class="go"><a class="btn" href="#lesson/' + n + '">' + ico('play') + (started ? G('كمّل', 'كمّلي') : G('يلا نبدأ', 'يلا نبدأ')) + '</a>' +
-    '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : 'الوحدة ' + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div></div></section>';
+    '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : 'الوحدة ' + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div><a class="rv-pill" href="#reviews" data-rvpill hidden></a></div></section>';
   var md = mistDue().length;
+  if (!S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';   // free visitors: the students' words right under the first lesson (social proof)
   h += installCard();
   h += ruleNextCard();
   if (md) h += '<section class="shelf pad"><a class="lrow due" href="#mistakes">' + ico('review') + '<span class="tx"><b>' + G('راجع غلطاتك', 'راجعي غلطاتك') + ' · ' + ad(md) + ' سؤال</b><small>' + G('الأسئلة اللي غلطت فيها رجعت عشان تثبت', 'الأسئلة اللي غلطتي فيها رجعت عشان تثبت') + '</small></span>' + ico('back', 'end') + '</a></section>';
@@ -417,6 +418,7 @@ function vHome() {
   h += rmdCard();
   h += socialHtml();
   h += '<section class="shelf pad"><h2><span>' + (levelNow() === 'b1' ? 'أجزاء كورس المتوسط' : 'الوحدات') + '</span><span class="ru">' + (levelNow() === 'b1' ? 'В1' : 'А1') + '</span></h2><div class="hs ltr">' + posters(levelNow()) + '</div></section>';
+  if (S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';
   h += '<section class="shelf pad"><h2><span>' + G('كمان ليك', 'كمان ليكي') + '</span></h2><div class="hs">' +
     '<a class="wcard" href="#practice">' + ico('spark') + '<b>' + G('اتكلم مع ليرا', 'اتكلمي مع ليرا') + '</b><small>شات أو مكالمة على الدرس، بتصحيح لطيف</small></a>' +
     '<a class="wcard" href="' + LINKS.videos(n) + '">' + ico('film') + '<b>فيديوهات الدرس</b><small>روسي حقيقي من يوتيوب</small></a>' +
@@ -2081,7 +2083,7 @@ function startDialogue(from) {
 function vUnlock(n) {
   var h = '<div class="lockpage"><section class="hero"><img src="' + photoFor(n || 6) + '" alt="" style="filter:saturate(.6)"><div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + ico('back') + '</a></div>' +
     '<div class="in pad"><span class="d-ar ar t-ar" style="font-size:28px">' + lockTitle() + '</span></div></section><div class="pad" style="display:grid;gap:14px">' +
-    '<p class="ar" style="margin:0;color:var(--dim)">' + lockText() + '</p>' + (S.token ? '' : '<div data-rvt hidden></div>') +
+    '<p class="ar" style="margin:0;color:var(--dim)">' + lockText() + '</p>' + (S.token ? '' : '<div class="rv-cards" data-rvcards hidden></div>') +
     (CONF.whatsapp ? '<a class="btn block" href="https://wa.me/' + esc(CONF.whatsapp.replace(/\D/g, '')) + '">كلمنا على واتساب</a><span class="ru" style="text-align:center;display:block;color:var(--dim)">' + esc(CONF.whatsapp) + '</span>' : '') +
     '<label class="ar" for="code" style="font-weight:800">' + G('عندك كود؟', 'عندك كود؟') + '</label><input class="f code" id="code" autocomplete="off" placeholder="A1-XXXX-XXXX">' +
     '<button class="btn block" data-act="code">افتح الكورس</button></div></div>';
@@ -2602,9 +2604,10 @@ function vWelcome() {
       '<button class="btn block" data-act="w-save">كمّل</button></div>';
     return;
   }
+  setTimeout(function () { if (window.NREV) NREV.proof(); }, 0);
   view.innerHTML = '<div class="step pad"><h1 class="ar">' + G('أهلًا يا ', 'أهلًا يا ') + esc(S.name) + '</h1><p class="ar" style="margin:0;color:var(--dim)">' + G('تبدأ منين؟', 'تبدئي منين؟') + '</p>' +
     '<button class="lrow" data-act="w-begin">' + ico('play') + '<span class="tx"><b>' + G('أنا مبتدئ خالص', 'أنا مبتدئة خالص') + '</b><small>' + G('ابدأ', 'ابدئي') + ' من الحروف، الدرس ١</small></span></button>' +
-    '<a class="lrow" href="' + LINKS.level + '" data-act="w-test">' + ico('test') + '<span class="tx"><b>' + G('اعمل', 'اعملي') + ' اختبار المستوى</b><small>٤٠ دقيقة تقريبًا، والنتيجة بتوصل للمدرس</small></span>' + ico('out', 'end') + '</a></div>';
+    '<a class="lrow" href="' + LINKS.level + '" data-act="w-test">' + ico('test') + '<span class="tx"><b>' + G('اعمل', 'اعملي') + ' اختبار المستوى</b><small>٤٠ دقيقة تقريبًا، والنتيجة بتوصل للمدرس</small></span>' + ico('out', 'end') + '</a><div class="rv-cards" data-rvcards hidden></div></div>';
 }
 function finishOnboarding() { S.onboarded = true; save(); W.step = 0; }
 
