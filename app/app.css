@@ -1136,3 +1136,17 @@ a.gw i{font:600 10px/1 var(--ar);font-style:normal;margin-inline-start:4px;paddi
 .lrow.resume .ico:first-child{color:var(--gold)}
 .lrow.resume .tx small.ru{display:block;direction:ltr;text-align:right;unicode-bidi:isolate}
 @media (prefers-reduced-motion:reduce){.skel .sk,.skel{animation:none}.navglow{animation:none}}
+/* language picker: the first screen on a new phone (2026-12-06) */
+#langpick{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#1B2A4A 0%,#0A1020 70%);color:#F2ECE1;transition:opacity .4s}
+#langpick.out{opacity:0;pointer-events:none}
+#langpick .lp-in{width:100%;max-width:360px;display:grid;gap:14px;justify-items:center;text-align:center}
+#langpick .lp-logo{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(214,168,90,.5),0 10px 40px rgba(0,0,0,.5)}
+#langpick .lp-brand{margin:0;font:400 34px var(--d-ru);color:#E3BF7E;letter-spacing:.5px}
+#langpick .lp-q{margin:0 0 6px;display:grid;gap:2px;font:600 14px var(--ru);color:rgba(242,236,225,.7)}
+#langpick .lp-q span[lang=ar]{font-family:var(--ar);font-size:16px;color:#F2ECE1}
+#langpick .lp-opts{width:100%;display:grid;gap:10px}
+#langpick .lp-opts button{display:grid;gap:2px;width:100%;padding:14px 18px;border-radius:16px;border:1px solid rgba(214,168,90,.4);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;text-align:start;transition:background .2s,border-color .2s}
+#langpick .lp-opts button:hover,#langpick .lp-opts button:focus-visible{background:rgba(214,168,90,.14);border-color:#D6A85A;outline:none}
+#langpick .lp-opts b{font:700 18px var(--ru);color:#E3BF7E}
+#langpick .lp-opts button[lang=ar] b,#langpick .lp-opts button[lang=ar] small{font-family:var(--ar)}
+#langpick .lp-opts small{font:500 13px var(--ru);color:rgba(242,236,225,.65)}

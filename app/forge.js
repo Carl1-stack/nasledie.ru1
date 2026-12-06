@@ -17,9 +17,9 @@
 var A = null, BANKS = {}, BANKP = {}, FG = null, AU = null, AC = null;
 var CASES = ['im', 'vin', 'pr', 'rod', 'dat', 'tv'];
 var SER = ['gl', 'dv', 'nar', 'pril', 'mest', 'chis', 'sint', 'slov'];
-var CN = { im: ['Им', 'الأولى', 'Имени́тельный'], rod: ['Род', 'التانية', 'Роди́тельный'], dat: ['Дат', 'التالتة', 'Да́тельный'], vin: ['Вин', 'الرابعة', 'Вини́тельный'],
-  tv: ['Тв', 'الخامسة', 'Твори́тельный'], pr: ['Пр', 'السادسة', 'Предло́жный'] };
-var SN = { gl: 'الفعل', dv: 'الحركة', nar: 'الظرف', pril: 'الصفة', mest: 'الضماير', chis: 'الأرقام', sint: 'الربط', slov: 'بناء الكلمة' };
+var CN = { im: ['Им', T('الأولى'), 'Имени́тельный'], rod: ['Род', T('التانية'), 'Роди́тельный'], dat: ['Дат', T('التالتة'), 'Да́тельный'], vin: ['Вин', T('الرابعة'), 'Вини́тельный'],
+  tv: ['Тв', T('الخامسة'), 'Твори́тельный'], pr: ['Пр', T('السادسة'), 'Предло́жный'] };
+var SN = { gl: T('الفعل'), dv: T('الحركة'), nar: T('الظرف'), pril: T('الصفة'), mest: T('الضماير'), chis: T('الأرقام'), sint: T('الربط'), slov: T('بناء الكلمة') };
 var LINE = { im: '#D6342B', vin: '#1F7FC4', pr: '#2E9A4E', rod: '#E07B1F', dat: '#8E3FA8', tv: '#8A5A33', buk: '#8D96A6' };   // Moscow metro colours
 var LV = ['a1', 'a2', 'b1', 'b2'];
 var KROWS = ['йцукенгшщзхъ', 'фывапролджэ', 'ячсмитьбюё'];
@@ -94,17 +94,17 @@ function cobaltDust(el, n) {   // fine cobalt / white flakes for the kiln (canva
 
 /* ---------- modes ---------- */
 var MODES = {
-  game: { forge: ['أنهي حالة؟', 'Ку́зница падеже́й'], kiln: ['ورشة القواعد', 'Гжель · мастерска́я'], n: 10 },
-  demo: { forge: ['جرّب الحدّادة', 'Ку́зница падеже́й'], kiln: ['جرّب ورشة القواعد', 'Гжель · мастерска́я'], n: 5 },
-  t: { forge: ['محطة تحويل: أنهي حالة؟', 'Переса́дка'], kiln: ['محطة تحويل: ورشة القواعد', 'Переса́дка'], n: 10 },
-  boss: { forge: ['زعيم المستوى', 'Босс у́ровня'], kiln: ['زعيم القواعد', 'Босс у́ровня'], n: 15 },
-  daily: { forge: ['خمسة النهارده', 'Пять в день'], n: 5 }
+  game: { forge: [T('أنهي حالة؟'), 'Ку́зница падеже́й'], kiln: [T('ورشة القواعد'), 'Гжель · мастерска́я'], n: 10 },
+  demo: { forge: [T('جرّب الحدّادة'), 'Ку́зница падеже́й'], kiln: [T('جرّب ورشة القواعد'), 'Гжель · мастерска́я'], n: 5 },
+  t: { forge: [T('محطة تحويل: أنهي حالة؟'), 'Переса́дка'], kiln: [T('محطة تحويل: ورشة القواعد'), 'Переса́дка'], n: 10 },
+  boss: { forge: [T('زعيم المستوى'), 'Босс у́ровня'], kiln: [T('زعيم القواعد'), 'Босс у́ровня'], n: 15 },
+  daily: { forge: [T('خمسة النهارده'), 'Пять в день'], n: 5 }
 };
 function start(kind, arg) {
   var p = String(arg || 'game').split('/'), mode = MODES[p[0]] ? p[0] : 'game', lv = p[1] || A.levelNow(), k = +p[2] || 0;
   if (LV.indexOf(lv) < 0) lv = 'a1';
   if (mode === 'daily') kind = 'forge';
-  view().innerHTML = '<div class="page pad fg ' + (kind === 'kiln' ? 'kl' : '') + '"><p class="ar" style="color:var(--dim)">' + (kind === 'kiln' ? 'الفرن بيسخن للخزف…' : 'الفرن بيسخن…') + '</p></div>';
+  view().innerHTML = '<div class="page pad fg ' + (kind === 'kiln' ? 'kl' : '') + '"><p class="ar" style="color:var(--dim)">' + (kind === 'kiln' ? T('الفرن بيسخن للخزف…') : T('الفرن بيسخن…')) + '</p></div>';
   var jobs = mode === 'daily' ? [loadBank('forge').catch(function () { return { items: [] }; }), loadBank('kiln').catch(function () { return { items: [] }; })] : [loadBank(kind, mode === 'demo')];
   Promise.all(jobs).then(function (banks) {
     var n = MODES[mode].n, items, maxLv = mode === 'game' || mode === 'daily' || mode === 'demo' ? A.levelNow() : lv;
@@ -116,15 +116,15 @@ function start(kind, arg) {
       if (mode === 't') groups = groups.slice(0, Math.max(2, k));
       items = pick(banks[0].items || [], groups, maxLv, n, lv);
     }
-    if (items.length < 3) { view().innerHTML = '<div class="page pad fg"><p class="ar">' + A.G('افتح', 'افتحي') + ' دروس ' + (kind === 'kiln' ? 'القواعد' : 'الحالات') + ' الأول، وبعدين الورشة هتلاقي جمل.</p><a class="btn" href="#' + SRC[kind].course + '">رجوع</a></div>'; return; }
+    if (items.length < 3) { view().innerHTML = '<div class="page pad fg"><p class="ar">' + A.G(T('افتح'), T('افتحي')) + T(' دروس ') + (kind === 'kiln' ? T('القواعد') : T('الحالات')) + T(' الأول، وبعدين الورشة هتلاقي جمل.</p><a class="btn" href="#') + SRC[kind].course + T('">رجوع</a></div>'); return; }
     FG = { kind: kind, mode: mode, lv: lv, k: k, demo: !!banks[0].demo, items: items, i: 0, combo: 0, bestc: 0, score: 0, ok: 0, per: {}, wrong: [], res: [] };
     shell(); show();
-  }).catch(function () { view().innerHTML = '<div class="page pad fg"><p class="ar">الورشة محتاجة نت. جرّب تاني.</p><a class="btn" href="#' + SRC[kind].course + '">رجوع</a></div>'; });
+  }).catch(function () { view().innerHTML = T('<div class="page pad fg"><p class="ar">الورشة محتاجة نت. جرّب تاني.</p><a class="btn" href="#') + SRC[kind].course + T('">رجوع</a></div>'); });
 }
 function backHref() { return FG.mode === 't' || FG.mode === 'boss' ? '#' + SRC[FG.kind].course : FG.mode === 'daily' ? '#home' : '#games'; }
 function shell() {
   var M = MODES[FG.mode][FG.kind] || MODES[FG.mode].forge;
-  view().innerHTML = '<div class="page fg" id="fgroot"><div class="fg-smoke" aria-hidden="true"></div><div class="kl-sky" aria-hidden="true"></div><div class="pad fg-top"><a class="back" href="' + backHref() + '" aria-label="رجوع">' + A.ico('back') + '</a>' +
+  view().innerHTML = '<div class="page fg" id="fgroot"><div class="fg-smoke" aria-hidden="true"></div><div class="kl-sky" aria-hidden="true"></div><div class="pad fg-top"><a class="back" href="' + backHref() + T('" aria-label="رجوع">') + A.ico('back') + '</a>' +
     '<div class="fg-ttl"><b class="ar">' + esc(M[0]) + '</b>' + ru(M[1], 'fg-tru') + '</div><span class="fg-combo" id="fgc" aria-live="polite"></span></div>' +
     '<div class="kl-oven" id="kloven" aria-hidden="true"><svg viewBox="0 0 320 150"><defs><radialGradient id="klf" cx="50%" cy="80%" r="60%"><stop offset="0" stop-color="#FFE2A8"/><stop offset=".45" stop-color="#FF9A4A"/><stop offset="1" stop-color="#B8401A" stop-opacity="0"/></radialGradient></defs>' +
       '<path class="body" d="M20 150V86C20 38 84 8 160 8s140 30 140 78v64z"/><path class="tile" d="M34 150V88c0-40 56-66 126-66s126 26 126 66v62"/><path class="mouth" d="M108 150v-38c0-26 24-44 52-44s52 18 52 44v38z"/><ellipse class="fire" cx="160" cy="136" rx="46" ry="26" fill="url(#klf)"/>' +
@@ -135,7 +135,7 @@ function kilnFlare(ok) { var o = document.getElementById('kloven'); if (!o || !F
 function skin(it) { var r = document.getElementById('fgroot'); if (r) { r.classList.toggle('kl', it.k === 'kiln'); } }
 function progress() {
   document.querySelectorAll('.fg-prog i').forEach(function (x, j) { x.className = j < FG.i ? (FG.res[j] ? 'ok' : 'no') : j === FG.i ? 'cur' : ''; });
-  var c = document.getElementById('fgc'); if (c) c.innerHTML = FG.combo > 1 ? '<span class="ar">كومبو</span> <b>' + A.ad(FG.combo) + '</b>' : '';
+  var c = document.getElementById('fgc'); if (c) c.innerHTML = FG.combo > 1 ? T('<span class="ar">كومبو</span> <b>') + A.ad(FG.combo) + '</b>' : '';
 }
 
 /* ---------- one sentence ---------- */
@@ -144,14 +144,14 @@ function sentHtml(it, state) {
   if (state === 'done' || state === 'bad') w = it.k === 'kiln'
     ? '<span class="kl-glaze' + (state === 'bad' ? ' craze' : '') + '" id="fgw"><svg class="kl-bloom" viewBox="0 0 140 70" preserveAspectRatio="none" aria-hidden="true"><path d="M14 35c-6-7-12-7-12 0 0 7 6 7 12 0zM14 35c-7-6-7-12 0-14 7 2 7 8 0 14zM14 35c-7 6-7 12 0 14 7-2 7-8 0-14zM126 35c6-7 12-7 12 0 0 7-6 7-12 0zM126 35c7-6 7-12 0-14-7 2-7 8 0 14zM126 35c7 6 7 12 0 14-7-2-7-8 0-14zM52 7c6-5 12-5 18 0M70 7c6-5 12-5 18 0M52 63c6 5 12 5 18 0M70 63c6 5 12 5 18 0"/></svg><span class="ru">' + esc(it.ans) + '</span></span>'
     : '<span class="fg-gold' + (state === 'bad' ? ' fg-fix' : '') + '" id="fgw">' + esc(it.ans) + '</span>';
-  else if (it.k === 'kiln') w = '<span class="kl-clay" id="fgi">' + (it.lem ? '<span class="ru">' + esc(it.lem) + '</span>' : '<span class="ar kl-gap">؟</span>') + '</span>';
-  else w = '<span class="fg-ingot" id="fgi"><span class="ru">' + esc(it.lem) + '</span>' + (it.pl ? '<small class="ar">جمع</small>' : '') + '</span>';
+  else if (it.k === 'kiln') w = '<span class="kl-clay" id="fgi">' + (it.lem ? '<span class="ru">' + esc(it.lem) + '</span>' : T('<span class="ar kl-gap">؟</span>')) + '</span>';
+  else w = '<span class="fg-ingot" id="fgi"><span class="ru">' + esc(it.lem) + '</span>' + (it.pl ? T('<small class="ar">جمع</small>') : '') + '</span>';
   return '<div class="fg-sent" dir="ltr"><span class="ru">' + esc(pre) + '</span>' + w + '<span class="ru">' + esc(post) + '</span></div>';
 }
 function clueHtml(it) {
-  var c = [ru(it.q, 'fg-cq'), it.trig ? ru(it.trig, 'fg-ct') : '<span class="ar fg-ct">' + (it.c === 'im' ? 'الفاعل' : 'المعنى') + '</span>', '<span class="ar fg-cc">' + esc(CN[it.c][1]) + '</span>'];
-  var lab = ['السؤال', 'اللي بيحدد', 'الحالة'];
-  return '<div class="fg-clues">' + c.map(function (h, j) { return '<div class="fg-clue' + (j < FG.clues ? ' on' : '') + '"><small class="ar">' + lab[j] + '</small>' + (j < FG.clues ? h : '<span class="fg-q">؟</span>') + '</div>'; }).join('') + '</div>';
+  var c = [ru(it.q, 'fg-cq'), it.trig ? ru(it.trig, 'fg-ct') : '<span class="ar fg-ct">' + (it.c === 'im' ? T('الفاعل') : T('المعنى')) + '</span>', '<span class="ar fg-cc">' + esc(CN[it.c][1]) + '</span>'];
+  var lab = [T('السؤال'), T('اللي بيحدد'), T('الحالة')];
+  return '<div class="fg-clues">' + c.map(function (h, j) { return '<div class="fg-clue' + (j < FG.clues ? ' on' : '') + '"><small class="ar">' + lab[j] + '</small>' + (j < FG.clues ? h : T('<span class="fg-q">؟</span>')) + '</div>'; }).join('') + '</div>';
 }
 function anvils() {
   return '<div class="fg-anv">' + CASES.map(function (c) {
@@ -171,14 +171,14 @@ function show() {
   var it = FG.items[FG.i]; FG.phase = 'pick'; FG.clues = 0; FG.typed = ''; FG.miss = 0; FG.hint = false; FG.seen = false;
   skin(it); progress();
   var kiln = it.k === 'kiln';
-  var tag = FG.mode === 'daily' ? '<span class="kl-tag ar">' + (kiln ? 'ورشة القواعد · ' + esc(SN[it.c] || '') : 'الحدّادة · أنهي حالة؟') + '</span>' : (kiln ? '<span class="kl-tag ar">' + esc(SN[it.c] || '') + '</span>' : '');
+  var tag = FG.mode === 'daily' ? '<span class="kl-tag ar">' + (kiln ? T('ورشة القواعد · ') + esc(SN[it.c] || '') : T('الحدّادة · أنهي حالة؟')) + '</span>' : (kiln ? '<span class="kl-tag ar">' + esc(SN[it.c] || '') + '</span>' : '');
   document.getElementById('fgb').innerHTML = tag + '<div class="fg-card' + (kiln ? ' kl-card' : '') + '">' + (it.ctx ? '<div class="fg-ctx">' + ru(it.ctx) + '</div>' : '') + sentHtml(it, 'hot') +
     (it.ar && (!kiln) ? '<p class="ar fg-ar">' + A.mix(it.ar) + '</p>' : kiln ? '<p class="ar fg-ar kl-ar" id="klar" hidden>' + A.mix(it.ar) + '</p>' : '') + '</div>' +
     (kiln ? '' : clueHtml(it)) +
-    '<p class="ar fg-ask">' + (kiln ? (it.lem ? A.G('الكلمة دي محتاجة قرار: اختار الطبق الصح.', 'الكلمة دي محتاجة قرار: اختاري الطبق الصح.') : A.G('أنهي كلمة تكمّل الجملة؟ اختار الطبق.', 'أنهي كلمة تكمّل الجملة؟ اختاري الطبق.'))
-      : A.G('الكلمة السخنة دي في أنهي حالة؟ حطها على السندان الصح.', 'الكلمة السخنة دي في أنهي حالة؟ حطيها على السندان الصح.')) + '</p>' +
+    '<p class="ar fg-ask">' + (kiln ? (it.lem ? A.G(T('الكلمة دي محتاجة قرار: اختار الطبق الصح.'), T('الكلمة دي محتاجة قرار: اختاري الطبق الصح.')) : A.G(T('أنهي كلمة تكمّل الجملة؟ اختار الطبق.'), T('أنهي كلمة تكمّل الجملة؟ اختاري الطبق.')))
+      : A.G(T('الكلمة السخنة دي في أنهي حالة؟ حطها على السندان الصح.'), T('الكلمة السخنة دي في أنهي حالة؟ حطيها على السندان الصح.'))) + '</p>' +
     (kiln ? plates(it) : anvils()) +
-    '<button class="btn ghost sm fg-hint" data-fgact="clue">' + A.ico('spark') + (kiln ? 'لمحة: المعنى' : 'اضرب: لمحة') + '</button>';
+    '<button class="btn ghost sm fg-hint" data-fgact="clue">' + A.ico('spark') + (kiln ? T('لمحة: المعنى') : T('اضرب: لمحة')) + '</button>';
 }
 function revealClue() {
   var it = FG.items[FG.i];
@@ -231,10 +231,10 @@ function typePanel() {
   if (it.k !== 'kiln') { FG.clues = 3; var box = document.querySelector('.fg-clues'); if (box) box.outerHTML = clueHtml(it); }
   var same = it.stem && !ending(it);
   var pane = document.createElement('div'); pane.className = 'fg-type' + (it.k === 'kiln' ? ' kl-type' : ''); pane.id = 'fgt';
-  pane.innerHTML = '<p class="ar fg-tq">' + (it.stem ? A.G('اكتب آخر الكلمة', 'اكتبي آخر الكلمة') + (same ? ' (أو سيبها زي ما هي)' : '') : A.G('اكتب الكلمة كلها', 'اكتبي الكلمة كلها')) + '</p>' +
+  pane.innerHTML = '<p class="ar fg-tq">' + (it.stem ? A.G(T('اكتب آخر الكلمة'), T('اكتبي آخر الكلمة')) + (same ? T(' (أو سيبها زي ما هي)') : '') : A.G(T('اكتب الكلمة كلها'), T('اكتبي الكلمة كلها'))) + '</p>' +
     '<div class="fg-word" dir="ltr">' + (it.stem ? '<span class="ru fg-stem">' + esc(it.stem) + '</span>' : '') + '<span class="ru fg-typed" id="fgty"><span class="cur"></span></span></div>' +
     '<div class="fg-opts" id="fgo"></div>' + kbd() +
-    '<div class="row2 fg-tb">' + (same ? '<button class="btn ghost sm" data-fgact="same">زي ما هي</button>' : '') + ((it.alts || []).length ? '<button class="btn ghost sm" data-fgact="hint">مساعدة: ٣ اختيارات</button>' : '') + '</div>';
+    '<div class="row2 fg-tb">' + (same ? T('<button class="btn ghost sm" data-fgact="same">زي ما هي</button>') : '') + ((it.alts || []).length ? T('<button class="btn ghost sm" data-fgact="hint">مساعدة: ٣ اختيارات</button>') : '') + '</div>';
   document.getElementById('fgb').appendChild(pane);
   var g = document.querySelector('.fg-anv,.kl-plates'); if (g) g.classList.add('away');
   var h = document.querySelector('.fg-hint'); if (h) h.remove(); var q = document.querySelector('.fg-ask'); if (q) q.remove();
@@ -242,8 +242,8 @@ function typePanel() {
 }
 function kbd() {
   return '<div class="kbd ru fg-kbd">' + KROWS.map(function (r, i) { return '<div class="kr">' + r.split('').map(function (c) { return '<button data-fgk="' + c + '">' + c + '</button>'; }).join('') +
-    (i === 2 ? '<button data-fgk="bs" class="wide" aria-label="امسح">⌫</button>' : '') + '</div>'; }).join('') +
-    '<div class="kr"><button data-fgk=" " class="space" aria-label="مسافة">␣</button><button data-fgk="ok" class="go">' + A.ico('check') + '</button></div></div>';
+    (i === 2 ? T('<button data-fgk="bs" class="wide" aria-label="امسح">⌫</button>') : '') + '</div>'; }).join('') +
+    T('<div class="kr"><button data-fgk=" " class="space" aria-label="مسافة">␣</button><button data-fgk="ok" class="go">') + A.ico('check') + '</button></div></div>';
 }
 function key(k) {
   if (!FG || FG.phase !== 'type') return;
@@ -263,7 +263,7 @@ function answer(txt, full) {
   FG.res[FG.i] = first; FG.per[cl] = FG.per[cl] || [0, 0]; FG.per[cl][1]++;
   var due = st().due;
   if (first) { FG.ok++; FG.per[cl][0]++; FG.combo++; FG.bestc = Math.max(FG.bestc, FG.combo); FG.score += 10 + Math.min(FG.combo, 10) * 2 - (FG.hint ? 6 : 0); delete due[it.id]; }
-  else { FG.combo = 0; due[it.id] = today() + (due[it.id] ? 2 : 1); FG.wrong.push(plain(it.s.replace(/\[\[|\]\]/g, '')) + ' ← ' + plain(it.ans) + (ok ? '' : txt ? ' (كتب: ' + (full ? '' : plain(it.stem || '')) + txt + ')' : '')); }
+  else { FG.combo = 0; due[it.id] = today() + (due[it.id] ? 2 : 1); FG.wrong.push(plain(it.s.replace(/\[\[|\]\]/g, '')) + ' ← ' + plain(it.ans) + (ok ? '' : txt ? T(' (كتب: ') + (full ? '' : plain(it.stem || '')) + txt + ')' : '')); }
   A.save();
   var pane = document.getElementById('fgt'); if (pane) pane.classList.add('done');
   var g = document.querySelector('.fg-anv,.kl-plates'); if (g) g.classList.add('away');
@@ -279,12 +279,12 @@ function answer(txt, full) {
   } else { if (kiln) porcelain(false); else clank(true); A.buzz([40]); if (w) w.classList.add('crack'); }
   var url = auUrl(it); if (url) { try { if (AU) AU.pause(); AU = new Audio(url); setTimeout(function () { AU.play().catch(function () {}); }, ok ? 450 : 200); } catch (e) {} }
   var fb = document.createElement('div'); fb.className = 'fg-fb ' + (ok ? 'ok' : 'no') + (kiln ? ' kl-fb' : '');
-  var cheer = kiln ? ['اتشوى خزف!', 'جيجيل أصلي!', 'برافو!', 'تحفة!'] : ['برافو!', 'اتلحمت!', 'حدّاد شاطر!', 'دهب!'];
-  fb.innerHTML = '<b class="ar">' + (ok ? (FG.miss ? 'صح! بس المرة الجاية من أول مرة' : cheer[FG.ok % 4]) : (kiln ? 'الطلا اتشرخ… الصح:' : 'اتشرخت… الصح:')) + '</b>' +
+  var cheer = kiln ? [T('اتشوى خزف!'), T('جيجيل أصلي!'), T('برافو!'), T('تحفة!')] : [T('برافو!'), T('اتلحمت!'), T('حدّاد شاطر!'), T('دهب!')];
+  fb.innerHTML = '<b class="ar">' + (ok ? (FG.miss ? T('صح! بس المرة الجاية من أول مرة') : cheer[FG.ok % 4]) : (kiln ? T('الطلا اتشرخ… الصح:') : T('اتشرخت… الصح:'))) + '</b>' +
     (ok ? '' : '<div class="fg-right" dir="ltr">' + ru(it.ans) + '</div>') +
-    '<p class="ar fg-why"><span class="ar">ليه؟</span> ' + A.mix(it.why) + '</p>' +
-    (url ? '<button class="btn ghost sm" data-fgact="hear">' + A.ico('play') + 'اسمع الجملة</button>' : '') +
-    '<button class="btn" data-fgact="next">' + (FG.i + 1 < FG.items.length ? 'اللي بعدها' : 'النتيجة') + '</button>';
+    T('<p class="ar fg-why"><span class="ar">ليه؟</span> ') + A.mix(it.why) + '</p>' +
+    (url ? '<button class="btn ghost sm" data-fgact="hear">' + A.ico('play') + T('اسمع الجملة</button>') : '') +
+    '<button class="btn" data-fgact="next">' + (FG.i + 1 < FG.items.length ? T('اللي بعدها') : T('النتيجة')) + '</button>';
   (pane || document.getElementById('fgb')).appendChild(fb);
   fb.scrollIntoView({ block: 'nearest', behavior: A.RM ? 'auto' : 'smooth' });
   progress();
@@ -301,14 +301,14 @@ function end() {
   skin({ k: FG.mode === 'daily' ? 'forge' : FG.kind });
   var per = Object.keys(FG.per).map(function (c) { var p = FG.per[c], nm = CN[c] ? CN[c][0] : SN[c]; return '<span class="fg-pc" style="--lc:' + (LINE[c] || '#2B5FC9') + '">' + (CN[c] ? ru(nm) : '<span class="ar">' + esc(nm) + '</span>') + '<b class="ru">' + p[0] + '/' + p[1] + '</b></span>'; }).join('');
   document.getElementById('fgb').innerHTML = '<div class="fg-end"><div class="fg-ring" style="--p:' + pct + '"><b class="ru">' + pct + '%</b></div>' +
-    '<h2 class="ar">' + (pct >= 90 ? (kiln ? 'خزّاف أسطورة!' : 'حدّاد أسطورة!') : pass ? 'شغل نضيف!' : A.G('محتاج تسخين كمان', 'محتاجة تسخين كمان')) + '</h2>' +
-    '<p class="ar">' + A.ad(FG.ok) + ' من ' + A.ad(n) + ' صح من أول مرة · أعلى كومبو ' + A.ad(FG.bestc) + '</p><div class="fg-per">' + per + '</div>' +
-    (FG.wrong.length ? '<p class="ar fg-back">' + A.ad(FG.wrong.length) + ' جملة هترجعلك بكرة عشان تثبت.</p>' : '') +
-    ((FG.mode === 't' || FG.mode === 'boss') ? '<p class="ar fg-pass">' + (pass ? (FG.mode === 'boss' ? 'المستوى اتقفل بالدهب!' : 'المحطة نورت على الخريطة.') : 'محتاج ٧٠٪ عشان المحطة تنور. جرّب تاني.') + '</p>' : '') +
-    (FG.demo ? '<p class="ar fg-back">دي نسخة تجربة. بالكود الورشة بتاخد جمل كل الدروس اللي فتحتها.</p>' : '') +
-    '<div class="row2"><button class="btn" data-fgact="again">' + A.G('العب تاني', 'العبي تاني') + '</button><a class="btn ghost" href="' + backHref() + '">رجوع</a></div></div>';
+    '<h2 class="ar">' + (pct >= 90 ? (kiln ? T('خزّاف أسطورة!') : T('حدّاد أسطورة!')) : pass ? T('شغل نضيف!') : A.G(T('محتاج تسخين كمان'), T('محتاجة تسخين كمان'))) + '</h2>' +
+    '<p class="ar">' + A.ad(FG.ok) + T(' من ') + A.ad(n) + T(' صح من أول مرة · أعلى كومبو ') + A.ad(FG.bestc) + '</p><div class="fg-per">' + per + '</div>' +
+    (FG.wrong.length ? '<p class="ar fg-back">' + A.ad(FG.wrong.length) + T(' جملة هترجعلك بكرة عشان تثبت.</p>') : '') +
+    ((FG.mode === 't' || FG.mode === 'boss') ? '<p class="ar fg-pass">' + (pass ? (FG.mode === 'boss' ? T('المستوى اتقفل بالدهب!') : T('المحطة نورت على الخريطة.')) : T('محتاج ٧٠٪ عشان المحطة تنور. جرّب تاني.')) + '</p>' : '') +
+    (FG.demo ? T('<p class="ar fg-back">دي نسخة تجربة. بالكود الورشة بتاخد جمل كل الدروس اللي فتحتها.</p>') : '') +
+    '<div class="row2"><button class="btn" data-fgact="again">' + A.G(T('العب تاني'), T('العبي تاني')) + '</button><a class="btn ghost" href="' + backHref() + T('">رجوع</a></div></div>');
   A.chime(pass ? [659.3, 880, 1174.7] : [523.3, 659.3]);
-  if (pass && (FG.mode === 'boss' || pct >= 90) && A.celebrate) setTimeout(function () { A.celebrate('<h3 class="d-ar">' + (FG.mode === 'boss' ? 'زعيم المستوى اتغلب!' : kiln ? 'خزّاف أسطورة!' : 'حدّاد أسطورة!') + '</h3><span class="ru msub">' + esc(M[1]) + ' · ' + pct + '%</span>'); }, 500);
+  if (pass && (FG.mode === 'boss' || pct >= 90) && A.celebrate) setTimeout(function () { A.celebrate('<h3 class="d-ar">' + (FG.mode === 'boss' ? T('زعيم المستوى اتغلب!') : kiln ? T('خزّاف أسطورة!') : T('حدّاد أسطورة!')) + '</h3><span class="ru msub">' + esc(M[1]) + ' · ' + pct + '%</span>'); }, 500);
   send(pct, n);
 }
 function send(pct, n) {

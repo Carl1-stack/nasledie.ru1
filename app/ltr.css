@@ -1,0 +1,23 @@
+/* English and Russian interface (dir="ltr"), 2026-12-06. Every rule is under :root[dir="ltr"],
+   so the Arabic layout can never change from this file. "ar" classes = the interface language. */
+:root[dir="ltr"]{--ar:"Montserrat","Segoe UI",Arial,sans-serif;--d-ar:"Oranienbaum","Times New Roman",serif}
+:root[dir="ltr"] .ar,:root[dir="ltr"] .tl,:root[dir="ltr"] .cbm small.ar,:root[dir="ltr"] .cat-bub span.ar,
+:root[dir="ltr"] .ax small,:root[dir="ltr"] #tour .tr-t,:root[dir="ltr"] .vb-a{direction:ltr;text-align:left}
+:root[dir="ltr"] .go,:root[dir="ltr"] .acts,:root[dir="ltr"] .row2,:root[dir="ltr"] input.f,:root[dir="ltr"] .rdots,
+:root[dir="ltr"] #tour .tr-n,:root[dir="ltr"] #tour .tr-acts,:root[dir="ltr"] .dt th small{direction:ltr}
+:root[dir="ltr"] .wcard,:root[dir="ltr"] .rep,:root[dir="ltr"] .lrow,:root[dir="ltr"] .set,:root[dir="ltr"] .score ul,
+:root[dir="ltr"] .score h3,:root[dir="ltr"] .moment .rec,:root[dir="ltr"] .chap,:root[dir="ltr"] .goal,:root[dir="ltr"] .asugg button,
+:root[dir="ltr"] .cs-qx .cs-why,:root[dir="ltr"] .cs-qx details summary,:root[dir="ltr"] .fg-why,:root[dir="ltr"] .rv-voice,
+:root[dir="ltr"] .rv-priv,:root[dir="ltr"] .rv-ok{text-align:left}
+:root[dir="ltr"] .score ul{padding:0 0 0 18px}
+:root[dir="ltr"] #tour .tr-n{margin-left:auto}
+:root[dir="ltr"] .lrow.resume .tx small.ru{text-align:left}
+/* Arabic-only helpers: the Arabic pronunciation line and the «read in Arabic letters» parts */
+:root[dir="ltr"] .pr,:root[dir="ltr"] .cs-pr,:root[dir="ltr"] .rule-ru .pr,:root[dir="ltr"] .cj-c .pr{display:none}
+/* the Russian bottom-tab sub-labels repeat the label in RU mode; hidden there by app.js */
+/* forward chevrons: the app draws «back» (pointing left) and mirrors nothing in Arabic, where forward = left.
+   Left-to-right: forward points right; the real back buttons keep pointing left. */
+:root[dir="ltr"] svg.ico:has(use[href="#i-back"]){transform:scaleX(-1)}
+:root[dir="ltr"] .back svg.ico:has(use),:root[dir="ltr"] .pd-back svg.ico:has(use){transform:none}
+/* Russian interface: the small Russian sub-label repeats the heading itself */
+:root[lang="ru"] .ph1 > span.ru,:root[lang="ru"] .sec h2 > span.ru{display:none}

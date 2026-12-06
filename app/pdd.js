@@ -23,7 +23,7 @@ function dstr(n) { var d = new Date(n * DAY); return d.toISOString().slice(0, 10
 function esc(s) { return A.esc(s); }
 function ad(n) { return A.ad(n); }
 function G(m, f) { return A.G(m, f); }
-function nQ(n) { return ad(n) + (n >= 3 && n <= 10 ? ' أسئلة' : ' سؤال'); }   // Arabic plural: ٣–١٠ أسئلة
+function nQ(n) { return ad(n) + (n >= 3 && n <= 10 ? T(' أسئلة') : T(' سؤال')); }   // Arabic plural: ٣–١٠ أسئلة
 function ru(s, cls) { return '<span class="ru' + (cls ? ' ' + cls : '') + '">' + esc(s) + '</span>'; }
 
 /* ---------- data ---------- */
@@ -118,20 +118,20 @@ function play(id, btn) {
   auBtn = btn || null; if (auBtn) auBtn.classList.add('on');
 }
 au.addEventListener('ended', function () { if (auBtn) auBtn.classList.remove('on'); auBtn = null; });
-function sbtn(id, small) { return '<button class="pd-snd' + (small ? ' sm' : '') + '" data-snd="' + id + '" aria-label="اسمع">' + A.ico('sound') + '</button>'; }
+function sbtn(id, small) { return '<button class="pd-snd' + (small ? ' sm' : '') + '" data-snd="' + id + T('" aria-label="اسمع">') + A.ico('sound') + '</button>'; }
 
 /* ---------- shell ---------- */
 var view = null;
 function page(h) { view.innerHTML = '<div class="page pad pd">' + h + '</div>'; }
-function back(h, label) { return '<a class="pd-back" href="' + h + '">' + A.ico('back') + '<span class="ar">' + (label || 'رجوع') + '</span></a>'; }
+function back(h, label) { return '<a class="pd-back" href="' + h + '">' + A.ico('back') + '<span class="ar">' + (label || T('رجوع')) + '</span></a>'; }
 function locked() {
-  page('<div class="ph1"><h1 class="ar">رخصة القيادة</h1>' + ru('ПДД') + '</div>' +
-    '<div class="pd-card"><p class="ar">الكورس ده بيجهزك لامتحان النظري بتاع رخصة القيادة في روسيا (ГИБДД): كل الـ ٨٠٠ سؤال الرسميين، بشرح مصري بسيط، وتمرين كل يوم، وامتحان تجريبي زي الحقيقي بالظبط.</p>' +
-    '<p class="ar" style="color:var(--dim)">' + G('محتاج', 'محتاجة') + ' كود فيه «رخصة القيادة». ' + G('كلّم', 'كلّمي') + ' المدرس.</p>' +
-    '<a class="btn" href="#unlock/0">' + G('عندي كود', 'عندي كود') + '</a></div>');
+  page(T('<div class="ph1"><h1 class="ar">رخصة القيادة</h1>') + ru('ПДД') + '</div>' +
+    T('<div class="pd-card"><p class="ar">الكورس ده بيجهزك لامتحان النظري بتاع رخصة القيادة في روسيا (ГИБДД): كل الـ ٨٠٠ سؤال الرسميين، بشرح مصري بسيط، وتمرين كل يوم، وامتحان تجريبي زي الحقيقي بالظبط.</p>') +
+    '<p class="ar" style="color:var(--dim)">' + G(T('محتاج'), T('محتاجة')) + T(' كود فيه «رخصة القيادة». ') + G(T('كلّم'), T('كلّمي')) + T(' المدرس.</p>') +
+    '<a class="btn" href="#unlock/0">' + G(T('عندي كود'), T('عندي كود')) + '</a></div>');
 }
-function loadingPage() { if (window.NSKEL) view.innerHTML = NSKEL(false); else page('<p class="ar" style="color:var(--dim);margin-top:40px;text-align:center">بيحمّل الأسئلة…</p>'); }
-function failPage() { page(back('#home') + '<div class="pd-card"><p class="ar">مش قادرين نحمّل الأسئلة دلوقتي. ' + G('اتأكد', 'اتأكدي') + ' من النت و' + G('جرب', 'جربي') + ' تاني.</p><button class="btn" data-act="retry">' + G('جرب', 'جربي') + ' تاني</button></div>'); }
+function loadingPage() { if (window.NSKEL) view.innerHTML = NSKEL(false); else page(T('<p class="ar" style="color:var(--dim);margin-top:40px;text-align:center">بيحمّل الأسئلة…</p>')); }
+function failPage() { page(back('#home') + T('<div class="pd-card"><p class="ar">مش قادرين نحمّل الأسئلة دلوقتي. ') + G(T('اتأكد'), T('اتأكدي')) + T(' من النت و') + G(T('جرب'), T('جربي')) + T(' تاني.</p><button class="btn" data-act="retry">') + G(T('جرب'), T('جربي')) + T(' تاني</button></div>')); }
 
 function route(arg) {
   view = document.getElementById('view');
@@ -154,27 +154,27 @@ function vHome() {
   var lastEx = D.ex.slice(-5), passN = lastEx.filter(function (e) { return e.pass; }).length;
   var mist = uniq().filter(function (it) { var r = rec(it); return r && r[4] > 0 && r[0] < 3; }).length;
   var wl = B.words.filter(function (w) { return (D.w[w.id] || 0) >= 2; }).length;
-  var h = '<div class="ph1"><h1 class="ar">رخصة القيادة</h1>' + ru('ПДД · категория B') + '</div>';
-  h += '<div class="pd-card pd-top"><div class="pd-ring" style="--p:' + pct + '"><b class="num">' + ad(P.learned) + '</b><small class="ar">من ' + ad(P.total) + '</small></div>' +
-    '<div class="pd-topx"><p class="ar"><b>' + (D.date ? (P.left > 0 ? 'فاضل ' + ad(P.left) + ' يوم على الامتحان' : (P.left === 0 ? 'الامتحان النهارده! بالتوفيق' : 'الامتحان عدّى')) : G('حدد', 'حددي') + ' ميعاد الامتحان') + '</b></p>' +
-    '<p class="ar" style="color:var(--dim)">سؤال اتعلم = جاوبته صح ٣ مرات في أيام مختلفة.</p>' +
-    '<label class="pd-date"><span class="ar">ميعاد الامتحان</span><input type="date" id="pd-date" value="' + esc(D.date || '') + '"></label></div></div>';
+  var h = T('<div class="ph1"><h1 class="ar">رخصة القيادة</h1>') + ru('ПДД · категория B') + '</div>';
+  h += '<div class="pd-card pd-top"><div class="pd-ring" style="--p:' + pct + '"><b class="num">' + ad(P.learned) + T('</b><small class="ar">من ') + ad(P.total) + '</small></div>' +
+    '<div class="pd-topx"><p class="ar"><b>' + (D.date ? (P.left > 0 ? T('فاضل ') + ad(P.left) + T(' يوم على الامتحان') : (P.left === 0 ? T('الامتحان النهارده! بالتوفيق') : T('الامتحان عدّى'))) : G(T('حدد'), T('حددي')) + T(' ميعاد الامتحان')) + '</b></p>' +
+    T('<p class="ar" style="color:var(--dim)">سؤال اتعلم = جاوبته صح ٣ مرات في أيام مختلفة.</p>') +
+    T('<label class="pd-date"><span class="ar">ميعاد الامتحان</span><input type="date" id="pd-date" value="') + esc(D.date || '') + '"></label></div></div>';
   var todayN = P.due.length + P.nNew;
-  h += '<a class="gcard hero pd-go" href="#pdd/today"><span class="ni">' + A.ico('play') + '</span><span class="tx">' + ru('Сего́дня') + '<b class="ar">تمرين النهارده</b><small class="ar">' +
-    (todayN ? nQ(P.nNew) + ' جديدة + ' + ad(P.due.length) + ' مراجعة' : (P.fresh ? 'خلصت جديد النهارده. ' + G('تقدر', 'تقدري') + ' تكمّل لو عايز' : 'كل الأسئلة اتشافت! ركّز على الامتحانات')) +
-    (P.sim ? ' · الأيام دي امتحانات تجريبية كل يوم' : '') + '</small></span>' + A.ico('back', 'end') + '</a>';
-  h += '<a class="gcard hero" href="#pdd/exam"><span class="ni">' + A.ico('test') + '</span><span class="tx">' + ru('Экза́мен') + '<b class="ar">امتحان زي الحقيقي</b><small class="ar">٢٠ سؤال · ٢٠ دقيقة · غلطتين بالكتير' +
-    (lastEx.length ? ' · آخر ' + ad(lastEx.length) + ': نجحت في ' + ad(passN) : '') + '</small></span>' + A.ico('back', 'end') + '</a>';
+  h += '<a class="gcard hero pd-go" href="#pdd/today"><span class="ni">' + A.ico('play') + '</span><span class="tx">' + ru('Сего́дня') + T('<b class="ar">تمرين النهارده</b><small class="ar">') +
+    (todayN ? nQ(P.nNew) + T(' جديدة + ') + ad(P.due.length) + T(' مراجعة') : (P.fresh ? T('خلصت جديد النهارده. ') + G(T('تقدر'), T('تقدري')) + T(' تكمّل لو عايز') : T('كل الأسئلة اتشافت! ركّز على الامتحانات'))) +
+    (P.sim ? T(' · الأيام دي امتحانات تجريبية كل يوم') : '') + '</small></span>' + A.ico('back', 'end') + '</a>';
+  h += '<a class="gcard hero" href="#pdd/exam"><span class="ni">' + A.ico('test') + '</span><span class="tx">' + ru('Экза́мен') + T('<b class="ar">امتحان زي الحقيقي</b><small class="ar">٢٠ سؤال · ٢٠ دقيقة · غلطتين بالكتير') +
+    (lastEx.length ? T(' · آخر ') + ad(lastEx.length) + T(': نجحت في ') + ad(passN) : '') + '</small></span>' + A.ico('back', 'end') + '</a>';
   h += '<div class="pd-grid">' +
-    '<a class="pd-tile" href="#pdd/st">' + A.ico('book') + '<b class="ar">المحطات</b><small class="ar">الأسئلة موضوع موضوع</small></a>' +
-    '<a class="pd-tile" href="#pdd/mist">' + A.ico('review') + '<b class="ar">غلطاتي</b><small class="ar">' + nQ(mist) + '</small></a>' +
-    '<a class="pd-tile" href="#pdd/words">' + A.ico('ar') + '<b class="ar">كلمات الطريق</b><small class="ar">' + ad(wl) + ' من ' + ad(B.words.length) + '</small></a>' +
+    '<a class="pd-tile" href="#pdd/st">' + A.ico('book') + T('<b class="ar">المحطات</b><small class="ar">الأسئلة موضوع موضوع</small></a>') +
+    '<a class="pd-tile" href="#pdd/mist">' + A.ico('review') + T('<b class="ar">غلطاتي</b><small class="ar">') + nQ(mist) + '</small></a>' +
+    '<a class="pd-tile" href="#pdd/words">' + A.ico('ar') + T('<b class="ar">كلمات الطريق</b><small class="ar">') + ad(wl) + T(' من ') + ad(B.words.length) + '</small></a>' +
     '</div>';
-  h += '<details class="pd-card pd-how"><summary class="ar">إزاي الامتحان الحقيقي بيمشي؟</summary>' +
-    '<p class="ar">بيجيلك ٢٠ سؤال من الـ ٨٠٠، مقسومين ٤ مجموعات، كل مجموعة ٥. عندك ٢٠ دقيقة.</p>' +
-    '<p class="ar">مسموح غلطتين بس، وكل غلطة لازم تكون في مجموعة مختلفة. لو غلطت مرتين في نفس المجموعة، أو ٣ مرات، تسقط.</p>' +
-    '<p class="ar">كل غلطة بتجيبلك ٥ أسئلة زيادة من نفس المجموعة و٥ دقايق زيادة. لو غلطت في أي سؤال منهم تسقط.</p>' +
-    '<p class="ar">الامتحان كله بالروسي. ممنوع الموبايل وأي ورق: لو اتمسكت، النتيجة بتتلغي ومتقدرش تمتحن تاني قبل سنة كاملة.</p></details>';
+  h += T('<details class="pd-card pd-how"><summary class="ar">إزاي الامتحان الحقيقي بيمشي؟</summary>') +
+    T('<p class="ar">بيجيلك ٢٠ سؤال من الـ ٨٠٠، مقسومين ٤ مجموعات، كل مجموعة ٥. عندك ٢٠ دقيقة.</p>') +
+    T('<p class="ar">مسموح غلطتين بس، وكل غلطة لازم تكون في مجموعة مختلفة. لو غلطت مرتين في نفس المجموعة، أو ٣ مرات، تسقط.</p>') +
+    T('<p class="ar">كل غلطة بتجيبلك ٥ أسئلة زيادة من نفس المجموعة و٥ دقايق زيادة. لو غلطت في أي سؤال منهم تسقط.</p>') +
+    T('<p class="ar">الامتحان كله بالروسي. ممنوع الموبايل وأي ورق: لو اتمسكت، النتيجة بتتلغي ومتقدرش تمتحن تاني قبل سنة كاملة.</p></details>');
   page(h);
   var di = document.getElementById('pd-date');
   if (di) di.addEventListener('change', function () { D.date = di.value; store(); vHome(); });
@@ -183,11 +183,11 @@ function vHome() {
 
 /* ---------- stations ---------- */
 function vStations() {
-  var h = back('#pdd', 'رخصة القيادة') + '<div class="ph1"><h1 class="ar">المحطات</h1>' + ru('Те́мы') + '</div>';
+  var h = back('#pdd', T('رخصة القيادة')) + T('<div class="ph1"><h1 class="ar">المحطات</h1>') + ru('Те́мы') + '</div>';
   B.stations.forEach(function (s) {
     var its = uniq().filter(function (it) { return it.st === s.i; }), l = its.filter(learned).length, seen = its.filter(rec).length;
     h += '<a class="pd-st" href="#pdd/st/' + s.i + '"><span class="no num">' + ad(s.i + 1) + '</span><span class="tx">' + ru(s.ru + (s.part ? ' · ' + s.part : '')) + '<b class="ar">' + esc(s.ar) + (s.part ? ' (' + ad(s.part) + ')' : '') + '</b>' +
-      '<span class="pd-bar"><i style="width:' + Math.round(l / its.length * 100) + '%"></i></span><small class="ar">' + ad(l) + ' اتعلم · ' + ad(seen) + ' اتشاف · من ' + ad(its.length) + '</small></span></a>';
+      '<span class="pd-bar"><i style="width:' + Math.round(l / its.length * 100) + '%"></i></span><small class="ar">' + ad(l) + T(' اتعلم · ') + ad(seen) + T(' اتشاف · من ') + ad(its.length) + '</small></span></a>';
   });
   page(h);
 }
@@ -199,7 +199,7 @@ function vSession(kind, arg) {
   if (kind === 'today') {
     var P = plan();
     list = P.due.slice().sort(function (a, b) { return (rec(b)[4] - rec(a)[4]) || (rec(a)[0] - rec(b)[0]); }).slice(0, 120).concat(nextNew(P.nNew || 15));
-    title = 'تمرين النهارده';
+    title = T('تمرين النهارده');
   } else if (kind === 'st') {
     var s = B.stations[arg]; if (!s) return vStations();
     list = uniq().filter(function (it) { return it.st === s.i && !learned(it); });
@@ -207,10 +207,10 @@ function vSession(kind, arg) {
     title = s.ar + (s.part ? ' (' + ad(s.part) + ')' : ''); ret = '#pdd/st';
   } else if (kind === 'mist') {
     list = uniq().filter(function (it) { var r = rec(it); return r && r[4] > 0 && r[0] < 3; }).sort(function (a, b) { return rec(b)[4] - rec(a)[4]; });
-    title = 'غلطاتي';
-    if (!list.length) { page(back('#pdd', 'رخصة القيادة') + '<div class="pd-card"><p class="ar">مفيش غلطات مستنياك دلوقتي. برافو!</p></div>'); return; }
+    title = T('غلطاتي');
+    if (!list.length) { page(back('#pdd', T('رخصة القيادة')) + T('<div class="pd-card"><p class="ar">مفيش غلطات مستنياك دلوقتي. برافو!</p></div>')); return; }
   } else if (kind === 'one') {
-    var one = BYID[arg]; if (!one) return vHome(); list = [one]; title = 'سؤال'; ret = '#pdd';
+    var one = BYID[arg]; if (!one) return vHome(); list = [one]; title = T('سؤال'); ret = '#pdd';
   }
   SS = { kind: kind, list: list, i: 0, title: title, ret: ret, ok: 0, bad: 0, again: {} };
   card();
@@ -232,22 +232,22 @@ function card() {
   SS.helped = false; SS.answered = false;
   var h = '<div class="pd-bar2">' + back(SS.ret) + '<span class="ar">' + esc(SS.title) + '</span><span class="num">' + ad(SS.i + 1) + '/' + ad(n) + '</span></div>' +
     '<div class="pd-prog"><i style="width:' + Math.round(SS.i / n * 100) + '%"></i></div>' +
-    (isNew ? '<span class="pd-tag new ar">سؤال جديد</span>' : '<span class="pd-tag ar">مراجعة</span>') +
+    (isNew ? T('<span class="pd-tag new ar">سؤال جديد</span>') : T('<span class="pd-tag ar">مراجعة</span>')) +
     '<span class="pd-tag ru">Биле́т ' + it.t + ' · вопро́с ' + it.p + '</span>' + qHead(it) +
     '<div class="pd-opts">' + it.o.map(function (o, i) { return '<div class="pd-opt" data-opt="' + i + '"><span class="n num">' + (i + 1) + '</span><span class="ru">' + esc(o) + '</span>' + sbtn(it.id + 'o' + i, 1) + '</div>'; }).join('') + '</div>' +
     '<div id="pd-help"></div>' +
-    '<button class="pd-helpbtn ar" data-act="help">' + A.ico('bulb') + ' ' + G('ساعدني', 'ساعديني') + ': الكلمات والشرح</button>' +
+    '<button class="pd-helpbtn ar" data-act="help">' + A.ico('bulb') + ' ' + G(T('ساعدني'), T('ساعديني')) + T(': الكلمات والشرح</button>') +
     '<div id="pd-ex"></div>';
   page(h);
 }
 function explainHtml(it, full) {
   var h = '';
-  if (it.trick) h += '<div class="pd-trick"><b class="ar">الحيلة</b><p class="ar">' + A.mix(it.trick) + '</p></div>';
-  if (it.key && it.key.length) h += '<div class="pd-keys"><span class="ar">كلمات تعرف بيها السؤال:</span>' + it.key.map(function (k) { return ru(k, 'pd-k'); }).join('') + '</div>';
+  if (it.trick) h += T('<div class="pd-trick"><b class="ar">الحيلة</b><p class="ar">') + A.mix(it.trick) + '</p></div>';
+  if (it.key && it.key.length) h += T('<div class="pd-keys"><span class="ar">كلمات تعرف بيها السؤال:</span>') + it.key.map(function (k) { return ru(k, 'pd-k'); }).join('') + '</div>';
   if (it.ar) h += '<p class="ar pd-why">' + A.mix(it.ar) + '</p>';
-  else if (full) h += '<p class="ar pd-why" style="color:var(--dim)">الشرح بالعربي للسؤال ده لسه بيتكتب. ركّز على الكلمات تحت.</p>';
+  else if (full) h += T('<p class="ar pd-why" style="color:var(--dim)">الشرح بالعربي للسؤال ده لسه بيتكتب. ركّز على الكلمات تحت.</p>');
   if (it.pdd) h += '<p class="pd-ref">' + ru('ПДД, пункт ' + it.pdd) + '</p>';
-  if (full && it.w && it.w.length) h += '<div class="pd-gl"><span class="ar">كلمات السؤال</span>' + glossChips(it) + '</div>';
+  if (full && it.w && it.w.length) h += T('<div class="pd-gl"><span class="ar">كلمات السؤال</span>') + glossChips(it) + '</div>';
   return h;
 }
 function answer(i) {
@@ -260,8 +260,8 @@ function answer(i) {
   if ((!ok || SS.helped) && SS.kind !== 'one' && (SS.again[it.id] || 0) < 2) { SS.again[it.id] = (SS.again[it.id] || 0) + 1; SS.list.splice(Math.min(SS.list.length, SS.i + 5), 0, it); }
   var hb = document.querySelector('.pd-helpbtn'); if (hb) hb.remove();
   document.getElementById('pd-help').innerHTML = '';
-  document.getElementById('pd-ex').innerHTML = '<div class="pd-res ' + (ok ? 'ok' : 'bad') + '"><b class="ar">' + (ok ? (SS.helped ? 'صح، وهيرجعلك تاني من غير مساعدة' : 'صح! برافو') : 'لأ. الصح هو رقم ' + ad(it.r + 1)) + '</b></div>' +
-    explainHtml(it, true) + '<button class="btn pd-next" data-act="next">التالي</button>';
+  document.getElementById('pd-ex').innerHTML = '<div class="pd-res ' + (ok ? 'ok' : 'bad') + '"><b class="ar">' + (ok ? (SS.helped ? T('صح، وهيرجعلك تاني من غير مساعدة') : T('صح! برافو')) : T('لأ. الصح هو رقم ') + ad(it.r + 1)) + '</b></div>' +
+    explainHtml(it, true) + T('<button class="btn pd-next" data-act="next">التالي</button>');
   var nx = document.querySelector('.pd-next'); if (nx) nx.scrollIntoView({ behavior: 'smooth', block: 'end' });
 }
 function help() {
@@ -269,16 +269,16 @@ function help() {
   SS.helped = true;
   var it = SS.list[SS.i];
   var hb = document.querySelector('.pd-helpbtn'); if (hb) hb.remove();
-  var h = '<div class="pd-gl"><span class="ar">كلمات السؤال</span>' + glossChips(it) + '</div>';
+  var h = T('<div class="pd-gl"><span class="ar">كلمات السؤال</span>') + glossChips(it) + '</div>';
   if (it.ar) h += '<p class="ar pd-why">' + A.mix(it.ar) + '</p>';
   document.getElementById('pd-help').innerHTML = h;
 }
 function done() {
   var tot = SS.ok + SS.bad, P = plan();
-  page(back('#pdd', 'رخصة القيادة') + '<div class="pd-card pd-done"><h2 class="ar">خلصت!</h2><p class="ar">' + ad(SS.ok) + ' صح و' + ad(SS.bad) + ' غلط من ' + ad(tot) + '.</p>' +
-    '<p class="ar" style="color:var(--dim)">اتعلمت لحد دلوقتي ' + ad(P.learned) + ' من ' + ad(P.total) + ' سؤال.</p>' +
-    (SS.kind === 'today' && P.fresh ? '<a class="btn" href="#pdd/today" data-act="more">كمان شوية جداد</a> ' : '') +
-    '<a class="btn ghost" href="#pdd/exam">امتحان تجريبي</a></div>');
+  page(back('#pdd', T('رخصة القيادة')) + T('<div class="pd-card pd-done"><h2 class="ar">خلصت!</h2><p class="ar">') + ad(SS.ok) + T(' صح و') + ad(SS.bad) + T(' غلط من ') + ad(tot) + '.</p>' +
+    T('<p class="ar" style="color:var(--dim)">اتعلمت لحد دلوقتي ') + ad(P.learned) + T(' من ') + ad(P.total) + T(' سؤال.</p>') +
+    (SS.kind === 'today' && P.fresh ? T('<a class="btn" href="#pdd/today" data-act="more">كمان شوية جداد</a> ') : '') +
+    T('<a class="btn ghost" href="#pdd/exam">امتحان تجريبي</a></div>'));
   if (SS.kind === 'today' && tot >= 10) A.chime();
   SS = null;
 }
@@ -296,13 +296,13 @@ function pickExam() {
 }
 function vExam() {
   if (EX && EX.running) return examQ();
-  page(back('#pdd', 'رخصة القيادة') + '<div class="ph1"><h1 class="ar">امتحان زي الحقيقي</h1>' + ru('Экза́мен ГИБДД') + '</div>' +
-    '<div class="pd-card"><p class="ar">٢٠ سؤال بالروسي، ٢٠ دقيقة، من غير شرح لحد الآخر، زي اللجنة بالظبط.</p>' +
-    '<p class="ar">غلطتين بالكتير، كل واحدة في مجموعة. كل غلطة = ٥ أسئلة زيادة و٥ دقايق. أي غلطة في الزيادة = سقوط.</p>' +
-    '<p class="ar" style="color:var(--dim)">' + G('تقدر', 'تقدري') + ' تسيب سؤال وترجعله بزرار «Пропусти́ть».</p>' +
-    '<button class="btn" data-act="exam-start">ابدأ الامتحان</button></div>' +
-    (D.ex.length ? '<section class="sec"><h2><span>امتحاناتك</span>' + ru('Результа́ты') + '</h2>' + D.ex.slice(-8).reverse().map(function (e) {
-      return '<div class="pd-exrow ' + (e.pass ? 'ok' : 'bad') + '"><b class="ar">' + (e.pass ? 'نجح' : 'سقط') + '</b><span class="ar">' + ad(e.err) + ' غلط · ' + ad(Math.round(e.sec / 60)) + ' دقيقة</span><small class="num">' + new Date(e.at).toLocaleDateString('ar-EG') + '</small></div>'; }).join('') + '</section>' : ''));
+  page(back('#pdd', T('رخصة القيادة')) + T('<div class="ph1"><h1 class="ar">امتحان زي الحقيقي</h1>') + ru('Экза́мен ГИБДД') + '</div>' +
+    T('<div class="pd-card"><p class="ar">٢٠ سؤال بالروسي، ٢٠ دقيقة، من غير شرح لحد الآخر، زي اللجنة بالظبط.</p>') +
+    T('<p class="ar">غلطتين بالكتير، كل واحدة في مجموعة. كل غلطة = ٥ أسئلة زيادة و٥ دقايق. أي غلطة في الزيادة = سقوط.</p>') +
+    '<p class="ar" style="color:var(--dim)">' + G(T('تقدر'), T('تقدري')) + T(' تسيب سؤال وترجعله بزرار «Пропусти́ть».</p>') +
+    T('<button class="btn" data-act="exam-start">ابدأ الامتحان</button></div>') +
+    (D.ex.length ? T('<section class="sec"><h2><span>امتحاناتك</span>') + ru('Результа́ты') + '</h2>' + D.ex.slice(-8).reverse().map(function (e) {
+      return '<div class="pd-exrow ' + (e.pass ? 'ok' : 'bad') + '"><b class="ar">' + (e.pass ? T('نجح') : T('سقط')) + '</b><span class="ar">' + ad(e.err) + T(' غلط · ') + ad(Math.round(e.sec / 60)) + T(' دقيقة</span><small class="num">') + new Date(e.at).toLocaleDateString(LANG === 'ar' ? 'ar-EG' : LANG === 'ru' ? 'ru-RU' : 'en-GB') + '</small></div>'; }).join('') + '</section>' : ''));
 }
 function examStart() {
   var x = pickExam();
@@ -326,7 +326,7 @@ function examQ() {
     (it.img ? '<div class="pd-img"><img src="' + imgUrl(it) + '" alt=""></div>' : '<div class="pd-img noimg">' + ru('Вопро́с без иллюстра́ции') + '</div>') +
     '<p class="ru pd-exq">' + esc(it.q) + '</p>' +
     '<div class="pd-opts">' + it.o.map(function (o, i) { return '<button class="pd-opt ex' + (q.a === i ? ' sel' : '') + '" data-exa="' + i + '"><span class="n num">' + (i + 1) + '</span><span class="ru">' + esc(o) + '</span></button>'; }).join('') + '</div>' +
-    '<div class="pd-exnav"><button class="btn ghost" data-act="exam-skip">' + ru('Пропусти́ть') + '</button><button class="btn ghost" data-act="exam-quit"><span class="ar">إنهاء</span></button></div>');
+    '<div class="pd-exnav"><button class="btn ghost" data-act="exam-skip">' + ru('Пропусти́ть') + T('</button><button class="btn ghost" data-act="exam-quit"><span class="ar">إنهاء</span></button></div>'));
 }
 function examAnswer(i) {
   var q = EX.qs[EX.i]; if (q.a >= 0) return;     // like the real exam: an answer cannot be changed
@@ -351,7 +351,7 @@ function examStage() {
       EX.end += 5 * 60000;
     });
     EX.phase = 'extra'; EX.i = 20;
-    page('<div class="pd-card"><p class="ru" style="font-size:18px">Дополни́тельные вопро́сы: ' + (EX.qs.length - 20) + '</p><p class="ar">غلطت في ' + ad(wrongM.length) + '، فجالك ' + nQ(EX.qs.length - 20) + ' زيادة و' + ad(wrongM.length * 5) + ' دقايق. مسموح ولا غلطة فيهم.</p><button class="btn" data-act="exam-go">كمّل</button></div>');
+    page('<div class="pd-card"><p class="ru" style="font-size:18px">Дополни́тельные вопро́сы: ' + (EX.qs.length - 20) + T('</p><p class="ar">غلطت في ') + ad(wrongM.length) + T('، فجالك ') + nQ(EX.qs.length - 20) + T(' زيادة و') + ad(wrongM.length * 5) + T(' دقايق. مسموح ولا غلطة فيهم.</p><button class="btn" data-act="exam-go">كمّل</button></div>'));
     return;
   }
   var wrongX = EX.qs.filter(function (q) { return q.extra && q.a !== q.it.r; });
@@ -364,11 +364,11 @@ function examFinish(why) {
   var pass = why === 'ok', sec = Math.round((Date.now() - EX.t0) / 1000);
   ans.forEach(function (q) { var r = rec(q.it); if (q.a !== q.it.r) mark(q.it, false, false); else if (!r || r[0] < 3) mark(q.it, true, false); });
   D.ex.push({ at: Date.now(), pass: pass, err: wrong.length, sec: sec, why: why, wrong: wrong.map(function (q) { return keyOf(q.it); }) }); store();
-  var WHY = { ok: 'نجحت!', time: 'الوقت خلص', block: 'غلطتين في نفس المجموعة', many: 'أكتر من غلطتين', extra: 'غلطة في الأسئلة الزيادة' };
+  var WHY = { ok: T('نجحت!'), time: T('الوقت خلص'), block: T('غلطتين في نفس المجموعة'), many: T('أكتر من غلطتين'), extra: T('غلطة في الأسئلة الزيادة') };
   if (pass) { A.chime(); A.buzz(); }
-  var h = '<div class="pd-card pd-final ' + (pass ? 'ok' : 'bad') + '">' + ru(pass ? 'Экза́мен сдан' : 'Экза́мен не сдан', 'big') + '<h2 class="ar">' + (pass ? 'نجحت! برافو عليك' : 'لسه. ' + WHY[why]) + '</h2>' +
-    '<p class="ar">' + ad(wrong.length) + ' غلط · ' + ad(Math.round(sec / 60)) + ' دقيقة</p><a class="btn" href="#pdd/exam" data-act="exam-again">امتحان تاني</a> <a class="btn ghost" href="#pdd">الرئيسية</a></div>';
-  if (wrong.length) h += '<section class="sec"><h2><span>راجع غلطاتك</span>' + ru('Оши́бки') + '</h2>' + wrong.map(function (q) {
+  var h = '<div class="pd-card pd-final ' + (pass ? 'ok' : 'bad') + '">' + ru(pass ? 'Экза́мен сдан' : 'Экза́мен не сдан', 'big') + '<h2 class="ar">' + (pass ? T('نجحت! برافو عليك') : T('لسه. ') + WHY[why]) + '</h2>' +
+    '<p class="ar">' + ad(wrong.length) + T(' غلط · ') + ad(Math.round(sec / 60)) + T(' دقيقة</p><a class="btn" href="#pdd/exam" data-act="exam-again">امتحان تاني</a> <a class="btn ghost" href="#pdd">الرئيسية</a></div>');
+  if (wrong.length) h += T('<section class="sec"><h2><span>راجع غلطاتك</span>') + ru('Оши́бки') + '</h2>' + wrong.map(function (q) {
     var it = q.it;
     return '<div class="pd-card pd-rev">' + qHead(it) + '<div class="pd-opts">' + it.o.map(function (o, i) { return '<div class="pd-opt ' + (i === it.r ? 'right' : (i === q.a ? 'wrong' : 'dim')) + '"><span class="n num">' + (i + 1) + '</span><span class="ru">' + esc(o) + '</span></div>'; }).join('') + '</div>' + explainHtml(it, true) + '</div>'; }).join('') + '</section>';
   page(h);
@@ -378,17 +378,17 @@ function examFinish(why) {
 /* ---------- road words ---------- */
 function vWords() {
   var groups = []; B.words.forEach(function (w) { if (!groups[w.g]) groups[w.g] = { ru: w.gru, ar: w.gar, n: 0, k: 0 }; groups[w.g].n++; if ((D.w[w.id] || 0) >= 2) groups[w.g].k++; });
-  var h = back('#pdd', 'رخصة القيادة') + '<div class="ph1"><h1 class="ar">كلمات الطريق</h1>' + ru('Ру́сский для доро́ги') + '</div>' +
-    '<p class="ar" style="color:var(--dim)">الكلمات دي بتتكرر في الـ ٨٠٠ سؤال. لو ' + G('حفظتها', 'حفظتيها') + '، نص الامتحان هيبقى مفهوم. ابدأ بيها أول يومين.</p>';
-  groups.forEach(function (g, i) { h += '<a class="pd-st" href="#pdd/words/' + i + '"><span class="no num">' + ad(i + 1) + '</span><span class="tx">' + ru(g.ru) + '<b class="ar">' + esc(g.ar) + '</b><span class="pd-bar"><i style="width:' + Math.round(g.k / g.n * 100) + '%"></i></span><small class="ar">' + ad(g.k) + ' من ' + ad(g.n) + '</small></span></a>'; });
+  var h = back('#pdd', T('رخصة القيادة')) + T('<div class="ph1"><h1 class="ar">كلمات الطريق</h1>') + ru('Ру́сский для доро́ги') + '</div>' +
+    T('<p class="ar" style="color:var(--dim)">الكلمات دي بتتكرر في الـ ٨٠٠ سؤال. لو ') + G(T('حفظتها'), T('حفظتيها')) + T('، نص الامتحان هيبقى مفهوم. ابدأ بيها أول يومين.</p>');
+  groups.forEach(function (g, i) { h += '<a class="pd-st" href="#pdd/words/' + i + '"><span class="no num">' + ad(i + 1) + '</span><span class="tx">' + ru(g.ru) + '<b class="ar">' + esc(g.ar) + '</b><span class="pd-bar"><i style="width:' + Math.round(g.k / g.n * 100) + '%"></i></span><small class="ar">' + ad(g.k) + T(' من ') + ad(g.n) + '</small></span></a>'; });
   page(h);
 }
 var WG = null;
 function vWordGroup(g) {
   var ws = B.words.filter(function (w) { return w.g === g; }); if (!ws.length) return vWords();
   WG = { g: g, ws: ws, mode: 'list' };
-  var h = back('#pdd/words', 'كلمات الطريق') + '<div class="ph1"><h1 class="ar">' + esc(ws[0].gar) + '</h1>' + ru(ws[0].gru) + '</div>' +
-    '<button class="btn" data-act="w-quiz" style="margin:6px 0 14px">اختبر نفسك</button>' +
+  var h = back('#pdd/words', T('كلمات الطريق')) + '<div class="ph1"><h1 class="ar">' + esc(ws[0].gar) + '</h1>' + ru(ws[0].gru) + '</div>' +
+    T('<button class="btn" data-act="w-quiz" style="margin:6px 0 14px">اختبر نفسك</button>') +
     ws.map(function (w) { return '<div class="pd-w">' + sbtn(w.id) + '<div class="tx">' + ru(w.ru, 'w') + (w.pr ? '<span class="pr ar">' + esc(w.pr) + '</span>' : '') + '<span class="ar">' + esc(w.ar) + '</span></div><span class="lv num">' + ((D.w[w.id] || 0) >= 2 ? '✓' : '') + '</span></div>'; }).join('');
   page(h);
 }
@@ -397,11 +397,11 @@ function wQuiz() {
   WG.q = ws; WG.i = 0; WG.ok = 0; wCard();
 }
 function wCard() {
-  if (WG.i >= WG.q.length) { page(back('#pdd/words', 'كلمات الطريق') + '<div class="pd-card pd-done"><h2 class="ar">' + ad(WG.ok) + ' من ' + ad(WG.q.length) + '</h2><button class="btn" data-act="w-quiz">تاني</button> <a class="btn ghost" href="#pdd/words/' + WG.g + '">القائمة</a></div>'); return; }
+  if (WG.i >= WG.q.length) { page(back('#pdd/words', T('كلمات الطريق')) + '<div class="pd-card pd-done"><h2 class="ar">' + ad(WG.ok) + T(' من ') + ad(WG.q.length) + T('</h2><button class="btn" data-act="w-quiz">تاني</button> <a class="btn ghost" href="#pdd/words/') + WG.g + T('">القائمة</a></div>')); return; }
   var w = WG.q[WG.i], others = B.words.filter(function (x) { return x.id !== w.id && x.ar !== w.ar; }).sort(function () { return Math.random() - .5; }).slice(0, 3);
   var opts = others.concat([w]).sort(function () { return Math.random() - .5; });
   WG.opts = opts;
-  page(back('#pdd/words/' + WG.g, 'القائمة') + '<div class="pd-prog"><i style="width:' + Math.round(WG.i / WG.q.length * 100) + '%"></i></div>' +
+  page(back('#pdd/words/' + WG.g, T('القائمة')) + '<div class="pd-prog"><i style="width:' + Math.round(WG.i / WG.q.length * 100) + '%"></i></div>' +
     '<div class="pd-wq">' + sbtn(w.id) + ru(w.ru, 'big') + (w.pr ? '<span class="pr ar">' + esc(w.pr) + '</span>' : '') + '</div>' +
     '<div class="pd-opts">' + opts.map(function (o, i) { return '<button class="pd-opt" data-wa="' + i + '"><span class="ar">' + esc(o.ar) + '</span></button>'; }).join('') + '</div>');
   setTimeout(function () { var b = document.querySelector('.pd-wq [data-snd]'); if (b) play(w.id, b); }, 150);
@@ -430,7 +430,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'exam-start') examStart();
   else if (a === 'exam-go') examQ();
   else if (a === 'exam-skip') { for (var k = 1; k <= EX.qs.length; k++) { var j = (EX.i + k) % EX.qs.length; if (EX.qs[j].a < 0) { EX.i = j; break; } } examQ(); }
-  else if (a === 'exam-quit') { if (confirm('تنهي الامتحان؟ الأسئلة اللي ماجاوبتهاش هتتحسب غلط.')) { EX.qs.forEach(function (q) { if (q.a < 0) q.a = 99; }); examFinish(EX.phase === 'main' ? 'many' : 'extra'); } }
+  else if (a === 'exam-quit') { if (confirm(T('تنهي الامتحان؟ الأسئلة اللي ماجاوبتهاش هتتحسب غلط.'))) { EX.qs.forEach(function (q) { if (q.a < 0) q.a = 99; }); examFinish(EX.phase === 'main' ? 'many' : 'extra'); } }
   else if (a === 'exam-again' || a === 'more') { e.preventDefault(); if (a === 'more') vSession('today'); else vExam(); }
   else if (a === 'w-quiz') wQuiz();
 });
