@@ -105,11 +105,38 @@ var IDX = null, LES = {}, CACHE = {};
 function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 var API = (CONF.api || '').replace(/\/$/, '');
 function lessonUrl(n) { return isFree(n) ? 'data/' + freeBase(n) + '.json' : n > 300 ? API + '/c/a2/' + bkey(n) + '.json?t=' + encodeURIComponent(S.token || '') : n > 100 ? API + '/c/b1/' + bkey(n) + '.json?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/l' + pad(n) + '.json?t=' + encodeURIComponent(S.token || ''); }
+// Three languages, step 2 (2026-12-06): an A1 lesson in English / Russian = the Arabic file + an overlay with only the
+// translated texts (tools/i18n/lessons.py → data/<lang>/lNN.json, R2 a1/<lang>/lNN.json). A text counts only if its Arabic is
+// still the one it was translated from (sha1 hash); every Arabic text left is blanked; a quiz item whose question became
+// empty is dropped (the Russian version leaves out items that only work in Arabic). No overlay yet → the lesson stays Arabic.
+function ovUrl(n) { return isFree(n) ? 'data/' + LANG + '/' + freeBase(n) + '.json' : API + '/c/a1/' + LANG + '/l' + pad(n) + '.json?t=' + encodeURIComponent(S.token || ''); }
+function sha8(s) {
+  if (!(window.crypto && crypto.subtle)) return Promise.resolve('');
+  return crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 8); });
+}
+function applyOverlay(n, d) {   // (not «overlay»: that name is the full-screen moment at line ~1400)
+  return fetch(ovUrl(n), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (ov) {
+    if (!ov || !ov.t) return d;
+    var AR = /[؀-ۿ]/, jobs = [];
+    Object.keys(ov.t).forEach(function (p) {
+      var ks = p.split('.'), o = d, i;
+      for (i = 0; i < ks.length - 1 && o != null; i++) o = o[ks[i]];
+      if (o == null || typeof o[ks[i]] !== 'string') return;
+      var obj = o, k = ks[i];
+      jobs.push(sha8(obj[k]).then(function (h) { if (!h || h === (ov.h || {})[p]) obj[k] = ov.t[p]; }));
+    });
+    return Promise.all(jobs).then(function () {
+      (function scrub(o) { Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string') { if (AR.test(v)) o[k] = ''; } else if (v && typeof v === 'object') scrub(v); }); })(d);
+      if (Array.isArray(d.quiz)) d.quiz = d.quiz.filter(function (q) { return q.ar !== ''; });
+      d.lang = LANG; return d;
+    });
+  });
+}
 function lesson(n) { if (CACHE[n]) return Promise.resolve(CACHE[n]);
   return fetch(lessonUrl(n), { cache: 'no-cache' }).then(function (r) {   // always the newest lesson file (phones kept day-old copies)
     if (r.status === 401 || r.status === 403) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error('denied'); e.reason = j.reason || 'denied'; throw e; });
     if (!r.ok) throw new Error('net'); return r.json();
-  }).then(function (d) {
+  }).then(function (d) { return LANG === 'ar' || n > 100 ? d : applyOverlay(n, d); }).then(function (d) {
     CACHE[n] = d;
     if (!isFree(n) && S.acc) { S.acc.opened = S.acc.opened || []; var ok = crs(n) + ':' + srvNum(n); if (S.acc.opened.indexOf(ok) < 0) { S.acc.opened.push(ok); save(); } }
     return d;
