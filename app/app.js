@@ -40,16 +40,17 @@ function prog(n) { return S.progress[n] = S.progress[n] || {}; }
 function stars(n) { var p = S.progress[n] || {}; return (p.d1 ? 1 : 0) + (p.d2 ? 1 : 0) + ((p.read || p.words) ? 1 : 0); }
 function starsHtml(n) { var s = stars(n), h = ''; for (var i = 0; i < 3; i++) h += ico('star', i < s ? '' : 'off'); return '<span class="stars" aria-label="' + s + ' / 3">' + h + '</span>'; }
 S.device = S.device || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-function crs(n) { return n > 100 ? 'b1' : 'a1'; }
-function srvNum(n) { return n > 200 ? 100 + (n - 200) : n > 100 ? n - 100 : n; }
-function bkey(n) { return (n > 200 ? 'm' : 'l') + pad(n > 200 ? n - 200 : n - 100); }
-function vidKey(n) { return n > 100 ? ['b1', bkey(n)] : ['a1', 'l' + pad(n)]; }
-function lessonLabel(n) { return n > 200 ? 'المهمة ' + ad(n - 200) : 'الدرس ' + ad(n > 100 ? n - 100 : n); }
-function lessonNo(n) { return n > 200 ? 'M' + (n - 200) : String(n > 100 ? n - 100 : n); }
-var LEVELS = [{ id: 'a1', ru: 'А1', ar: 'المبتدئين' }, { id: 'a2', ru: 'А2', ar: 'ما قبل المتوسط', soon: true }, { id: 'b1', ru: 'В1', ar: 'المتوسط' }, { id: 'b2', ru: 'В2', ar: 'فوق المتوسط', soon: true }];
+function crs(n) { return n > 300 ? 'a2' : n > 100 ? 'b1' : 'a1'; }   // app ids: A1 1–30 · B1 101+ / 201+ · A2 301+ (2026-12-05)
+function srvNum(n) { return n > 300 ? n - 300 : n > 200 ? 100 + (n - 200) : n > 100 ? n - 100 : n; }
+function bkey(n) { return n > 300 ? 'l' + pad(n - 300) : (n > 200 ? 'm' : 'l') + pad(n > 200 ? n - 200 : n - 100); }
+function freeBase(n) { return n > 300 ? 'a2/' + bkey(n) : 'l' + pad(n); }   // free files on GitHub: data/l01.json · data/a2/l01.json
+function vidKey(n) { return n > 300 ? ['a2', bkey(n)] : n > 100 ? ['b1', bkey(n)] : ['a1', 'l' + pad(n)]; }
+function lessonLabel(n) { return n > 300 ? 'الدرس ' + ad(n - 300) : n > 200 ? 'المهمة ' + ad(n - 200) : 'الدرس ' + ad(n > 100 ? n - 100 : n); }
+function lessonNo(n) { return n > 300 ? String(n - 300) : n > 200 ? 'M' + (n - 200) : String(n > 100 ? n - 100 : n); }
+var LEVELS = [{ id: 'a1', ru: 'А1', ar: 'المبتدئين' }, { id: 'a2', ru: 'А2', ar: 'ما قبل المتوسط' }, { id: 'b1', ru: 'В1', ar: 'المتوسط' }, { id: 'b2', ru: 'В2', ar: 'فوق المتوسط', soon: true }];
 function levelNow() {
   if (S.level && LEVELS.some(function (l) { return l.id === S.level && !l.soon; })) return S.level;
-  return hasCourse('b1') && !hasCourse('a1') ? 'b1' : 'a1';
+  return hasCourse('b1') && !hasCourse('a1') ? 'b1' : hasCourse('a2') && !hasCourse('a1') ? 'a2' : 'a1';
 }
 function inboxUnread() { return (S.inbox || []).filter(function (m) { return !m.read; }).length; }
 function levelSheet() {
@@ -58,12 +59,13 @@ function levelSheet() {
     LEVELS.map(function (l) {
       var mine = hasCourse(l.id), cls = 'lvl' + (l.id === cur ? ' on' : '') + (l.soon ? ' soon' : '');
       return '<button class="' + cls + '" data-act="setlevel" data-l="' + l.id + '"' + (l.soon ? ' disabled' : '') + '><span class="ru lv">' + l.ru + '</span><span class="tx"><b class="ar">' + l.ar + '</b><small class="ar">' +
-        (l.soon ? 'قريب' : mine ? 'مفتوح ليك' : l.id === 'a1' ? 'الدرسين الأولانيين ببلاش' : 'محتاج كود') + '</small></span>' + (l.id === cur ? ico('check') : '') + '</button>';
+        (l.soon ? 'قريب' : mine ? 'مفتوح ليك' : l.id === 'a1' ? 'الدرسين الأولانيين ببلاش' : l.id === 'a2' ? 'الدرس الأول ببلاش' : 'محتاج كود') + '</small></span>' + (l.id === cur ? ico('check') : '') + '</button>';
     }).join('') + '</div>';
   var d = document.createElement('div'); d.className = 'sheetwrap'; d.innerHTML = h; document.body.appendChild(d);
 }
 function unitsOf(lv) { return IDX.units.filter(function (u) { return (u.course || 'a1') === lv; }); }
-function inScope(scope, n) { if (n > 100) return String(scope || '').split('+').indexOf('b1') >= 0;
+function inScope(scope, n) { if (n > 300) return String(scope || '').split('+').indexOf('a2') >= 0;
+  if (n > 100) return String(scope || '').split('+').indexOf('b1') >= 0;
   var it = String(scope || '').split('+').filter(function (x) { return x.split(':')[0] === 'a1'; })[0]; if (!it) return false;
   var p = it.split(':'); if (!p[1]) return true; return p[1].split(',').map(Number).indexOf(unitOf(n) + 1) >= 0; }
 function accessOk(n) {
@@ -96,7 +98,7 @@ function applyPrefs() {
 var IDX = null, LES = {}, CACHE = {};
 function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 var API = (CONF.api || '').replace(/\/$/, '');
-function lessonUrl(n) { return isFree(n) ? 'data/l' + pad(n) + '.json' : n > 100 ? API + '/c/b1/' + bkey(n) + '.json?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/l' + pad(n) + '.json?t=' + encodeURIComponent(S.token || ''); }
+function lessonUrl(n) { return isFree(n) ? 'data/' + freeBase(n) + '.json' : n > 300 ? API + '/c/a2/' + bkey(n) + '.json?t=' + encodeURIComponent(S.token || '') : n > 100 ? API + '/c/b1/' + bkey(n) + '.json?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/l' + pad(n) + '.json?t=' + encodeURIComponent(S.token || ''); }
 function lesson(n) { if (CACHE[n]) return Promise.resolve(CACHE[n]);
   return fetch(lessonUrl(n), { cache: 'no-cache' }).then(function (r) {   // always the newest lesson file (phones kept day-old copies)
     if (r.status === 401 || r.status === 403) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error('denied'); e.reason = j.reason || 'denied'; throw e; });
@@ -106,7 +108,7 @@ function lesson(n) { if (CACHE[n]) return Promise.resolve(CACHE[n]);
     if (!isFree(n) && S.acc) { S.acc.opened = S.acc.opened || []; var ok = crs(n) + ':' + srvNum(n); if (S.acc.opened.indexOf(ok) < 0) { S.acc.opened.push(ok); save(); } }
     return d;
   }); }
-function audioUrl(n, id) { return isFree(n) ? 'audio/l' + pad(n) + '/' + id + '.mp3' : n > 100 ? API + '/c/b1/audio/' + bkey(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/audio/l' + pad(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || ''); }
+function audioUrl(n, id) { return isFree(n) ? 'audio/' + freeBase(n) + '/' + id + '.mp3' : n > 300 ? API + '/c/a2/audio/' + bkey(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || '') : n > 100 ? API + '/c/b1/audio/' + bkey(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/audio/l' + pad(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || ''); }
 function refreshStatus() {
   if (!S.token || !API) return Promise.resolve();
   return fetch(API + '/api/status?t=' + encodeURIComponent(S.token)).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
@@ -337,11 +339,12 @@ function pddCard() { return hasCourse('pdd') || pddOpened() ? '<a class="gcard h
 /* ---------- A1 merge (teacher, 2026-12-04): one A1 path. Every conversation lesson has 1–4 rule lessons (cases / grammar) as side
    stations, never locked (IDX.a1path from tools/a1_links.py). The reading text opens with a riddle «محقق القواعد»; its gold forms open
    the rule lesson; a rule lesson is "solved" once its quiz has a result (S.cases / S.grammar). «ملف القضايا» = the 30 riddles. */
-function a1rules(n) { return ((IDX && IDX.a1path || {})[n] || {}).rules || []; }
-function ruleByKey(key) { var o = null; Object.keys((IDX && IDX.a1path) || {}).some(function (n) { return a1rules(n).some(function (r) { if (r.key === key) { o = r; return true; } }); }); return o; }
+function pathOf(n) { return (IDX && ((IDX.a1path || {})[n] || (IDX.a2path || {})[n])) || {}; }   // A2 (2026-12-05): IDX.a2path from tools/a2_links.py
+function a1rules(n) { return pathOf(n).rules || []; }
+function ruleByKey(key) { var o = null; Object.keys((IDX && IDX.a1path) || {}).concat(Object.keys((IDX && IDX.a2path) || {})).some(function (n) { return a1rules(n).some(function (r) { if (r.key === key) { o = r; return true; } }); }); return o; }
 function ruleDone(r) { return !!(r && (S[r.course] || {})[r.key] != null); }
 function ruleHref(r) { return '#' + r.course + '/' + r.key; }
-function riddleSolved(n) { var k = ((IDX.a1path || {})[n] || {}).rules, rd = LS.L && LS.n === n && LS.L.reading && LS.L.reading.riddle;
+function riddleSolved(n) { var k = pathOf(n).rules, rd = LS.L && LS.n === n && LS.L.reading && LS.L.reading.riddle;
   var key = rd ? rd.key : null; return key ? ruleDone(ruleByKey(key)) : !!(k && k.length && k.every(ruleDone)); }
 function filesSolved() { var c = 0; for (var n = 1; n <= 30; n++) { var rs = a1rules(n); if (rs.length && rs.some(ruleDone)) c++; } return c; }
 function goldText(t, gold) {   // the gold forms of a reading sentence, each a link to its rule lesson (whole words only)
@@ -408,7 +411,7 @@ function vHome() {
     '<div class="in pad"><span class="d-ru ru t-ru sheen" data-t="' + esc(l.ru) + '">' + esc(l.ru) + '</span>' + vineTag() + (l.pr ? '<div class="pr">' + esc(l.pr) + '</div>' : '') +
     '<span class="d-ar ar t-ar">' + esc(l.ar) + '</span>' +
     '<div class="go"><a class="btn" href="#lesson/' + n + '">' + ico('play') + (started ? G('كمّل', 'كمّلي') : G('يلا نبدأ', 'يلا نبدأ')) + '</a>' +
-    '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : 'الوحدة ' + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div><a class="rv-pill" href="#reviews" data-rvpill hidden></a></div></section>';
+    '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : crs(n) === 'a2' ? 'А2 · ' : 'الوحدة ' + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div><a class="rv-pill" href="#reviews" data-rvpill hidden></a></div></section>';
   var md = mistDue().length;
   if (!S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';   // free visitors: the students' words right under the first lesson (social proof)
   h += installCard();
@@ -417,7 +420,7 @@ function vHome() {
   h += forgeCard();
   h += rmdCard();
   h += socialHtml();
-  h += '<section class="shelf pad"><h2><span>' + (levelNow() === 'b1' ? 'أجزاء كورس المتوسط' : 'الوحدات') + '</span><span class="ru">' + (levelNow() === 'b1' ? 'В1' : 'А1') + '</span></h2><div class="hs ltr">' + posters(levelNow()) + '</div></section>';
+  h += '<section class="shelf pad"><h2><span>' + (levelNow() === 'b1' ? 'أجزاء كورس المتوسط' : levelNow() === 'a2' ? 'وحدات ما قبل المتوسط' : 'الوحدات') + '</span><span class="ru">' + (levelNow() === 'b1' ? 'В1' : levelNow() === 'a2' ? 'А2' : 'А1') + '</span></h2><div class="hs ltr">' + posters(levelNow()) + '</div></section>';
   if (S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';
   h += '<section class="shelf pad"><h2><span>' + G('كمان ليك', 'كمان ليكي') + '</span></h2><div class="hs">' +
     '<a class="wcard" href="#practice">' + ico('spark') + '<b>' + G('اتكلم مع ليرا', 'اتكلمي مع ليرا') + '</b><small>شات أو مكالمة على الدرس، بتصحيح لطيف</small></a>' +
@@ -442,7 +445,7 @@ function posters(lv) {
 function vLibrary() {
   var h = '<div class="page pad"><div class="ph1"><h1 class="ar">المكتبة</h1><span class="ru">Библиоте́ка</span></div>' + pddCard() + casesCard() + grammarCard();
   h += '<section class="sec"><h2><span>كورس المبتدئين · ٦ وحدات</span><span class="ru">А1</span></h2><div class="hs ltr">' + posters('a1') + '</div></section>';
-  h += '<section class="sec"><h2><span>ما قبل المتوسط</span><span class="ru">А2</span></h2><div class="soon ar">قريب: المستوى التاني بعد المبتدئين، بنفس شكل الدروس. لما يجهز هيظهر هنا.</div></section>';
+  h += '<section class="sec"><h2><span>ما قبل المتوسط</span><span class="ru">А2</span></h2><div class="hs ltr">' + posters('a2') + '</div><p class="ar dim" style="margin-top:8px">الدروس بتنزل واحد ورا التاني. الدرس الأول ببلاش.</p></section>';
   h += '<section class="sec"><h2><span>كورس المتوسط · ١٠ دروس ومهام</span><span class="ru">В1</span></h2><div class="hs ltr">' + posters('b1') + '</div>' +
     '<div class="links" style="margin-top:10px">' + lrow('#watch/b1/intro', 'video', 'مقدمة كورس В1', 'فيديو مجاني: الكورس ماشي إزاي') + '</div></section>';
   h += '<section class="sec"><h2><span>فوق المتوسط</span><span class="ru">В2</span></h2><div class="soon ar">' + 'قريب: بعد المتوسط، بنفس شكل الدروس. لما يجهز هيظهر هنا.' + '</div></section>';
@@ -469,7 +472,7 @@ function vUnit(u) {
   var n = nextLesson(U.course || 'a1');
   var h = '<section class="hero" style="height:380px"><img src="img/' + U.photo + '.jpg" alt="">' +
     '<div class="topbar pad"><a class="back" href="#library" aria-label="رجوع">' + ico('back') + '</a></div>' +
-    '<div class="in pad"><span class="d-ru t-ru">' + bukvTitle(U.ru) + '</span>' + vineTag() + '<span class="d-ar ar t-ar">' + ((U.course || 'a1') === 'b1' ? 'В1 · ' : 'الوحدة ' + ad(unitsOf('a1').indexOf(U) + 1) + ' · ') + esc(U.ar) + '</span></div></section>';
+    '<div class="in pad"><span class="d-ru t-ru">' + bukvTitle(U.ru) + '</span>' + vineTag() + '<span class="d-ar ar t-ar">' + ((U.course || 'a1') === 'b1' ? 'В1 · ' : ((U.course || 'a1') === 'a2' ? 'А2 · ' : '') + 'الوحدة ' + ad(unitsOf(U.course || 'a1').indexOf(U) + 1) + ' · ') + esc(U.ar) + '</span></div></section>';
   var first = U.lessons.find(function (l) { return stars(l.num) < 3 && canOpen(l.num); }) || U.lessons[0];
   h += '<div class="acts pad"><a class="big" href="#lesson/' + first.num + '" aria-label="تشغيل">' + ico('play') + '</a><span class="ar" style="color:var(--dim);font-size:13px">' +
     ad(U.lessons.length) + ' دروس · ' + G('خلصت', 'خلصتي') + ' ' + ad(U.lessons.filter(function (l) { return stars(l.num) === 3; }).length) + '</span></div>';
@@ -512,7 +515,7 @@ function vLesson(n) {
     var h = '<section class="hero" style="height:260px"><img src="' + photoFor(n) + '" alt="">' +
       '<div class="topbar pad"><a class="back" href="#unit/' + ((LES[n] && LES[n].unit) + 1) + '" aria-label="رجوع">' + ico('back') + '</a><span class="chip">' + starsHtml(n) + '</span></div>' +
       '<div class="in pad"><span class="d-ru ru t-ru" style="font-size:34px">' + esc(L.ru) + '</span>' + (L.pr ? '<div class="pr">' + esc(L.pr) + '</div>' : '') +
-      '<span class="ar meta">' + (n > 100 ? 'В1 · ' : '') + lessonLabel(n) + ' · ' + esc(L.ar) + '</span></div></section>' +
+      '<span class="ar meta">' + (n > 300 ? 'А2 · ' : n > 100 ? 'В1 · ' : '') + lessonLabel(n) + ' · ' + esc(L.ar) + '</span></div></section>' +
       '<div class="seg pad" role="tablist">' + segs.map(function (s, i) { return '<button role="tab" data-seg="' + i + '"' + (i === LS.seg ? ' class="on"' : '') + '>' + s.t + '</button>'; }).join('') + '</div>' +
       '<div id="segbody"></div>';
     view.innerHTML = h;
@@ -1785,8 +1788,8 @@ function drawCert(u) {
     line(S.name || '', '800 84px Cairo', '#F0D49B', 500, true);
     line(G('خلّص بنجاح الوحدة ', 'خلّصت بنجاح الوحدة ') + ad(u + 1) + ': ' + U.ar, '700 44px Cairo', '#F2ECE1', 600, true);
     line(String(U.ru), '600 44px Montserrat', '#D6A85A', 670);
-    line((U.course || 'a1') === 'b1' ? 'من كورس الروسي المتوسط' : 'من كورس الروسي للمبتدئين', '600 36px Cairo', '#C3CBDA', 750, true);
-    line((U.course || 'a1') === 'b1' ? 'Уро́вень В1' : 'Уро́вень А1', '600 34px Montserrat', '#C3CBDA', 800);
+    line((U.course || 'a1') === 'b1' ? 'من كورس الروسي المتوسط' : (U.course || 'a1') === 'a2' ? 'من كورس الروسي ما قبل المتوسط' : 'من كورس الروسي للمبتدئين', '600 36px Cairo', '#C3CBDA', 750, true);
+    line((U.course || 'a1') === 'b1' ? 'Уро́вень В1' : (U.course || 'a1') === 'a2' ? 'Уро́вень А2' : 'Уро́вень А1', '600 34px Montserrat', '#C3CBDA', 800);
     line(dmy(Date.now()), '600 32px Cairo', '#9BA6BA', 900, true);
     line('إعداد: عبدالله محمد السنوسي', '700 36px Cairo', '#F2ECE1', 980, true);
     var img = new Image(); img.onload = function () { x.drawImage(img, 110, H - 250, 140, 140); fin(); }; img.onerror = fin; img.src = 'img/logo.png';
@@ -1928,7 +1931,7 @@ function startLessonQuiz(n) {
   var L = LS.L; if (!L || !L.quiz) return;
   var qs = L.quiz.map(function (q, i) { return Object.assign({ _k: n, _i: i }, q); });
   var sb = document.getElementById('segbody'); sb.innerHTML = '<div class="pad" id="qbox"></div>';
-  quizRun(document.getElementById('qbox'), { key: n, tag: (n > 200 ? 'В1 · Миссия ' + (n - 200) : n > 100 ? 'В1 · Урок ' + (n - 100) : 'Урок ' + n) + ' · ' + String(L.ru).replace(/́/g, ''), qs: qs });
+  quizRun(document.getElementById('qbox'), { key: n, tag: (n > 300 ? 'А2 · Урок ' + (n - 300) : n > 200 ? 'В1 · Миссия ' + (n - 200) : n > 100 ? 'В1 · Урок ' + (n - 100) : 'Урок ' + n) + ' · ' + String(L.ru).replace(/́/g, ''), qs: qs });
 }
 function vQuiz(k) {   // review quiz page: #quiz/r1
   var r = +String(k).slice(1), R = (IDX.reviews || [])[r - 1] || { ru: 'Повторе́ние ' + r, ar: '' };
@@ -1968,7 +1971,7 @@ function lyrHtml(d) {
       (ln.pr ? '<span class="pr" style="display:block">' + esc(ln.pr) + '</span>' : '') + '<span class="tr ar">' + esc(ln.ar) + '</span></button>'; }).join('') + '</div>';
 }
 function parasHtml(p) { return (p || []).map(function (x) { return x[0] === 'ru' ? '<p class="ru">' + esc(x[1]) + '</p>' : '<p class="ar">' + mix(x[1]) + '</p>'; }).join(''); }
-function picUrl(n, f) { return isFree(n) ? 'pics/l' + pad(n) + '/' + f : n > 100 ? API + '/c/b1/pics/' + bkey(n) + '/' + f + '?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/pics/l' + pad(n) + '/' + f + '?t=' + encodeURIComponent(S.token || ''); }
+function picUrl(n, f) { return isFree(n) ? 'pics/' + freeBase(n) + '/' + f : n > 300 ? API + '/c/a2/pics/' + bkey(n) + '/' + f + '?t=' + encodeURIComponent(S.token || '') : n > 100 ? API + '/c/b1/pics/' + bkey(n) + '/' + f + '?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/pics/l' + pad(n) + '/' + f + '?t=' + encodeURIComponent(S.token || ''); }
 function pbtn(n, id) { return id ? '<button class="pb" data-url="' + audioUrl(n, id) + '" aria-label="اسمع">' + ico('play') + '</button>' : '<span></span>'; }
 /* rules + conjugation (teacher, 2026-11-22: "make it look better… simple and decent"): one rule = a numbered Arabic line over
    a Russian strip (short lists become chips); one verb = a card with its six persons in two columns (singular | plural),
@@ -2338,7 +2341,7 @@ function vChat(a) {
     if (parse().name !== 'chat') return;
     CH.L = L; var m = missionOf(L, a.mi);
     view.innerHTML = '<div class="chat"><div class="ch-top pad"><a class="back" href="#practice" aria-label="رجوع">' + ico('back') + '</a><img src="img/lera.jpg" alt="">' +
-      '<div class="who"><span class="ru">' + esc(m ? m.ru : 'Ле́ра') + '</span><small class="ar">' + esc(m ? m.ar : 'كلام حر · ' + (a.n > 100 ? 'В1 · ' : '') + lessonLabel(a.n)) + '</small></div>' +
+      '<div class="who"><span class="ru">' + esc(m ? m.ru : 'Ле́ра') + '</span><small class="ar">' + esc(m ? m.ar : 'كلام حر · ' + (a.n > 300 ? 'А2 · ' : a.n > 100 ? 'В1 · ' : '') + lessonLabel(a.n)) + '</small></div>' +
       '<button class="ib' + (S.hideTr ? '' : ' on') + '" data-act="trans" aria-label="الترجمة">' + ico('ar') + '</button>' +
       '<button class="btn ghost sm" data-act="ai-end">' + G('خلصت', 'خلصت') + '</button></div>' +
       (m && m.steps && m.steps.length ? '<div class="steps pad ar" id="steps"></div>' : '') +
