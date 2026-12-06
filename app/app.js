@@ -1981,7 +1981,7 @@ function startLessonQuiz(n) {
   var L = LS.L; if (!L || !L.quiz) return;
   var qs = L.quiz.map(function (q, i) { return Object.assign({ _k: n, _i: i }, q); });
   var sb = document.getElementById('segbody'); sb.innerHTML = '<div class="pad" id="qbox"></div>';
-  quizRun(document.getElementById('qbox'), { key: n, tag: (n > 300 ? 'А2 · Урок ' + (n - 300) : n > 200 ? 'В1 · Миссия ' + (n - 200) : n > 100 ? 'В1 · Урок ' + (n - 100) : 'Урок ' + n) + ' · ' + String(L.ru).replace(/́/g, ''), qs: qs });
+  quizRun(document.getElementById('qbox'), { key: n, tag: (n > 324 && n < 328 ? 'А2 · Повторение ' + (n - 324) : n > 300 ? 'А2 · Урок ' + (n - 300) : n > 200 ? 'В1 · Миссия ' + (n - 200) : n > 100 ? 'В1 · Урок ' + (n - 100) : 'Урок ' + n) + ' · ' + String(L.ru).replace(/́/g, ''), qs: qs });
 }
 function vQuiz(k) {   // review quiz page: #quiz/r1
   var r = +String(k).slice(1), R = (IDX.reviews || [])[r - 1] || { ru: 'Повторе́ние ' + r, ar: '' };
