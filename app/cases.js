@@ -45,10 +45,12 @@ function canOpen(l) {
   return (a.opened || []).indexOf(K.opened + ':' + l.id) >= 0;
 }
 function fileUrl(l) { return l.free ? 'data/' + K.id + '/' + l.key + '.json' : A.API + '/c/' + K.id + '/' + l.key + '.json?t=' + encodeURIComponent(S().token || ''); }
-function loadIdx() { var c = K.id; if (IDXS[c]) { IDX = IDXS[c]; return Promise.resolve(IDX); } return fetch('data/' + c + '/index.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { IDXS[c] = j; if (K.id === c) IDX = j; return j; }); }
+function ovUrl(l) { var g = A.LANG ? A.LANG() : 'ar'; return l.free ? 'data/' + K.id + '/' + g + '/' + l.key + '.json' : A.API + '/c/' + K.id + '/' + g + '/' + l.key + '.json?t=' + encodeURIComponent(S().token || ''); }   // English / Russian overlay (step 3, 2026-12-06)
+function withOv(d, url) { return A.mergeOv ? A.mergeOv(d, url) : Promise.resolve(d); }
+function loadIdx() { var c = K.id; if (IDXS[c]) { IDX = IDXS[c]; return Promise.resolve(IDX); } return fetch('data/' + c + '/index.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { return withOv(j, 'data/' + c + '/' + (A.LANG ? A.LANG() : 'ar') + '/index.json'); }).then(function (j) { IDXS[c] = j; if (K.id === c) IDX = j; return j; }); }
 function loadLesson(l) {
   var ck = K.id + ':' + l.key; if (CACHE[ck]) return Promise.resolve(CACHE[ck]);
-  return fetch(fileUrl(l), { cache: 'no-cache' }).then(function (r) { if (r.status === 401 || r.status === 403) throw 'denied'; if (!r.ok) throw 'net'; return r.json(); }).then(function (d) {
+  return fetch(fileUrl(l), { cache: 'no-cache' }).then(function (r) { if (r.status === 401 || r.status === 403) throw 'denied'; if (!r.ok) throw 'net'; return r.json(); }).then(function (d) { return withOv(d, ovUrl(l)); }).then(function (d) {
     CACHE[ck] = d;
     var a = S().acc; if (!l.free && a) { a.opened = a.opened || []; var k = K.opened + ':' + l.id; if (a.opened.indexOf(k) < 0) { a.opened.push(k); A.save(); } }
     return d;

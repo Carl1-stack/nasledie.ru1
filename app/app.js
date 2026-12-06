@@ -45,8 +45,8 @@ function srvNum(n) { return n > 300 ? n - 300 : n > 200 ? 100 + (n - 200) : n > 
 function bkey(n) { return n > 300 ? 'l' + pad(n - 300) : (n > 200 ? 'm' : 'l') + pad(n > 200 ? n - 200 : n - 100); }
 function freeBase(n) { return n > 300 ? 'a2/' + bkey(n) : n > 100 ? 'b1/' + bkey(n) : 'l' + pad(n); }   // b1/… only on the localhost test switch (B1 is never free)   // free files on GitHub: data/l01.json · data/a2/l01.json
 function vidKey(n) { return n > 300 ? ['a2', bkey(n)] : n > 100 ? ['b1', bkey(n)] : ['a1', 'l' + pad(n)]; }
-function lessonLabel(n) { return n > 300 ? T('الدرس ') + ad(n - 300) : n > 200 ? T('المهمة ') + ad(n - 200) : T('الدرس ') + ad(n > 100 ? n - 100 : n); }
-function lessonNo(n) { return n > 300 ? String(n - 300) : n > 200 ? 'M' + (n - 200) : String(n > 100 ? n - 100 : n); }
+function lessonLabel(n) { return n > 324 && n < 328 ? T('مراجعة ') + ad(n - 324) : n > 300 ? T('الدرس ') + ad(n - 300) : n > 200 ? T('المهمة ') + ad(n - 200) : T('الدرس ') + ad(n > 100 ? n - 100 : n); }
+function lessonNo(n) { return n > 324 && n < 328 ? 'R' + (n - 324) : n > 300 ? String(n - 300) : n > 200 ? 'M' + (n - 200) : String(n > 100 ? n - 100 : n); }
 var LEVELS = [{ id: 'a1', ru: 'А1', ar: T('المبتدئين') }, { id: 'a2', ru: 'А2', ar: T('ما قبل المتوسط') }, { id: 'b1', ru: 'В1', ar: T('المتوسط') }, { id: 'b2', ru: 'В2', ar: T('فوق المتوسط'), soon: true }];
 function levelNow() {
   if (S.level && LEVELS.some(function (l) { return l.id === S.level && !l.soon; })) return S.level;
@@ -109,13 +109,17 @@ function lessonUrl(n) { return isFree(n) ? 'data/' + freeBase(n) + '.json' : n >
 // translated texts (tools/i18n/lessons.py → data/<lang>/lNN.json, R2 a1/<lang>/lNN.json). A text counts only if its Arabic is
 // still the one it was translated from (sha1 hash); every Arabic text left is blanked; a quiz item whose question became
 // empty is dropped (the Russian version leaves out items that only work in Arabic). No overlay yet → the lesson stays Arabic.
-function ovUrl(n) { return isFree(n) ? 'data/' + LANG + '/' + freeBase(n) + '.json' : API + '/c/a1/' + LANG + '/l' + pad(n) + '.json?t=' + encodeURIComponent(S.token || ''); }
+function ovUrl(n) {   // step 3 (2026-12-06): B1 / A2 overlays too = data/<course>/<lang>/<key>.json (free) · /c/<course>/<lang>/<key>.json
+  var c = n > 300 ? 'a2' : n > 100 ? 'b1' : '', k = c ? bkey(n) : 'l' + pad(n), t = '?t=' + encodeURIComponent(S.token || '');
+  return isFree(n) ? 'data/' + (c ? c + '/' : '') + LANG + '/' + k + '.json' : API + '/c/' + (c || 'a1') + '/' + LANG + '/' + k + '.json' + t; }
 function sha8(s) {
   if (!(window.crypto && crypto.subtle)) return Promise.resolve('');
   return crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 8); });
 }
-function applyOverlay(n, d) {   // (not «overlay»: that name is the full-screen moment at line ~1400)
-  return fetch(ovUrl(n), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (ov) {
+function applyOverlay(n, d) { return mergeOv(d, ovUrl(n)); }   // (not «overlay»: that name is the full-screen moment at line ~1400)
+function mergeOv(d, url) {   // any data file + its overlay (lessons, reviews, indexes, case / grammar lessons via the bridge)
+  if (LANG === 'ar' || !d) return Promise.resolve(d);
+  return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (ov) {
     if (!ov || !ov.t) return d;
     var AR = /[؀-ۿ]/, jobs = [];
     Object.keys(ov.t).forEach(function (p) {
@@ -136,7 +140,7 @@ function lesson(n) { if (CACHE[n]) return Promise.resolve(CACHE[n]);
   return fetch(lessonUrl(n), { cache: 'no-cache' }).then(function (r) {   // always the newest lesson file (phones kept day-old copies)
     if (r.status === 401 || r.status === 403) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error('denied'); e.reason = j.reason || 'denied'; throw e; });
     if (!r.ok) throw new Error('net'); return r.json();
-  }).then(function (d) { return LANG === 'ar' || n > 100 ? d : applyOverlay(n, d); }).then(function (d) {
+  }).then(function (d) { return LANG === 'ar' ? d : applyOverlay(n, d); }).then(function (d) {
     CACHE[n] = d;
     if (!isFree(n) && S.acc) { S.acc.opened = S.acc.opened || []; var ok = crs(n) + ':' + srvNum(n); if (S.acc.opened.indexOf(ok) < 0) { S.acc.opened.push(ok); save(); } }
     return d;
@@ -668,7 +672,10 @@ function ytPlay(card, start) {
 }
 /* ---------- lesson videos with chapters (2026-11-20) ---------- */
 var VIDS = (function () { try { return JSON.parse(localStorage.getItem('nasledie.vids')) || null; } catch (e) { return null; } })();
+var VCH = null;   // English / Russian chapter titles {Arabic: text} (tools/i18n/lessons.py videos → data/<lang>/vchap.json, step 3)
+function chapTitle(c) { if (LANG === 'ar') return c.ar; var t = VCH && VCH[c.ar]; return t || (LANG === 'ru' ? c.ru || '' : ''); }
 function loadVideos() {
+  if (LANG !== 'ar' && !VCH) getJSON('data/' + LANG + '/vchap.json').then(function (j) { VCH = j; }).catch(function () { VCH = {}; });
   if (!API) return Promise.resolve();
   return fetch(API + '/api/videos').then(function (r) { return r.json(); }).then(function (j) { VIDS = j; try { localStorage.setItem('nasledie.vids', JSON.stringify(j)); } catch (e) {} }).catch(function () {});
 }
@@ -686,7 +693,7 @@ function videoHtml(course, key, poster) {
     '<span class="vspeed">' + [0.75, 1, 1.25, 1.5].map(function (r) { return '<button class="chip2' + (r === 1 ? ' on' : '') + '" data-act="vrate" data-r="' + r + '"><span class="ru">' + r + '×</span></button>'; }).join('') + '</span></div>' +
     (!isIOS && 'caches' in window ? '<button class="lrow" data-act="voff" style="margin:0 0 10px">' + ico('down') + '<span class="tx"><b>' + G(T('حمّل الفيديو'), T('حمّلي الفيديو')) + '</b><small>' + ((S.voff || {})[vidSrc(course, key, p.file).split('?')[0]] ? T('متحمّل، بيشتغل من غير نت') : T('عشان ') + G(T('تتفرج'), T('تتفرجي')) + T(' من غير نت (') + ad(Math.round(p.size / 1e6)) + T(' ميجا، على واي فاي أحسن)')) + '</small></span></button>' : '') +
     (p.chapters && p.chapters.length ? '<div class="chaps" id="chaps">' + p.chapters.map(function (c, i) {
-      return '<button class="chap" data-act="chap" data-t="' + c.t + '" data-i="' + i + '"><span class="tm ru">' + mmss(c.t) + '</span><span class="tx"><b class="ar">' + esc(c.ar) + '</b>' + (c.ru ? '<small class="ru">' + esc(c.ru) + '</small>' : '') + '</span></button>';
+      return '<button class="chap" data-act="chap" data-t="' + c.t + '" data-i="' + i + '"><span class="tm ru">' + mmss(c.t) + '</span><span class="tx">' + (chapTitle(c) ? '<b class="' + (LANG === 'ar' ? 'ar' : LANG === 'ru' ? 'ru' : 'en') + '">' + esc(chapTitle(c)) + '</b>' : '') + (c.ru && c.ru !== chapTitle(c) ? '<small class="ru">' + esc(c.ru) + '</small>' : '') + '</span></button>';
     }).join('') + '</div>' : T('<p class="note ar">الفيديو كامل من غير فصول.</p>'));
 }
 function bindVideo(lessonNum) {
@@ -1859,7 +1866,7 @@ function vCourse(c) {
     var t = k === 'intro' ? T('مقدمة الكورس') : (k[0] === 'm' ? T('مهمة ') : T('الدرس ')) + ad(+k.slice(1)), free = vidFree('b1', k);
     return '<a class="wcard" href="' + (free || has ? '#watch/b1/' + k : '#unlock/0') + '">' + ico(free || has ? 'video' : 'lock') + '<b>' + t + '</b><small>' + (free ? T('مجاني') : ad(Math.round(VIDS.b1[k].parts.reduce(function (s, p) { return s + p.dur; }, 0) / 60)) + T(' دقيقة')) + '</small></a>'; }).join('') + '</div></section>';
   view.innerHTML = head + '<div id="b1list" class="pad skel"><div class="sk sk-l"></div><div class="sk sk-l"></div><div class="sk sk-l s"></div></div>';
-  getJSON('data/b1.json').then(function (list) {
+  getJSON('data/b1.json').then(function (list) { return mergeOv(list, 'data/' + LANG + '/b1.json'); }).then(function (list) {
     var el = document.getElementById('b1list'); if (!el) return; el.outerHTML = list.map(function (x) {
       return row(has ? '#view/p/b1/' + x.p + '.html' : '#unlock/0', x.n, x.ar, x.ru, lockI || (x.plus ? '<a class="plus ru" href="#view/p/b1/' + x.p + '_plus.html">+</a>' : ''));
     }).join('') + '<a class="ep pad" href="#view/b1films"><span class="no">' + ico('film') + T('</span><span><span class="ru">Фи́льмы и ви́део</span><span class="ar">أفلام وفيديوهات لكل درس</span></span></a>');
@@ -1886,6 +1893,7 @@ function reviewData(k) {   // review quiz K (locked like a lesson)
   if (QCACHE['r' + k]) return Promise.resolve(QCACHE['r' + k]);
   return fetch(API + '/c/a1/r' + k + '.json?t=' + encodeURIComponent(S.token || '')).then(function (r) {
     if (!r.ok) { var e = new Error('denied'); e.reason = r.status === 403 || r.status === 401 ? 'denied' : 'net'; throw e; } return r.json(); })
+    .then(function (d) { return mergeOv(d, API + '/c/a1/' + LANG + '/r' + k + '.json?t=' + encodeURIComponent(S.token || '')); })
     .then(function (d) { QCACHE['r' + k] = d; return d; });
 }
 function aUrl(key, id) { return /^r\d$/.test(String(key)) ? API + '/c/a1/audio/' + key + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || '') : audioUrl(+key, id); }
@@ -3225,7 +3233,7 @@ document.addEventListener('click', function (e) {
 });
 
 /* ---------- boot ---------- */
-if (window.NCASES) window.NCASES.init({ S: function () { return S; }, a1path: function () { return IDX && IDX.a1path; }, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, mixAr: mixAr, chime: chime, buzz: buzz, touchStreak: touchStreak,
+if (window.NCASES) window.NCASES.init({ mergeOv: mergeOv, LANG: function () { return LANG; }, S: function () { return S; }, a1path: function () { return IDX && IDX.a1path; }, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, mixAr: mixAr, chime: chime, buzz: buzz, touchStreak: touchStreak,
   save: save, levelNow: levelNow, xvHtml: xvHtml, playOne: playOne, RM: RM,
   /* the teacher's recording of a case lesson (2026-11-24): same player, chapters and resume as the A1 lessons */
   hasVid: function (key) { return !!vidOf('cases', key); }, vidHtml: function (key) { return videoHtml('cases', key, 'img/u3.jpg'); }, bindVid: function () { bindVideo(null); }, oldCase: function (n) { return LINKS.cases(n); },
@@ -3258,7 +3266,7 @@ if (window.NTOUR) window.NTOUR.init({ S: function () { return S; }, G: G, ad: ad
 if (window.NPDD) window.NPDD.init({ S: function () { return S; }, API: API, esc: esc, ad: ad, G: G, ico: ico, mix: mix, chime: chime, buzz: buzz, touchStreak: touchStreak,
   hasCourse: hasCourse, openedPdd: pddOpened, stopMain: function () { try { au.pause(); } catch (e) {} } });
 window.addEventListener('hashchange', navRender);
-getJSON('data/index.json').then(function (idx) {
+getJSON('data/index.json').then(function (idx) { return mergeOv(idx, 'data/' + LANG + '/index.json'); }).then(function (idx) {
   IDX = idx; idx.units.forEach(function (u, i) { u.lessons.forEach(function (l) { l.unit = i; l.course = u.course || 'a1'; l.photo = u.photo; LES[l.num] = l; }); });
   if (!S.lang && S.onboarded) { S.lang = 'ar'; store(); }   // students who used the app before keep Arabic
   render(); fillCreditsLater(); if (!S.lang) langPick(); else splash();
