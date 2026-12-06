@@ -2406,6 +2406,21 @@
 "videos": false
 },
 {
+"key": "tvu08",
+"id": 1638,
+"case": "tv",
+"kind": "U",
+"n": 8,
+"level": "b1",
+"code": "U8",
+"ru": "Повторе́ние B1",
+"ar": "مراجعة المتوسط: شغل جديد في موسكو",
+"free": false,
+"q": 18,
+"slides": 9,
+"videos": true
+},
+{
 "key": "tvv05",
 "id": 1665,
 "case": "tv",
@@ -2417,6 +2432,21 @@
 "ar": "أفعال فوق المتوسط: «س»، «زا»، و«بإيه؟»",
 "free": false,
 "q": 15,
+"slides": 8,
+"videos": false
+},
+{
+"key": "tvu09",
+"id": 1639,
+"case": "tv",
+"kind": "U",
+"n": 9,
+"level": "b2",
+"code": "U9",
+"ru": "Повторе́ние B2",
+"ar": "مراجعة فوق المتوسط: أخبار موسكو",
+"free": false,
+"q": 18,
 "slides": 8,
 "videos": false
 }
