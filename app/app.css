@@ -1118,3 +1118,21 @@ a.gw i{font:600 10px/1 var(--ar);font-style:normal;margin-inline-start:4px;paddi
 .file.ok .no{border-color:var(--gold);color:var(--gold)}
 .file.all .no{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .file.lock{opacity:.55}
+
+/* ---------- navigation memory: calm loading + «you were here» glow (2026-12-06) ---------- */
+.skel{animation:sk-in .35s ease both}
+.skel .sk{display:block;border-radius:14px;background:linear-gradient(100deg,rgba(214,168,90,.07) 30%,rgba(214,168,90,.16) 50%,rgba(214,168,90,.07) 70%);background-size:300% 100%;animation:sk 1.6s ease-in-out infinite}
+.skel .sk-hero{height:min(46vh,340px);border-radius:0 0 26px 26px;margin-bottom:18px}
+.skel .sk-row{display:flex;gap:8px;margin:4px 0 18px}
+.skel .sk-pill{width:84px;height:34px;border-radius:999px}
+.skel .sk-l{height:16px;margin:12px 0;width:88%}
+.skel .sk-l.s{width:56%}
+.skel .sk-card{height:74px;margin:14px 0;border-radius:16px}
+.skel:not(:has(.sk-hero)){padding-top:max(24px,env(safe-area-inset-top))}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes sk-in{from{opacity:0}to{opacity:1}}
+.navglow{animation:navglow 1.6s ease-out both;position:relative;z-index:1}
+@keyframes navglow{0%{box-shadow:0 0 0 0 rgba(232,163,61,0)}18%{box-shadow:0 0 0 3px rgba(232,163,61,.75),0 0 26px 4px rgba(232,163,61,.35)}100%{box-shadow:0 0 0 0 rgba(232,163,61,0),0 0 0 0 rgba(232,163,61,0)}}
+.lrow.resume .ico:first-child{color:var(--gold)}
+.lrow.resume .tx small.ru{display:block;direction:ltr;text-align:right;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){.skel .sk,.skel{animation:none}.navglow{animation:none}}

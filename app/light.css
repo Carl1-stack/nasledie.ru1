@@ -222,3 +222,8 @@
 :root[data-theme="light"] .welcome .rv-st svg.on path{fill:#E8B860}
 :root[data-theme="light"] .rv-mini{border-color:rgba(120,72,30,.25)}
 :root[data-theme="light"] .rv-all{background:transparent}
+
+/* navigation memory: skeletons + glow on paper */
+:root[data-theme="light"] .skel .sk{background:linear-gradient(100deg,rgba(133,96,26,.08) 30%,rgba(133,96,26,.18) 50%,rgba(133,96,26,.08) 70%);background-size:300% 100%}
+:root[data-theme="light"] .navglow{animation-name:navglow-l}
+@keyframes navglow-l{0%{box-shadow:0 0 0 0 rgba(183,28,28,0)}18%{box-shadow:0 0 0 3px rgba(183,121,31,.8),0 0 22px 3px rgba(183,28,28,.22)}100%{box-shadow:0 0 0 0 rgba(183,28,28,0)}}

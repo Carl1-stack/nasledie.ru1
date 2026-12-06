@@ -130,7 +130,7 @@ function locked() {
     '<p class="ar" style="color:var(--dim)">' + G('محتاج', 'محتاجة') + ' كود فيه «رخصة القيادة». ' + G('كلّم', 'كلّمي') + ' المدرس.</p>' +
     '<a class="btn" href="#unlock/0">' + G('عندي كود', 'عندي كود') + '</a></div>');
 }
-function loadingPage() { page('<p class="ar" style="color:var(--dim);margin-top:40px;text-align:center">بيحمّل الأسئلة…</p>'); }
+function loadingPage() { if (window.NSKEL) view.innerHTML = NSKEL(false); else page('<p class="ar" style="color:var(--dim);margin-top:40px;text-align:center">بيحمّل الأسئلة…</p>'); }
 function failPage() { page(back('#home') + '<div class="pd-card"><p class="ar">مش قادرين نحمّل الأسئلة دلوقتي. ' + G('اتأكد', 'اتأكدي') + ' من النت و' + G('جرب', 'جربي') + ' تاني.</p><button class="btn" data-act="retry">' + G('جرب', 'جربي') + ' تاني</button></div>'); }
 
 function route(arg) {

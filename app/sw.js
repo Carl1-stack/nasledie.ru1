@@ -1,6 +1,6 @@
 /* Наследие app service worker: the app shell works offline; a lesson saved with «حمّل الدرس» plays offline.
    Bump VERSION after changing app files so phones fetch the new shell. */
-var VERSION = 'nasl-shell-v44';   // v44 (2026-12-05): A2 level opens, A2 Lesson 1 free
+var VERSION = 'nasl-shell-v45';   // v45 (2026-12-06): back = exact spot, tab memory, lesson resume, calm loading
 var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'pdd.js', 'pdd.css', 'cases.js', 'cases.css', 'forge.js', 'forge.css', 'light.css', 'data/cases/forge_free.json', 'data/grammar/kiln_free.json', 'tour.js', 'reviews.js', 'reviews.css', 'data/cases/index.json', 'data/grammar/index.json', 'config.js', 'manifest.webmanifest', 'data/index.json', 'data/credits.json',
   'img/logo.png', 'img/logo_cine.jpg', 'img/icon-192.png', 'img/u1.jpg', 'img/u2.jpg', 'img/u3.jpg', 'img/u4.jpg', 'img/u5.jpg', 'img/u6.jpg', 'img/l2.jpg', 'img/l3.jpg',
   'img/lera.jpg', 'img/omar.jpg', 'img/olga.jpg', 'img/learner_m.jpg', 'img/learner_fh.jpg', 'img/learner_f.jpg', 'vendor/adhan.min.js', 'data/season.json'];

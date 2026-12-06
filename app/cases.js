@@ -420,14 +420,14 @@ window.addEventListener('hashchange', function () { if (CARD) closeCard(true); }
 
 /* ---------- route ---------- */
 function route(arg) {
-  view().innerHTML = '<div class="page pad"><p class="ar" style="color:var(--dim)">بيحمّل…</p></div>';
+  view().innerHTML = window.NSKEL ? NSKEL(!!arg, !!arg) : '<div class="page pad"><p class="ar" style="color:var(--dim)">بيحمّل…</p></div>';
   loadIdx().then(function () {
     var p = String(arg || '').split('/');
     if (!p[0]) { if (!(S().csList || {})[K.id] && S().csList !== 1) vMetro(); else vMap(); return; }
     var l = IDX.lessons.filter(function (x) { return x.key === p[0]; })[0];
     if (!l) { vMap(); return; }
-    if (!canOpen(l)) { location.hash = '#unlock/0'; return; }
-    loadLesson(l).then(function (d) { vLesson(l, d, p[1] || ''); window.scrollTo(0, 0); })
+    if (!canOpen(l)) { if (window.NREDIR) NREDIR('#unlock/0'); else location.hash = '#unlock/0'; return; }
+    loadLesson(l).then(function (d) { vLesson(l, d, p[1] || ''); })
       .catch(function (e) { view().innerHTML = '<div class="page pad"><p class="ar">' + (e === 'denied' ? 'الدرس ده مش في الكود بتاعك. كلم المدرس على واتساب.' : 'الدرس محتاج نت. جرّب تاني.') + '</p><a class="btn" href="#' + K.id + '">رجوع</a></div>'; });
   }).catch(function () { view().innerHTML = '<div class="page pad"><p class="ar">محتاج نت أول مرة.</p></div>'; });
 }
