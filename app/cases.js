@@ -30,7 +30,7 @@ function paras(l, ids) { return (l || []).map(function (p, i) { return p[0] === 
 /* voices (teacher, 2026-11-22: the app's grammar lessons get sound; the decks stay silent) */
 var CUR = null;
 function pb(id) { return id ? '<button class="cs-pb" data-csau="' + id + T('" aria-label="اسمع">') + A.ico('play') + '</button>' : ''; }
-function auUrl(id) { return CUR.free ? 'audio/' + K.id + '/' + CUR.key + '/' + id + '.mp3' : A.API + '/c/' + K.id + '/audio/' + CUR.key + '/' + id + '.mp3?t=' + encodeURIComponent(S().token || ''); }
+function auUrl(id) { return CUR.free || LOCAL ? 'audio/' + K.id + '/' + CUR.key + '/' + id + '.mp3' : A.API + '/c/' + K.id + '/audio/' + CUR.key + '/' + id + '.mp3?t=' + encodeURIComponent(S().token || ''); }
 function pr(t) { return t ? '<div class="pr cs-pr">' + esc(t) + '</div>' : ''; }
 function exRow(e, why) {
   return '<div class="cs-row' + (e.a ? ' au' : '') + '"><div class="cs-rr">' + pb(e.a) + ru(e.ru) + '</div>' + pr(e.pr) + (why ? '<div class="cs-why ar">' + ar(why) + '</div>' : '') + (e.ar ? '<div class="cs-tr ar">' + ar(e.ar) + '</div>' : '') + '</div>';
@@ -38,14 +38,15 @@ function exRow(e, why) {
 
 /* ---------- access ---------- */
 function scopeHas(c) { var a = S().acc; return !!(a && S().token && String(a.scope || '').split('+').some(function (x) { return x.split(':')[0] === c; })); }
+var LOCAL = location.hostname === 'localhost' && localStorage.getItem('nasledie.localdata') === '1';   // local testing only (like app.js LOCALDATA): every lesson from app/data/
 function canOpen(l) {
-  if (l.free) return true;
+  if (l.free || LOCAL) return true;
   var a = S().acc; if (!a || !S().token || a.state === 'cancelled') return false;
   if (a.state === 'active' && ((K.id === 'cases' && scopeHas('cases')) || (K.id === 'grammar' && scopeHas('grammar')) || scopeHas('b1') || scopeHas('b2') || (l.level === 'a1' && (scopeHas('a1') || scopeHas('a2'))) || (l.level === 'a2' && scopeHas('a2')))) return true;   // the level rules (grammar: teacher, 2026-11-23)
   return (a.opened || []).indexOf(K.opened + ':' + l.id) >= 0;
 }
-function fileUrl(l) { return l.free ? 'data/' + K.id + '/' + l.key + '.json' : A.API + '/c/' + K.id + '/' + l.key + '.json?t=' + encodeURIComponent(S().token || ''); }
-function ovUrl(l) { var g = A.LANG ? A.LANG() : 'ar'; return l.free ? 'data/' + K.id + '/' + g + '/' + l.key + '.json' : A.API + '/c/' + K.id + '/' + g + '/' + l.key + '.json?t=' + encodeURIComponent(S().token || ''); }   // English / Russian overlay (step 3, 2026-12-06)
+function fileUrl(l) { return l.free || LOCAL ? 'data/' + K.id + '/' + l.key + '.json' : A.API + '/c/' + K.id + '/' + l.key + '.json?t=' + encodeURIComponent(S().token || ''); }
+function ovUrl(l) { var g = A.LANG ? A.LANG() : 'ar'; return l.free || LOCAL ? 'data/' + K.id + '/' + g + '/' + l.key + '.json' : A.API + '/c/' + K.id + '/' + g + '/' + l.key + '.json?t=' + encodeURIComponent(S().token || ''); }   // English / Russian overlay (step 3, 2026-12-06)
 function withOv(d, url) { return A.mergeOv ? A.mergeOv(d, url) : Promise.resolve(d); }
 function loadIdx() { var c = K.id; if (IDXS[c]) { IDX = IDXS[c]; return Promise.resolve(IDX); } return fetch('data/' + c + '/index.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { return withOv(j, 'data/' + c + '/' + (A.LANG ? A.LANG() : 'ar') + '/index.json'); }).then(function (j) { IDXS[c] = j; if (K.id === c) IDX = j; return j; }); }
 function loadLesson(l) {

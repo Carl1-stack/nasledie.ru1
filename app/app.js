@@ -63,7 +63,7 @@ function levelSheet() {
     }).join('') + '</div>';
   var d = document.createElement('div'); d.className = 'sheetwrap'; d.innerHTML = h; document.body.appendChild(d);
 }
-function unitsOf(lv) { return IDX.units.filter(function (u) { return (u.course || 'a1') === lv; }); }
+function unitsOf(lv) { return ((IDX && IDX.units) || []).filter(function (u) { return (u.course || 'a1') === lv; }); }
 function inScope(scope, n) { if (n > 300) return String(scope || '').split('+').indexOf('a2') >= 0;
   if (n > 100) return String(scope || '').split('+').indexOf('b1') >= 0;
   var it = String(scope || '').split('+').filter(function (x) { return x.split(':')[0] === 'a1'; })[0]; if (!it) return false;
@@ -166,7 +166,7 @@ function sendErr(msg) {
     body: JSON.stringify({ kind: 'error', page: location.hash || '#home', msg: msg + ' · ' + innerWidth + '×' + innerHeight, device: S.device, t: S.token || '' }) }).catch(function () {}); } catch (e) {}
 }
 window.addEventListener('error', function (e) { if (e && e.message && !/^Script error/.test(e.message)) sendErr(e.message + (e.filename ? ' @' + String(e.filename).split('/').pop() + ':' + e.lineno : '') + (e.error && e.error.stack ? '\n' + String(e.error.stack).slice(0, 600) : '')); });
-window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; if (r && (r.name === 'AbortError' || /Failed to fetch|NetworkError|Load failed/.test(String(r.message || r)))) return; sendErr('promise: ' + String((r && (r.stack || r.message)) || r)); });
+window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; if (r && (r.name === 'AbortError' || /Failed to fetch|NetworkError|Load failed|ViewTransition|Transition was (aborted|skipped)|sw\.js load failed|ServiceWorker/.test(String(r.message || r)))) return; sendErr('promise: ' + String((r && (r.stack || r.message)) || r)); });
 /* «بلّغ عن مشكلة» (2026-11-23): from «حسابي» or from Жа́ра's bubble on any screen; the page and the phone size go with it */
 function reportSheet() {
   var w0 = document.querySelector('.sheetwrap'); if (w0) w0.remove();
@@ -1472,8 +1472,12 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('a.poster'); if (!a || !document.startViewTransition || RM) return;
   e.preventDefault();
   var img = a.querySelector('img'); if (img) img.style.viewTransitionName = 'unit-hero';
-  document.startViewTransition(function () { navPush(a.getAttribute('href')); render(); });
+  vtQuiet(document.startViewTransition(function () { navPush(a.getAttribute('href')); render(); }));
 }, true);
+function vtQuiet(t) {   // an aborted / skipped View Transition rejects its promises: harmless, never an app error (reports 2026-12)
+  if (t) ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (t[k] && t[k].catch) t[k].catch(function () {}); });
+  return t;
+}
 
 /* ---------- gentle streak (research, 2026-11-20): freezes cover missed days; otherwise the Firebird folds one feather per missed day ---------- */
 function dayGap(a, b) { return Math.round((dayNum(b) - dayNum(a)) / 86400000); }
@@ -2020,7 +2024,8 @@ function lyrHtml(d) {
     d.lines.map(function (ln, i) { return '<button class="ly" data-line="' + i + '"><span class="who ru">' + esc(ln.who) + '</span><span class="ru">' + String(ln.ru).split(' ').map(function (w) { return '<span class="w">' + esc(w) + '</span>'; }).join(' ') + '</span>' +
       (ln.pr ? '<span class="pr" style="display:block">' + esc(ln.pr) + '</span>' : '') + '<span class="tr ar">' + esc(ln.ar) + '</span></button>'; }).join('') + '</div>';
 }
-function parasHtml(p) { return (p || []).map(function (x) { return x[0] === 'ru' ? '<p class="ru">' + esc(x[1]) + '</p>' : '<p class="ar">' + mix(x[1]) + '</p>'; }).join(''); }
+function parasHtml(p) { if (typeof p === 'string') p = [['ar', p]]; else if (!Array.isArray(p)) p = [];   // Lesson 2 keeps its pronunciation rules as one string (crashed «النطق», 2026-12-09)
+  return p.map(function (x) { return x[0] === 'ru' ? '<p class="ru">' + esc(x[1]) + '</p>' : '<p class="ar">' + mix(x[1]) + '</p>'; }).join(''); }
 function picUrl(n, f) { return isFree(n) ? 'pics/' + freeBase(n) + '/' + f : n > 300 ? API + '/c/a2/pics/' + bkey(n) + '/' + f + '?t=' + encodeURIComponent(S.token || '') : n > 100 ? API + '/c/b1/pics/' + bkey(n) + '/' + f + '?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/pics/l' + pad(n) + '/' + f + '?t=' + encodeURIComponent(S.token || ''); }
 function pbtn(n, id) { return id ? '<button class="pb" data-url="' + audioUrl(n, id) + T('" aria-label="اسمع">') + ico('play') + '</button>' : '<span></span>'; }
 /* rules + conjugation (teacher, 2026-11-22: "make it look better… simple and decent"): one rule = a numbered Arabic line over
@@ -2831,7 +2836,11 @@ function navRender() {
   var dir = a >= 0 && b >= 0 && a !== b ? (b > a ? 'fwd' : 'back') : (from === to ? 'same' : 'deep');
   document.documentElement.dataset.nav = dir;
   if (RM || !document.startViewTransition || dir === 'same') { render(); if (!RM) { view.classList.remove('vin'); void view.offsetWidth; view.classList.add('vin'); } return; }
-  try { document.startViewTransition(render); } catch (e) { render(); }
+  try {
+    var t = vtQuiet(document.startViewTransition(function () { render(); }));
+    // a page that draws a loading skeleton first (case / grammar lessons, B1, ПДД…) would animate the skeleton and then jump: skip the animation, rise softly instead
+    if (t && t.updateCallbackDone) t.updateCallbackDone.then(function () { if (view.querySelector('.skel')) { try { t.skipTransition(); } catch (e) {} view.classList.remove('vin'); void view.offsetWidth; view.classList.add('vin'); } }, function () {});
+  } catch (e) { render(); }
 }
 
 /* ---------- navigation memory (teacher, 2026-12-06: «when I open a lesson and get back … get back where I clicked», for the whole app) ----------
