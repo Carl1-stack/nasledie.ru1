@@ -574,7 +574,7 @@ function renderSeg() {
   var segOn = view.querySelector('.seg button.on'); if (segOn) { var sr = segOn.parentNode; sr.scrollLeft += segOn.getBoundingClientRect().left - sr.getBoundingClientRect().left - (sr.clientWidth - segOn.offsetWidth) / 2; }
   navSaveLesson();
   if (s.k === 'm') {
-    h = '<div class="pad">' + (n <= 21 && L.reading && L.reading.riddle ? T('<div class="box gold vnote"><p class="ar">النص اتجدد: نص القراءة اللي في الفيديو قديم. النص الجديد (فيه لغز وقواعد) في تبويب «القراءة».</p></div>') : '') +
+    h = '<div class="pad">' + (n <= 23 && L.reading && L.reading.riddle ? T('<div class="box gold vnote"><p class="ar">النص اتجدد: نص القراءة اللي في الفيديو قديم. النص الجديد (فيه لغز وقواعد) في تبويب «القراءة».</p></div>') : '') +
       videoHtml(vidKey(n)[0], vidKey(n)[1], photoFor(n)) + '</div>';
   } else if (s.k[0] === 'd') {
     var d = L.dialogues[+s.k.slice(1)];
