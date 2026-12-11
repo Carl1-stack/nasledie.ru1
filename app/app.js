@@ -192,7 +192,7 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
 var IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function isInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 function installCard() {
-  if (isInstalled() || S.installSeen || !S.onboarded || !(S.tour && S.tour.main)) return '';
+  if (window.NASK || (window.NREV && NREV.due && NREV.due()) || isInstalled() || S.installSeen || !S.onboarded || !(S.tour && S.tour.main)) return '';
   return '<section class="shelf pad"><div class="inst"><b class="ar">' + G(T('ثبّت'), T('ثبّتي')) + T(' التطبيق على الموبايل</b><small class="ar">بيفتح أسرع، وبيشتغل من غير نت، والتنبيهات توصل') + (IS_IOS ? T(' (على الآيفون لازم يتثبت الأول)') : '') + '.</small>' +
     T('<div class="row2"><button class="btn sm" data-act="install">إزاي؟</button><button class="btn ghost sm" data-act="install-no">بعدين</button></div></div></section>');
 }
@@ -306,6 +306,7 @@ function parse() {
   if (h === 'course/cases') return { name: 'cases', arg: '' };   // ПДД driving-theory course (pdd.js)
   m = h.match(/^forge(?:\/(.*))?$/); if (m) return { name: 'forge', arg: m[1] || 'game' };
   m = h.match(/^kiln(?:\/(.*))?$/); if (m) return { name: 'kiln', arg: m[1] || 'game' };   // «Гжель · ورشة القواعد» (forge.js)   // «أنهي حالة؟» (forge.js, 2026-12-01)
+  m = h.match(/^dub\/(\d+)\/(\w+)$/); if (m) return { name: 'dub', arg: { n: +m[1], id: m[2] } };   // the dubbing studio (dub.js, 2026-12-11)
   if (h === 'album') return { name: 'album', arg: null };
   if (h === 'reviews' || h === 'review') return { name: h, arg: null };
   m = h.match(/^review\/(\d+)$/); if (m) { (S.inbox || []).forEach(function (x) { if (x.id === +m[1] && !x.read) { x.read = true; noteOpened(x.id); } }); store(); return { name: 'review', arg: null }; }   // a review push opens the form itself   // «آراء الطلاب» (reviews.js, 2026-12-04)
@@ -329,9 +330,10 @@ function render() {
   route = parse();
   if (!S.onboarded && route.name !== 'welcome' && route.name !== 'open' && route.name !== 'reviews') { route = { name: 'welcome', arg: null }; }
   if (route.name !== 'chat' && route.name !== 'call') stopVoice();
+  if (window.NDUB) NDUB.stop();
   if (route.name !== 'game' && route.name !== 'boss' && route.name !== 'duel' && GM) { clearTimeout(GM.tt); GM = null; }
   if (route.name !== 'game' && route.name !== 'duel') RNG = Math.random;
-  var R = { home: vHome, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
+  var R = { home: vHome, dub: function (a) { window.NDUB ? NDUB.page(a) : go('#home'); }, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
     open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, files: vFiles, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge, kiln: vKiln, reviews: function () { if (window.NREV) NREV.page(); else vHome(); }, review: function () { history.replaceState(history.state, '', '#home'); vHome(); if (window.NREV) NREV.route(); } }[route.name] || vHome;
   if (route.quiz) LS = { n: route.arg, seg: -1 };
   if (route.xv) LS = { n: route.arg, seg: -2 };   // an old quiz link opens the lesson on its quiz tab
@@ -349,14 +351,14 @@ function render() {
 }
 function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
-  var noTabs = route.name === 'welcome' || (route.name === 'reviews' && !S.onboarded) || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask';
+  var noTabs = route.name === 'welcome' || (route.name === 'reviews' && !S.onboarded) || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask' || route.name === 'dub';
   tabs.hidden = noTabs;
   var tab = tabOf(route.name);
   tabs.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
   mini.hidden = noTabs || !P.meta || route.name === 'lesson';
   view.className = noTabs ? 'notabs' : (mini.hidden ? 'noplayer' : '');
 }
-var TAB_OF = { home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', reviews: 'library', review: 'home', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', files: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice' };
+var TAB_OF = { dub: 'practice', home: 'home', library: 'library', unit: 'library', lesson: 'library', practice: 'practice', profile: 'profile', unlock: 'library', course: 'library', quiz: 'library', view: 'library', mistakes: 'home', inbox: 'home', games: 'practice', game: 'practice', reviews: 'library', review: 'home', album: 'practice', boss: 'practice', duel: 'practice', ask: 'practice', certs: 'profile', files: 'profile', chat: 'practice', call: 'practice', watch: 'library', cases: 'library', grammar: 'library', forge: 'practice', kiln: 'practice' };
 function tabOf(nm) { return nm === 'pdd' ? (pddOnly() ? 'home' : 'library') : TAB_OF[nm]; }
 function updateStreakChips() { document.querySelectorAll('[data-streak]').forEach(function (e) { e.textContent = streakNow(); }); }
 
@@ -448,12 +450,13 @@ function vHome() {
   var n = nextLesson(), l = LES[n];
   var started = Object.keys(prog(n)).length > 0;
   var h = '<section class="hero" style="height:min(72vh,560px)"><img src="' + photoFor(n) + '" alt="">' +
-    T('<div class="topbar pad"><span class="brand ru">Насле́дие</span><span class="tchips"><button class="chip lvchip" data-act="levels" aria-label="المستوى"><span class="ru">') + LEVELS.filter(function (x) { return x.id === levelNow(); })[0].ru + '</span>' + ico('down') + '</button>' +
+    T('<div class="topbar pad"><span class="brand ru">Насле́дие</span><span class="tchips"><button class="chip lvchip" data-act="levels" aria-label="المستوى"><span class="ru">') + LEVELS.filter(function (x) { return x.id === levelNow(); })[0].ru + '</span>' + ico('chev') + '</button>' +
     T('<a class="chip bell" href="#inbox" aria-label="الرسايل">') + ico('bell') + (inboxUnread() ? '<b class="dot">' + ad(inboxUnread()) + '</b>' : '') + '</a><span class="chip">' + ico('feather') + '<span data-streak>' + streakNow() + '</span></span></span></div>' +
     '<div class="in pad"><span class="d-ru ru t-ru sheen" data-t="' + esc(l.ru) + '">' + esc(l.ru) + '</span>' + vineTag() + (l.pr ? '<div class="pr">' + esc(l.pr) + '</div>' : '') +
     '<span class="d-ar ar t-ar">' + esc(l.ar) + '</span>' +
     '<div class="go"><a class="btn" href="#lesson/' + n + '">' + ico('play') + (started ? G(T('كمّل'), T('كمّلي')) : G(T('يلا نبدأ'), T('يلا نبدأ'))) + '</a>' +
     '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : crs(n) === 'a2' ? 'А2 · ' : T('الوحدة ') + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div><a class="rv-pill" href="#reviews" data-rvpill hidden></a></div></section>';
+  if (window.NDUB) h += NDUB.home(n);
   h += resumeCard();
   var md = mistDue().length;
   if (!S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';   // free visitors: the students' words right under the first lesson (social proof)
@@ -578,7 +581,7 @@ function renderSeg() {
       videoHtml(vidKey(n)[0], vidKey(n)[1], photoFor(n)) + '</div>';
   } else if (s.k[0] === 'd') {
     var d = L.dialogues[+s.k.slice(1)];
-    h = '<div class="pad">' + lyrHtml(d) + playerHtml() + '</div>';
+    h = '<div class="pad">' + (window.NDUB ? NDUB.door(n, d.id) : '') + lyrHtml(d) + playerHtml() + '</div>';
   } else if (s.k === 'g') {
     h = '<div class="pad">' + grammarHtml(L, n) + '</div>';
   } else if (s.k === 't') {
@@ -1510,8 +1513,8 @@ function attendFreezes(n) {   // Zoom classes the teacher marked in the panel �
 
 /* ---------- ask for the daily reminder after the first win, not on the first screen ---------- */
 function askPush() {
-  if (!pushOk() || S.push || S.pushAsked || !standalone() && isIOS) return;
-  S.pushAsked = 1; store();
+  if (window.NASK || !pushOk() || S.push || S.pushAsked || !standalone() && isIOS) return;
+  S.pushAsked = 1; window.NASK = 'push'; store();   // one request per launch (2026-12-11): review, reminder, Ramadan, install card
   var o = overlay('<div class="medal" style="width:96px;height:96px"><img src="img/lera.jpg" alt=""></div><h3 class="d-ar">' + G(T('تحب أفكرك كل يوم؟'), T('تحبي أفكرك كل يوم؟')) + '</h3>' +
     T('<p class="ar">تنبيه واحد في اليوم، بس لو ') + G(T('لسه ما ذاكرتش'), T('لسه ما ذاكرتيش')) + '. ' + G(T('اختار'), T('اختاري')) + T(' الساعة:</p>') +
     T('<select class="f hsel" id="rhour" aria-label="الساعة">') + [9, 13, 17, 19, 20, 21, 22].map(function (h) { return '<option value="' + h + '"' + (h === 20 ? ' selected' : '') + '>' + ad(h > 12 ? h - 12 : h) + (h >= 12 ? T(' بالليل') : T(' الصبح')) + '</option>'; }).join('') + '</select>' +
@@ -1603,6 +1606,7 @@ function recCompare(btn, modelUrl, modelText) {
     mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = function () {
       clearTimeout(stopT); stream.getTracks().forEach(function (t) { t.stop(); }); btn.classList.remove('on'); btn.innerHTML = label;
+      spoke(1);
       var mine = URL.createObjectURL(new Blob(chunks, { type: (mr.mimeType || 'audio/webm').split(';')[0] }));
       var mineA = new Audio(mine), out = btn.nextElementSibling && btn.nextElementSibling.classList.contains('cmp') ? btn.nextElementSibling : null;
       if (!out) { out = document.createElement('div'); out.className = 'cmp'; btn.after(out); }
@@ -1743,8 +1747,8 @@ function rmdCard() {   // home: «ليالي رمضان»
 }
 function rmdTouch() { if (rmdActive()) { S.rnights = S.rnights || {}; S.rnights[rmdNight()] = 1; } }
 function rmdOffer() {   // asked once, close to Ramadan; never assumes fasting
-  if (S.ramadan != null || !SEASON || !rmdPhase() || rmdPhase() === 'after') return;
-  S.ramadan = 'off'; store();
+  if (window.NASK || S.ramadan != null || !SEASON || !rmdPhase() || rmdPhase() === 'after') return;
+  S.ramadan = 'off'; window.NASK = 'rmd'; store();
   var o = overlay(fanousSvg('f-offer') + T('<h3 class="d-ar">رمضان كريم!</h3><p class="ar">') + G(T('تحب'), T('تحبي')) + T(' التطبيق يلبس ثوب رمضان؟ ليل وفوانيس، كلمة روسي كل ليلة، والتنبيه بعد العشا. ') + G(T('تقدر تغيّره'), T('تقدري تغيّريه')) + T(' في «حسابي».</p>') +
     T('<div class="row2" style="justify-content:center"><button class="btn" data-rmd="full">أيوه، كامل</button><button class="btn ghost" data-rmd="light">هادي من غير زينة</button><button class="btn ghost" data-close>لأ، شكرًا</button></div>'), 'm-rmd');
   o.addEventListener('click', function (e) { var b = e.target.closest('[data-rmd]'); if (!b) return; setRamadan(b.dataset.rmd); o.querySelector('[data-close]').click(); });
@@ -2291,11 +2295,12 @@ function sayHtml(r) {
     '<div class="said-ar ar">' + (all ? G(T('ممتاز! كل الكلمات واضحة'), T('ممتاز! كل الكلمات واضحة')) : T('الكلمات الحمرا مكانتش واضحة، ') + G(T('اسمعها وجرب'), T('اسمعيها وجربي')) + T(' تاني')) + '</div>';
 }
 function tryHtml(t) { return SR && !(isIOS && standalone()) ? '<button class="tryb" data-act="try" data-t="' + esc(t) + '">' + ico('mic') + G(T('جرّب تقولها'), T('جرّبي تقوليها')) + '</button>' : '<button class="tryb" data-act="rc" data-t="' + esc(t) + '">' + ico('mic') + G(T('سجّل وقارن'), T('سجّلي وقارني')) + '</button>'; }
+function spoke(k) { S.spoke = (S.spoke || 0) + k; store(); }   // sentences said out loud
 function doTry(btn) {
   var t = btn.dataset.t, out = btn.nextElementSibling && btn.nextElementSibling.classList.contains('tryres') ? btn.nextElementSibling : null;
   if (!out) { out = document.createElement('div'); out.className = 'tryres'; btn.after(out); }
   out.innerHTML = '<span class="said-ar ar">' + G(T('قول'), T('قولي')) + T(' الجملة دلوقتي…</span>');
-  listen(function (alts) { out.innerHTML = sayHtml(sayScore(t, alts)); }, function (got) { if (!got) out.innerHTML = T('<span class="said-ar ar">مسمعتش حاجة، ') + G(T('جرب'), T('جربي')) + T(' تاني</span>'); });
+  listen(function (alts) { spoke(1); out.innerHTML = sayHtml(sayScore(t, alts)); }, function (got) { if (!got) out.innerHTML = T('<span class="said-ar ar">مسمعتش حاجة، ') + G(T('جرب'), T('جربي')) + T(' تاني</span>'); });
 }
 
 /* ---------- practice with Лера: missions, chat, call, scorecard ---------- */
@@ -2311,13 +2316,14 @@ function vPractice() {
   var lv = levelNow(), all = []; unitsOf(lv).forEach(function (u) { u.lessons.forEach(function (l) { if (canOpen(l.num)) all.push(l.num); }); });
   var n = S.aiLesson && all.indexOf(S.aiLesson) >= 0 ? S.aiLesson : (all.indexOf(nextLesson(lv)) >= 0 ? nextLesson(lv) : all[0] || 1);
   view.innerHTML = '<div class="page pad"><div class="ph1"><h1 class="ar">' + G(T('اتكلم'), T('اتكلمي')) + '</h1><span class="ru">Пра́ктика</span></div>' +
-    '<a class="gcard hero" href="#ask" style="margin-top:14px"><span class="ni">' + ico('bulb') + T('</span><span class="tx"><span class="ru">Спроси́ Ле́ру</span><b class="ar">اسأل ليرا أي سؤال</b><small class="ar">قواعد، كلمات، نطق، تاريخ وثقافة روسيا، وجدول أي كلمة من القاموس</small></span>') + ico('back', 'end') + '</a>' +
-    '<a class="gcard hero" href="#games" style="margin-top:10px"><span class="ni">' + ico('star') + T('</span><span class="tx"><span class="ru">Игра́ть</span><b class="ar">ألعاب وتحديات</b><small class="ar">صياد التشديد، محقق النغمة، تحدي الدقيقة وكمان</small></span>') + ico('back', 'end') + '</a>' +
+    (window.NDUB ? NDUB.practice() : '') +
     '<div class="call" style="margin-top:14px"><div class="medal"><img src="img/lera.jpg" alt=""></div><span class="nm ru">Ле́ра</span>' +
     '<p class="ar" style="text-align:center">' + G(T('اتكلم'), T('اتكلمي')) + T(' معايا بالروسي على الدرس. ') + G(T('هصححلك'), T('هصححلك')) + T(' بلطف، ولو ') + G(T('اتلخبطت'), T('اتلخبطتي')) + T(' دوس على اللمبة وهقولك تقول إيه.</p></div>') +
     '<section class="sec"><h2><span>' + G(T('اختار الدرس'), T('اختاري الدرس')) + '</span><span class="ru">Уро́к</span></h2><div class="lchips">' +
     (all.length ? all.map(function (k) { return '<button data-ai-lesson="' + k + '"' + (k === n ? ' class="on"' : '') + '>' + lessonNo(k) + '</button>'; }).join('') : '<p class="ar note">' + G(T('افتح'), T('افتحي')) + T(' درس من المستوى ده الأول.</p>')) + '</div></section>' +
     '<section class="sec"><h2><span>' + G(T('اختار المهمة'), T('اختاري المهمة')) + T('</span><span class="ru">Зада́ния</span></h2><div class="mis" id="mis"><p class="ar" style="color:var(--dim)">بيحمّل…</p></div></section>') +
+    '<a class="gcard hero" href="#ask" style="margin-top:14px"><span class="ni">' + ico('bulb') + T('</span><span class="tx"><span class="ru">Спроси́ Ле́ру</span><b class="ar">اسأل ليرا أي سؤال</b><small class="ar">قواعد، كلمات، نطق، تاريخ وثقافة روسيا، وجدول أي كلمة من القاموس</small></span>') + ico('back', 'end') + '</a>' +
+    '<a class="gcard hero" href="#games" style="margin-top:10px"><span class="ni">' + ico('star') + T('</span><span class="tx"><span class="ru">Игра́ть</span><b class="ar">ألعاب وتحديات</b><small class="ar">صياد التشديد، محقق النغمة، تحدي الدقيقة وكمان</small></span>') + ico('back', 'end') + '</a>' +
     (S.token ? '' : '<p class="note ar">' + G(T('المجاني: الدرس ١ و ٢ بعدد رسايل محدود في اليوم. مع الكود: كل دروسك، رسايل أكتر، ومكالمات بالصوت.'), T('المجاني: الدرس ١ و ٢ بعدد رسايل محدود في اليوم. مع الكود: كل دروسك، رسايل أكتر، ومكالمات بالصوت.')) + '</p>') + '</div>';
   var box = document.getElementById('mis');
   lesson(n).then(function (L) {
@@ -2850,7 +2856,7 @@ function navRender() {
 var NAV = { cur: null, d: 0, pend: null, mem: {}, hp: {}, tab: {}, tap: '', job: 0, user: false, hash: '' };
 try { NAV.mem = JSON.parse(sessionStorage.getItem('nnav') || '{}'); NAV.hp = JSON.parse(sessionStorage.getItem('nnhp') || '{}'); NAV.tab = JSON.parse(sessionStorage.getItem('nntab') || '{}'); } catch (e) {}
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
-var NAV_SKIP = /^(chat|call|game|boss|duel|view|ask|forge|kiln|welcome|open|review|quiz|mistakes)$/;   // pages that place their own scroll
+var NAV_SKIP = /^(dub|chat|call|game|boss|duel|view|ask|forge|kiln|welcome|open|review|quiz|mistakes)$/;   // pages that place their own scroll
 var NAV_TABKEEP = /^(home|library|unit|lesson|practice|profile|cases|grammar|pdd|games|album|reviews|certs|files|inbox|watch|course)$/;
 var HS_SEL = '.hs,.seg,.lchips,.rv-row2,.mt-lv,.cs-tw,.dtw';
 var SHEET_SEL = '.sheetwrap,.moment';
@@ -3199,14 +3205,14 @@ function catPlace() {
   var c = document.getElementById('cat'); if (!c) return;
   if (window.NTOUR && NTOUR.on()) { c.hidden = false; return; }   // Жа́ра is guiding the tour (tour.js): she stays where the tour put her
   BIRD.away = false;
-  var hide = S.noCat || !S.onboarded || ['welcome', 'chat', 'call', 'view', 'watch', 'quiz'].indexOf(route.name) >= 0;
+  var hide = S.noCat || !S.onboarded || ['welcome', 'chat', 'call', 'view', 'watch', 'quiz', 'dub'].indexOf(route.name) >= 0;
   var sp = hide ? null : birdSpot(); if (!sp) hide = true;
   c.hidden = hide; if (hide) { birdAt = null; } else requestAnimationFrame(function () { birdMove(c, birdSpot() || sp); });
   if (!hide) {
     var tips = CAT_TIPS[route.name] || CAT_TIPS[{ unit: 'unit', game: 'games', duel: 'games', boss: 'games' }[route.name]];
     S.catSeen = S.catSeen || {}; var key = route.name + ':' + today();
     if (tips && !S.catSeen[key] && Object.keys(S.catSeen).filter(function (k) { return k.indexOf(':' + today()) > 0; }).length < 3 && route.name !== 'game') {
-      S.catSeen[key] = 1; store(); setTimeout(function () { if (parse().name === route.name) catSay(tips[0]); }, 1800);
+      S.catSeen[key] = 1; store(); setTimeout(function () { if (parse().name === route.name && !window.NASK && !document.querySelector('.moment,.sheetwrap')) catSay(tips[0]); }, 2600);
     }
   }
 }
@@ -3262,6 +3268,8 @@ if (window.NFORGE) window.NFORGE.init({ S: function () { return S; }, API: API, 
     to: function (x, y, done) { var c = document.getElementById('cat'); if (!c || c.hidden || S.noCat) { if (done) done(); return; } BIRD.away = true; clearTimeout(catT); c.classList.remove('talk'); birdMove(c, { x: x - 35, y: y - 27 }, done); },
     st: function (st) { var c = document.getElementById('cat'); if (!c) return; if (st) c.dataset.st = st; else delete c.dataset.st; },
     home: function () { BIRD.away = false; var c = document.getElementById('cat'); if (!c || c.hidden) return; delete c.dataset.st; var sp = birdSpot(); if (sp) birdMove(c, sp); } } });
+if (window.NDUB) window.NDUB.init({ S: function () { return S; }, API: API, store: store, save: save, G: G, ad: ad, esc: esc, ico: ico, chime: chime, buzz: buzz, embers: embers, toast: toast, lesson: lesson, audioUrl: audioUrl, canOpen: canOpen, go: go, route: function () { return parse(); },
+  view: function () { return view; }, touchStreak: touchStreak, shareBlob: shareBlob, spoke: spoke, levelNow: levelNow, RM: RM, stopMain: function () { stopTimer(); try { au.pause(); } catch (e) {} stopVoice(); } });
 if (window.NREV) window.NREV.init({ S: function () { return S; }, API: API, store: store, save: save, G: G, ad: ad, esc: esc, ico: ico, mix: mix, overlay: overlay, chime: chime, buzz: buzz, burstCanvas: burstCanvas, toast: toast,
   levelNow: levelNow, pddOnly: pddOnly, pickMime: pickMime, shareBlob: shareBlob, view: function () { return view; }, RM: RM,
   doneCount: function () { return lessonsDoneCount() + Object.keys(S.cases || {}).length + Object.keys(S.grammar || {}).length; } });

@@ -1,7 +1,8 @@
 /* Наследие app service worker: the app shell works offline; a lesson saved with «حمّل الدرس» plays offline.
    Bump VERSION after changing app files so phones fetch the new shell. */
-var VERSION = 'nasl-shell-v50';   // v50 (2026-12-09): Lesson 2 pronunciation tab fix, quiet View Transitions, skeleton pages skip the transition
-var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'pdd.js', 'pdd.css', 'cases.js', 'cases.css', 'forge.js', 'forge.css', 'light.css', 'ltr.css', 'i18n.js', 'i18n/en.js', 'i18n/ru.js', 'data/cases/forge_free.json', 'data/grammar/kiln_free.json', 'tour.js', 'reviews.js', 'reviews.css', 'data/cases/index.json', 'data/grammar/index.json', 'config.js', 'manifest.webmanifest', 'data/index.json', 'data/credits.json',
+var VERSION = 'nasl-shell-v51';   // v51 (2026-12-11): dubbing studio (Lesson 2), repairs
+//   // v50 (2026-12-09): Lesson 2 pronunciation tab fix, quiet View Transitions, skeleton pages skip the transition
+var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'pdd.js', 'pdd.css', 'cases.js', 'cases.css', 'forge.js', 'forge.css', 'light.css', 'ltr.css', 'i18n.js', 'i18n/en.js', 'i18n/ru.js', 'data/cases/forge_free.json', 'data/grammar/kiln_free.json', 'tour.js', 'dub.js', 'dub.css', 'data/dub/l02.json', 'img/mark.png', 'reviews.js', 'reviews.css', 'data/cases/index.json', 'data/grammar/index.json', 'config.js', 'manifest.webmanifest', 'data/index.json', 'data/credits.json',
   'img/logo.png', 'img/logo_cine.jpg', 'img/icon-192.png', 'img/u1.jpg', 'img/u2.jpg', 'img/u3.jpg', 'img/u4.jpg', 'img/u5.jpg', 'img/u6.jpg', 'img/l2.jpg', 'img/l3.jpg',
   'img/lera.jpg', 'img/omar.jpg', 'img/olga.jpg', 'img/learner_m.jpg', 'img/learner_fh.jpg', 'img/learner_f.jpg', 'vendor/adhan.min.js', 'data/season.json'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });

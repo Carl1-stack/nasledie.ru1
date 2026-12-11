@@ -31,10 +31,10 @@
     return !r.last || new Date(r.last).toDateString() !== new Date(now).toDateString();   // until sent: once a day, on the first open or good moment (teacher, 2026-12-04)   // good moments come after the campaign ask
   }
   function maybe(kind, delay) {
-    if (!shouldAsk(kind)) return false;
+    if (window.NASK || !shouldAsk(kind)) return false;
     var tries = 0;
     (function wait() { setTimeout(function () {   // another sheet open (reminder, celebration, tour)? wait for it, up to a minute
-      if (!shouldAsk(kind)) return; if (busy()) { if (++tries < 30) wait(); return; } open(kind); }, tries ? 2000 : (delay == null ? 1600 : delay)); })();
+      if (window.NASK || !shouldAsk(kind)) return; if (busy()) { if (++tries < 30) wait(); return; } window.NASK = 'review'; open(kind); }, tries ? 2000 : (delay == null ? 1600 : delay)); })();
     return true;
   }
 
@@ -364,7 +364,7 @@
   });
   window.NREV = {
     init: function (a) { A = a; setTimeout(syncMine, 4000); },
-    maybe: maybe, open: open, page: page, tease: tease, eligible: eligible, proof: fillProof, toast: proofToast,
+    due: function () { return shouldAsk('open'); }, maybe: maybe, open: open, page: page, tease: tease, eligible: eligible, proof: fillProof, toast: proofToast,
     done: function () { return !!st().done; },
     route: function () {   // #review (the teacher's notification): open the form for anyone, as soon as the screen is free
       if (st().done) { A.toast(G(T('رأيك وصلنا، شكرًا! تقدر تعدّله من «حسابي»'), T('رأيك وصلنا، شكرًا! تقدري تعدّليه من «حسابي»'))); return; }
