@@ -3003,14 +3003,15 @@ function helloKey() {
   if (h >= 17 && h < 23) return { k: 'evening', ru: 'До́брый ве́чер!', ar: T('مساء الخير') };
   return { k: 'hi', ru: 'Приве́т! Ра́да тебя́ ви́деть!', ar: G(T('أهلًا! مبسوطة إني شايفاك'), T('أهلًا! مبسوطة إني شايفاكي')) };
 }
-var helloPending = null;
+var helloPending = null, helloPendAt = 0;
 var helloDone = false;
 function sayHello(k) {
   if (S.noHello || helloDone) return;
   var a = new Audio('audio/hello/' + k + '.mp3'); a.volume = .9;
-  var p = a.play(); if (p && p.then) p.then(function () { helloDone = true; helloPending = null; }, function () { helloPending = k; }); else helloDone = true;   // phones allow sound only after a tap: play it on the first one
+  var p = a.play(); if (p && p.then) p.then(function () { helloDone = true; helloPending = null; }, function () { helloPending = k; helloPendAt = Date.now(); }); else helloDone = true;   // phones allow sound only after a tap: play it on the first one
 }
-document.addEventListener('pointerdown', function () { if (helloPending) { var k = helloPending; helloPending = null; sayHello(k); } }, { capture: true, passive: true });
+document.addEventListener('pointerdown', function () { if (helloPending && Date.now() - helloPendAt > 3500) helloPending = null;   // teacher, 2026-12-11: a greeting seconds after entering feels late, so a blocked one is dropped
+  if (helloPending) { var k = helloPending; helloPending = null; sayHello(k); } }, { capture: true, passive: true });
 function splash() {   // the opening itself is inline in index.html (tools/app_intro.py); here: the greeting words and Лера's voice
   var N = window.NINTRO;
   if (!S.onboarded) { if (N) N.wait = null; return; }
@@ -3020,7 +3021,7 @@ function splash() {   // the opening itself is inline in index.html (tools/app_i
   if (seen || !N || N.done) { catIntro(); return; }   // a reload in the same open session: straight in
   N.hello(g.ru, LANG === 'ru' ? name : g.ar + (name ? T(' يا ') + name : ''), LDIR);
   var said = false, say = function () { if (said) return; said = true; sayHello(g.k); };
-  setTimeout(say, RM ? 100 : 900);   // Android after the first visit plays it; iPhone stays silent until the first touch
+  setTimeout(say, RM ? 50 : 350);   // Android after the first visit plays it; iPhone stays silent until the first touch
   N.wait = catIntro;
 }
 /* ---------- farewell: in the installed app, «back» on the first screen says goodbye before the app closes ---------- */
