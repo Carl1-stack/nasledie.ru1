@@ -494,7 +494,7 @@ function vLibrary() {
   var h = T('<div class="page pad"><div class="ph1"><h1 class="ar">المكتبة</h1><span class="ru">Библиоте́ка</span></div>') + pddCard() + casesCard() + grammarCard();
   h += T('<section class="sec"><h2><span>كورس المبتدئين · ٦ وحدات</span><span class="ru">А1</span></h2><div class="hs ltr">') + posters('a1') + '</div></section>';
   h += T('<section class="sec"><h2><span>ما قبل المتوسط</span><span class="ru">А2</span></h2><div class="hs ltr">') + posters('a2') + T('</div><p class="ar dim" style="margin-top:8px">الدروس بتنزل واحد ورا التاني. الدرس الأول ببلاش.</p></section>');
-  h += T('<section class="sec"><h2><span>كورس المتوسط · ١٠ دروس ومهام</span><span class="ru">В1</span></h2><div class="hs ltr">') + posters('b1') + '</div>' +
+  h += T('<section class="sec"><h2><span>كورس المتوسط · دروس ومهام وامتحان تجريبي</span><span class="ru">В1</span></h2><div class="hs ltr">') + posters('b1') + '</div>' +
     '<div class="links" style="margin-top:10px">' + lrow('#watch/b1/intro', 'video', T('مقدمة كورس В1'), T('فيديو مجاني: الكورس ماشي إزاي')) + '</div></section>';
   h += T('<section class="sec"><h2><span>فوق المتوسط</span><span class="ru">В2</span></h2><div class="soon ar">') + T('قريب: بعد المتوسط، بنفس شكل الدروس. لما يجهز هيظهر هنا.') + '</div></section>';
   h += T('<section class="sec"><h2><span>المراجعة</span><span class="ru">Повторе́ние</span></h2><div class="links">') +
@@ -629,7 +629,7 @@ function renderSeg() {
       (R.gloss.length ? T('<div class="gloss"><h3 class="ar">كلمات النص</h3>') + R.gloss.map(function (g) { return '<div class="g"><span class="ru">' + esc(g[0]) + '</span><span class="ar">' + esc(g[1]) + '</span></div>'; }).join('') + '</div>' : '') +
       recHtml(n, 'read', T('الواجب: ') + G(T('اقرا'), T('اقري')) + T(' النص بصوتك وابعته للمدرس')) + rulesHtml(n) + '</div>';
   } else {
-    h = '<div class="pad">' + rulesHtml(n) + (L.homework ? T('<div class="box"><h3 class="ar">واجب الكلام</h3>') + L.homework.map(function (it) { return '<h4 class="ar">' + esc(it.t) + '</h4>' + parasHtml(it.p); }).join('') + '</div>' : '') +
+    h = '<div class="pad">' + (L.exam ? '<div class="links">' + lrow('#open/' + L.exam, 'test', T('الامتحان التجريبي بالساعة'), T('قراية وقواعد واستماع، والدرجة في كل جزء')) + '</div>' : '') + rulesHtml(n) + (L.homework ? T('<div class="box"><h3 class="ar">واجب الكلام</h3>') + L.homework.map(function (it) { return '<h4 class="ar">' + esc(it.t) + '</h4>' + parasHtml(it.p); }).join('') + '</div>' : '') +
       (L.next ? '<div class="box gold"><h3 class="ar">' + esc(L.next.title_ar || T('الدرس الجاي')) + '</h3><p class="ru">' + esc(L.next.title_ru || '') + '</p>' +
         (L.next.words || []).map(function (w) { return '<div class="nx"><span class="ru">' + esc(w[0]) + '</span><span class="ar">' + esc(w[1]) + '</span></div>'; }).join('') + '</div>' : '') +
       '<div class="links">' + (L.quiz ? '' : lrow(LINKS.quiz(n), 'test', T('كويز الدرس'), T('٣٠ سؤال، والنتيجة بتوصل للمدرس'))) +
