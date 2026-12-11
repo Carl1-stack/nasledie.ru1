@@ -75,3 +75,5 @@
 .db-b button:disabled{opacity:.4}
 .db-ln.weak .chip2:last-child{border-color:var(--red)}
 @media(prefers-reduced-motion:reduce){.db-scr .bgp{transition:none}}
+
+.db .btn.db-gold{background:linear-gradient(180deg,#F4DFB0,#D6A85A);color:#1A1208}

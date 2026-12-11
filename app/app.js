@@ -331,9 +331,10 @@ function render() {
   if (!S.onboarded && route.name !== 'welcome' && route.name !== 'open' && route.name !== 'reviews') { route = { name: 'welcome', arg: null }; }
   if (route.name !== 'chat' && route.name !== 'call') stopVoice();
   if (window.NDUB) NDUB.stop();
+  if (window.NGROW && route.name !== 'incall') NGROW.hush();
   if (route.name !== 'game' && route.name !== 'boss' && route.name !== 'duel' && GM) { clearTimeout(GM.tt); GM = null; }
   if (route.name !== 'game' && route.name !== 'duel') RNG = Math.random;
-  var R = { home: vHome, dub: function (a) { window.NDUB ? NDUB.page(a) : go('#home'); }, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
+  var R = { incall: function () { window.NGROW ? NGROW.incall() : go('#home'); }, daily: function () { window.NGROW ? NGROW.daily() : go('#home'); }, home: vHome, dub: function (a) { window.NDUB ? NDUB.page(a) : go('#home'); }, library: vLibrary, unit: vUnit, lesson: vLesson, practice: vPractice, profile: vProfile, welcome: vWelcome, unlock: vUnlock,
     open: vOpen, chat: vChat, call: vCall, view: vView, course: vCourse, quiz: vQuiz, mistakes: vMistakes, certs: vCerts, files: vFiles, watch: vWatch, inbox: vInbox, games: vGames, game: vGame, album: vAlbum, boss: vBoss, duel: vDuel, ask: vAsk, pdd: vPdd, cases: vCases, grammar: vGrammar, forge: vForge, kiln: vKiln, reviews: function () { if (window.NREV) NREV.page(); else vHome(); }, review: function () { history.replaceState(history.state, '', '#home'); vHome(); if (window.NREV) NREV.route(); } }[route.name] || vHome;
   if (route.quiz) LS = { n: route.arg, seg: -1 };
   if (route.xv) LS = { n: route.arg, seg: -2 };   // an old quiz link opens the lesson on its quiz tab
@@ -351,7 +352,7 @@ function render() {
 }
 function refreshChrome() {
   var tabs = document.getElementById('tabs'), mini = document.getElementById('mini');
-  var noTabs = route.name === 'welcome' || (route.name === 'reviews' && !S.onboarded) || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask' || route.name === 'dub';
+  var noTabs = route.name === 'welcome' || route.name === 'incall' || (route.name === 'reviews' && !S.onboarded) || route.name === 'chat' || route.name === 'call' || route.name === 'view' || route.name === 'ask' || route.name === 'dub';
   tabs.hidden = noTabs;
   var tab = tabOf(route.name);
   tabs.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
@@ -453,10 +454,11 @@ function vHome() {
     T('<div class="topbar pad"><span class="brand ru">Насле́дие</span><span class="tchips"><button class="chip lvchip" data-act="levels" aria-label="المستوى"><span class="ru">') + LEVELS.filter(function (x) { return x.id === levelNow(); })[0].ru + '</span>' + ico('chev') + '</button>' +
     T('<a class="chip bell" href="#inbox" aria-label="الرسايل">') + ico('bell') + (inboxUnread() ? '<b class="dot">' + ad(inboxUnread()) + '</b>' : '') + '</a><span class="chip">' + ico('feather') + '<span data-streak>' + streakNow() + '</span></span></span></div>' +
     '<div class="in pad"><span class="d-ru ru t-ru sheen" data-t="' + esc(l.ru) + '">' + esc(l.ru) + '</span>' + vineTag() + (l.pr ? '<div class="pr">' + esc(l.pr) + '</div>' : '') +
-    '<span class="d-ar ar t-ar">' + esc(l.ar) + '</span>' +
+    '<span class="d-ar ar t-ar">' + esc(l.ar) + '</span>' + (window.NGROW && crs(n) === 'a1' ? NGROW.epHero(n) : '') +
     '<i class="dn" aria-hidden="true"></i><div class="go"><a class="btn" href="#lesson/' + n + '">' + ico('play') + (started ? G(T('كمّل'), T('كمّلي')) : G(T('يلا نبدأ'), T('يلا نبدأ'))) + '</a>' +
     '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : crs(n) === 'a2' ? 'А2 · ' : T('الوحدة ') + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div><a class="rv-pill" href="#reviews" data-rvpill hidden></a></div></section>';
   if (window.NDUB) h += NDUB.home(n);
+  if (window.NGROW && S.onboarded) h += NGROW.dailyCard();
   h += resumeCard();
   var md = mistDue().length;
   if (!S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';   // free visitors: the students' words right under the first lesson (social proof)
@@ -1422,7 +1424,7 @@ function celebrate(n) {
   var o = overlay('<div class="mstars">' + [0, 1, 2].map(function () { return '<svg viewBox="0 0 58 58"><path d="' + STAR + '"/></svg>'; }).join('') + '</div>' +
     '<h3 class="d-ar">' + mix(G(T('برافو يا '), T('برافو يا ')) + (S.name || '').split(' ')[0] + '!') + T('</h3><p class="ar">الدرس ') + ad(n) + T(' خلص بـ ٣ نجوم</p><span class="ru msub">') + esc(L.ru || '') + '</span>' +
     (function () { var ld = lessonsDoneCount(); return [5, 10, 15, 20, 25, 30].indexOf(ld) >= 0 ? '<button class="btn ghost" data-share-lessons="' + ld + '">' + G(T('شارك'), T('شاركي')) + ': ' + ad(ld) + T(' درس</button>') : ''; })() +
-    '<button class="btn" data-close>' + G(T('كمّل'), T('كمّلي')) + '</button>', 'm-done');
+    (window.NGROW && n <= 30 ? NGROW.epDone(n) : '') + '<button class="btn" data-close>' + G(T('كمّل'), T('كمّلي')) + '</button>', 'm-done');
   o.addEventListener('click', function (e) { if (e.target.closest('[data-share-lessons]')) shareLessons(+e.target.closest('[data-share-lessons]').dataset.shareLessons); if (e.target.closest('[data-close]')) setTimeout(function () { askPush(); if (window.NREV) NREV.maybe('lesson', 900); }, 600); });
   var shoot = burstCanvas(o.querySelector('canvas')); chime(); buzz();
   o.querySelectorAll('.mstars svg').forEach(function (s, i) { setTimeout(function () { s.classList.add('on'); var r = s.getBoundingClientRect(); shoot(r.left + r.width / 2, r.top + r.height / 2); }, 300 + i * 260); });
@@ -1571,10 +1573,12 @@ function shareCard(big, line1, line2) {
     return new Promise(function (res) { c.toBlob(res, 'image/png'); });
   });
 }
-function shareBlob(blob, text) {
-  var f = new File([blob], 'Наследие.png', { type: 'image/png' });
+var APP_URL = 'https://carl1-stack.github.io/nasledie.ru1/app/';
+function shareBlob(blob, text, name) {   // name: a video gets its own file name (mp4 / webm)
+  name = name || 'Наследие.png'; text = text ? text + '\n' + APP_URL : APP_URL;
+  var f = new File([blob], name, { type: blob.type || 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: text }).catch(function () {});
-  var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = 'Наследие.png'; document.body.appendChild(a); a.click(); a.remove();
+  var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
 function shareStreak(n) { shareCard(ad(n) + T(' يوم'), T('روسي كل يوم ورا بعض'), T('مع تطبيق «Насле́дие»')).then(function (b) { shareBlob(b, T('بقالي ') + ad(n) + T(' يوم بتعلم روسي كل يوم!')); }); }
 function shareLessons(n) { shareCard(ad(n) + T(' درس'), T('خلّصتهم في كورس الروسي'), T('مستوى المبتدئين · А1')).then(function (b) { shareBlob(b, G(T('خلّصت '), T('خلّصت ')) + ad(n) + T(' درس روسي!')); }); }
@@ -3261,6 +3265,9 @@ if (window.NFORGE) window.NFORGE.init({ S: function () { return S; }, API: API, 
     home: function () { BIRD.away = false; var c = document.getElementById('cat'); if (!c || c.hidden) return; delete c.dataset.st; var sp = birdSpot(); if (sp) birdMove(c, sp); } } });
 if (window.NDUB) window.NDUB.init({ S: function () { return S; }, API: API, store: store, save: save, G: G, ad: ad, esc: esc, ico: ico, chime: chime, buzz: buzz, embers: embers, toast: toast, lesson: lesson, audioUrl: audioUrl, canOpen: canOpen, go: go, route: function () { return parse(); },
   view: function () { return view; }, touchStreak: touchStreak, shareBlob: shareBlob, spoke: spoke, levelNow: levelNow, RM: RM, stopMain: function () { stopTimer(); try { au.pause(); } catch (e) {} stopVoice(); } });
+if (window.NGROW) window.NGROW.init({ S: function () { return S; }, G: G, ad: ad, esc: esc, ico: ico, go: go, store: store, save: save, toast: toast, chime: chime, buzz: buzz, embers: embers, touchStreak: touchStreak,
+  view: function () { return view; }, lesson: lesson, audioUrl: audioUrl, endings: loadEndings, nextLesson: function () { return nextLesson(); }, LES: function (n) { return LES[n]; }, canOpen: canOpen,
+  callOk: function () { return callOk(); }, skel: window.NSKEL ? function () { return NSKEL(); } : null });
 if (window.NREV) window.NREV.init({ S: function () { return S; }, API: API, store: store, save: save, G: G, ad: ad, esc: esc, ico: ico, mix: mix, overlay: overlay, chime: chime, buzz: buzz, burstCanvas: burstCanvas, toast: toast,
   levelNow: levelNow, pddOnly: pddOnly, pickMime: pickMime, shareBlob: shareBlob, view: function () { return view; }, RM: RM,
   doneCount: function () { return lessonsDoneCount() + Object.keys(S.cases || {}).length + Object.keys(S.grammar || {}).length; } });

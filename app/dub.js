@@ -74,7 +74,7 @@ function ui() {
   } else if (D.st === 'run') {
     h = '<div class="db-go"><button class="btn ghost" data-db="stop">' + A.ico('stop') + T('وقّف') + '</button></div>';
   } else {
-    var miss = mineIx().some(function (i) { return D.weak[i] || !D.mine[i]; }), share = '<button class="btn ghost" data-db="poster">' + A.ico('out') + T('شارك البوستر') + '</button>';
+    var miss = mineIx().some(function (i) { return D.weak[i] || !D.mine[i]; }), share = (D.vid ? '<button class="btn db-gold" data-db="vshare">' + A.ico('out') + G(T('شارك الفيديو'), T('شاركي الفيديو')) + '</button>' : canVideo() ? '<button class="btn db-gold" data-db="video">' + A.ico('play') + G(T('اعمل فيديو وشاركه'), T('اعملي فيديو وشاركيه')) + '</button>' : '') + '<button class="btn ghost" data-db="poster">' + A.ico('out') + T('شارك البوستر') + '</button>';
     h = '<div class="db-go"><button class="btn db-red" data-db="show">' + A.ico('play') + G(T('اتفرج على مشهدك'), T('اتفرجي على مشهدك')) + '</button>' +
       (S().token ? '<button class="btn ghost" data-db="send"' + (D.sent ? ' disabled' : '') + '>' + A.ico('send') + (D.sent ? T('وصل للمدرس') : G(T('ابعته للمدرس'), T('ابعتيه للمدرس'))) + '</button>' : share) + '</div>' +
       (miss ? '<p class="ar db-note warn">' + G(T('في جمل صوتك فيها مش مسموع. عيدها وقرّب من الموبايل.'), T('في جمل صوتك فيها مش مسموع. عيديها وقرّبي من الموبايل.')) + '</p>' : '') +
@@ -164,7 +164,7 @@ function rest() { D.st = Object.keys(D.mine).length ? 'done' : 'ready'; ui(); su
 function play(mode, bufs, from, to) {
   var my = run, d = D, k = rate(), rc = mode === 'dub', L = rows(), partial = from != null, me = {}, i;
   from = from || 0; to = to == null ? L.length - 1 : to; mineIx().forEach(function (q) { me[q] = 1; });
-  if (rc) { D.sent = false; if (!partial) { D.take++; D.mine = {}; D.weak = {}; } }
+  if (rc) { D.sent = false; D.vid = null; if (!partial) { D.take++; D.mine = {}; D.weak = {}; } }
   var t0 = Math.max(0, D.t0[from] - 1), t1 = to + 1 < L.length ? D.t0[to + 1] : D.end, began = ctx.currentTime, base = began + (rc ? 2.7 : .15) - t0 * k;
   if (rc) [0, 1, 2].forEach(function (q) { beep(began + .05 + q * .85, q === 2 ? 1175 : 784); });
   for (i = from; i <= to; i++) { var at = base + D.t0[i] * k;
@@ -207,6 +207,57 @@ function send(btn) {
     d.sent = true; A.toast(T('المشهد وصل للمدرس')); if (D === d && D.st === 'done') ui();
   }).catch(function () { btn.disabled = false; A.toast(T('مفيش نت')); });
 }
+/* ---------- the scene as a vertical video for WhatsApp Status / Reels / TikTok (2026-12-11, teacher: "every student is an advert") ----------
+   Recorded in real time from a canvas + the mixed sound (partner's real audio + the student's takes); ends on a card with the app's name. */
+function vMime() { if (!window.MediaRecorder) return ''; var m = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']; for (var i = 0; i < m.length; i++) if (MediaRecorder.isTypeSupported(m[i])) return m[i]; return ''; }
+function canVideo() { return !!(vMime() && HTMLCanvasElement.prototype.captureStream); }
+function wrap(x, t, max) { var w = t.split(' '), o = [], l = ''; w.forEach(function (s) { var z = l ? l + ' ' + s : s; if (x.measureText(z).width > max && l) { o.push(l); l = s; } else l = z; }); if (l) o.push(l); return o; }
+function video(btn) {
+  if (!D || D.busy || btn.disabled) return; var d = D, mime = vMime(); btn.disabled = true; hush(); A.stopMain(); ac();
+  var lab = btn.innerHTML; btn.textContent = T('بنجهز الفيديو…');
+  var im = new Image(), p = PIC[partner()]; im.src = 'img/' + (BIG[p] ? p : 'u2') + '.jpg'; var mk = new Image(); mk.src = 'img/mark_ivory.png';
+  var fonts = document.fonts ? ['400 120px Oranienbaum', '700 60px "Aref Ruqaa"', '700 40px Cairo', '600 40px Montserrat'].map(function (f) { return document.fonts.load(f).catch(function () {}); }) : [];
+  Promise.all([load(), new Promise(function (ok) { im.onload = im.onerror = ok; }), new Promise(function (ok) { mk.onload = mk.onerror = ok; })].concat(fonts)).then(function () {
+    var c = document.createElement('canvas'), W = c.width = 720, H = c.height = 1280, x = c.getContext('2d'), k = rate(), L = rows(), key = d.slow ? 'slow' : 'a';
+    var dest = ctx.createMediaStreamDestination(), st = c.captureStream(30); dest.stream.getAudioTracks().forEach(function (t) { st.addTrack(t); });
+    var mr = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 2500000 }), parts = [], nm = String(S().name || '').split(' ')[0], tail = 3.2;
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+    var t0 = ctx.currentTime + .35, total = d.end * k + tail, my = ++run;
+    L.forEach(function (l, i) { var b = d.mine[i] || d.buf[key + i]; if (!b) return; var s = ctx.createBufferSource(); s.buffer = b; s.connect(dest); s.start(t0 + d.t0[i] * k - (d.mine[i] ? .12 : 0)); live.push(s); });
+    function frame() {
+      var t = ctx.currentTime - t0, u = Math.max(0, t) / k;
+      x.fillStyle = '#05080F'; x.fillRect(0, 0, W, H);
+      if (im.width) { var z = Math.max(W / im.width, H * .78 / im.height) * (1.08 - .06 * Math.min(1, t / total)); x.globalAlpha = .92; x.drawImage(im, (W - im.width * z) / 2, H * .02, im.width * z, im.height * z); x.globalAlpha = 1; }
+      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(5,8,15,.7)'); g.addColorStop(.16, 'rgba(5,8,15,0)'); g.addColorStop(.5, 'rgba(5,8,15,.15)'); g.addColorStop(.7, 'rgba(5,8,15,.92)'); g.addColorStop(1, '#05080F'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.textAlign = 'center'; x.direction = 'ltr';
+      if (mk.width) x.drawImage(mk, 36, 34, 36, 57); x.textAlign = 'left'; x.fillStyle = '#FBF3E2'; x.font = '400 40px Oranienbaum'; x.fillText('Насле́дие', 84, 78);
+      x.textAlign = 'right'; x.fillStyle = 'rgba(251,243,226,.8)'; x.font = '600 24px Montserrat'; x.fillText('@nasledie.ru1', W - 36, 74); x.textAlign = 'center';
+      var cur = -1; for (var q = 0; q < L.length; q++) if (u >= d.t0[q] - .1 && u < d.t0[q] + d.tm[q].d + .35) cur = q;
+      if (t < d.end * k) {
+        x.fillStyle = '#F0D49B'; x.font = '600 28px Montserrat'; x.fillText('Премье́ра · ' + d.d.ru, W / 2, H * .7);
+        if (cur >= 0) { var l = L[cur], mine = l.who === d.role;
+          x.font = '700 26px Montserrat'; x.fillStyle = mine ? '#FF8F7A' : 'rgba(251,243,226,.7)'; x.fillText(mine ? '●  ' + l.who + '  ●' : l.who, W / 2, H * .755);   // one script per line: no Arabic + Cyrillic in one run
+          x.fillStyle = mine ? '#FFFFFF' : '#FBF3E2'; x.font = '400 56px Oranienbaum'; wrap(x, l.ru, W - 90).slice(0, 3).forEach(function (s, j) { x.fillText(s, W / 2, H * .815 + j * 62); });
+          if (l.ar) { x.direction = 'rtl'; x.fillStyle = 'rgba(251,243,226,.82)'; x.font = '700 30px Cairo'; wrap(x, l.ar, W - 110).slice(0, 2).forEach(function (s, j) { x.fillText(s, W / 2, H * .955 + j * 40 - (wrap(x, l.ar, W - 110).length > 1 ? 30 : 0)); }); x.direction = 'ltr'; } }
+      } else {   // the end card
+        var a = Math.min(1, (t - d.end * k) / .6); x.globalAlpha = a; x.fillStyle = 'rgba(5,8,15,.82)'; x.fillRect(0, 0, W, H);
+        if (mk.width) x.drawImage(mk, W / 2 - 60, H * .27, 120, 190);
+        x.fillStyle = '#FBF3E2'; x.font = '400 92px Oranienbaum'; x.fillText('Насле́дие', W / 2, H * .55);
+        x.direction = 'rtl'; x.font = '700 30px Cairo'; x.fillStyle = '#F0D49B'; x.fillText(nm ? T('دبلجة') : T('دبلجت المشهد بصوتي'), W / 2, H * .605);
+        if (nm) { x.direction = /[\u0600-\u06FF]/.test(nm) ? 'rtl' : 'ltr'; x.font = '700 54px "Aref Ruqaa",Oranienbaum'; x.fillStyle = '#FBF3E2'; x.fillText(nm, W / 2, H * .655); x.direction = 'rtl'; }
+        x.font = '700 32px Cairo'; x.fillStyle = 'rgba(251,243,226,.9)'; x.fillText(T('اتعلم روسي من أول كلمة'), W / 2, H * .71); x.direction = 'ltr';
+        x.font = '600 28px Montserrat'; x.fillStyle = 'rgba(251,243,226,.85)'; x.fillText('@nasledie.ru1', W / 2, H * .765); x.globalAlpha = 1;
+      }
+      if (t >= 0) btn.textContent = T('بنجهز الفيديو… ') + A.ad(Math.min(99, Math.round(t / total * 100))) + '٪';
+      if (t < total && my === run) return requestAnimationFrame(frame);
+      try { mr.stop(); } catch (e) {}
+    }
+    mr.onstop = function () { st.getTracks().forEach(function (tr) { tr.stop(); }); btn.disabled = false; btn.innerHTML = lab; if (my !== run || !parts.length) return;
+      // the recording took longer than the tap's permission to share lasts, so the student taps once more to share
+      d.vid = { b: new Blob(parts, { type: mime.split(';')[0] }), name: 'Nasledie_dub.' + (/mp4/.test(mime) ? 'mp4' : 'webm') }; A.chime(); if (D === d && d.st === 'done') ui(); };
+    mr.start(500); frame();
+  }).catch(function () { btn.disabled = false; btn.innerHTML = lab; A.toast(T('مفيش نت')); });
+}
 function poster() {
   var d = D, im = new Image(), p = PIC[partner()]; im.src = 'img/' + (BIG[p] ? p : 'u2') + '.jpg';
   var ready = new Promise(function (ok) { im.onload = ok; im.onerror = ok; });
@@ -237,6 +288,8 @@ document.addEventListener('click', function (e) {
   else if (k === 'again') { hush(); D.mine = {}; D.weak = {}; rest(); }
   else if (k === 'send') send(b);
   else if (k === 'poster') poster();
+  else if (k === 'video') video(b);
+  else if (k === 'vshare' && D.vid) A.shareBlob(D.vid.b, T('دبلجت مشهد روسي بصوتي مع تطبيق «Насле́дие»'), D.vid.name);
 });
 document.addEventListener('visibilitychange', function () { if (document.hidden && D && D.st === 'run') cancel(); });
 window.NDUB = { init: function (a) { A = a; }, page: page, stop: stop, door: door, home: home, practice: practice };
