@@ -1,40 +1,5 @@
 [
  {
-  "img": "u1",
-  "title": "Moscow - 2-2026 - Red Square.jpg",
-  "author": "Юрий Д.К.",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Moscow_-_2-2026_-_Red_Square.jpg"
- },
- {
-  "img": "u2",
-  "title": "Kamergersky Lane, 2006 (01).jpg",
-  "author": "Bahnfrend",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Kamergersky_Lane,_2006_(01).jpg"
- },
- {
-  "img": "u3",
-  "title": "St Petersburg Neva River002.JPG",
-  "author": "Philipp Hienstorfer",
-  "license": "CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:St_Petersburg_Neva_River002.JPG"
- },
- {
-  "img": "u4",
-  "title": "Vertical panorama of the Mayakovskaya Metro Station.jpg",
-  "author": "Andrey Kryuchenko",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Vertical_panorama_of_the_Mayakovskaya_Metro_Station.jpg"
- },
- {
-  "img": "u5",
-  "title": "Moscow, Danilovsky Market, April 2025 07.jpg",
-  "author": "Retired electrician",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Moscow,_Danilovsky_Market,_April_2025_07.jpg"
- },
- {
   "img": "u6",
   "title": "Moscow tram 2157 2009-02 1234626668 Izmaylovsky Prospekt tram line 71-619.JPG",
   "author": "Artyom Svetlov",
@@ -42,17 +7,94 @@
   "page": "https://commons.wikimedia.org/wiki/File:Moscow_tram_2157_2009-02_1234626668_Izmaylovsky_Prospekt_tram_line_71-619.JPG"
  },
  {
-  "img": "l2",
-  "title": "Moscow, Kamergersky Lane west (45202367494).jpg",
-  "author": "Andrey Filippov 安德烈 from Moscow, Russia",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Moscow,_Kamergersky_Lane_west_(45202367494).jpg"
- },
- {
   "img": "l3",
   "title": "High Night Moscow City (195406651).jpeg",
   "author": "Igor Gorshkov",
   "license": "CC BY 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:High_Night_Moscow_City_(195406651).jpeg"
+ },
+ {
+  "img": "u1",
+  "title": "2014 Moscow GUM night.JPG",
+  "author": "Moscowjob.net",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2014_Moscow_GUM_night.JPG"
+ },
+ {
+  "img": "u2",
+  "title": "Rue Nikolskaya - illuminations (2).jpg",
+  "author": "Gzen92",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rue_Nikolskaya_-_illuminations_(2).jpg"
+ },
+ {
+  "img": "u3",
+  "title": "Late summer night on Palace Square, St. Petersburg (10) (37061869931).jpg",
+  "author": "Richard Mortel from Riyadh, Saudi Arabia",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Late_summer_night_on_Palace_Square,_St._Petersburg_(10)_(37061869931).jpg"
+ },
+ {
+  "img": "u4",
+  "title": "MosMetro KomsomolskayaKL img3 asv2018-01.jpg",
+  "author": "A.Savin",
+  "license": "FAL",
+  "page": "https://commons.wikimedia.org/wiki/File:MosMetro_KomsomolskayaKL_img3_asv2018-01.jpg"
+ },
+ {
+  "img": "u5",
+  "title": "GUM (Moscow) during New Year's holidays.jpg",
+  "author": "Doomych",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:GUM_(Moscow)_during_New_Year's_holidays.jpg"
+ },
+ {
+  "img": "l2",
+  "title": "Palace Square at night, Saint Petersburg, Russia.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Palace_Square_at_night,_Saint_Petersburg,_Russia.jpg"
+ },
+ {
+  "img": "open",
+  "title": "The Winter Palace and Palace Square at night 2, Saint Petersburg, Russia.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Winter_Palace_and_Palace_Square_at_night_2,_Saint_Petersburg,_Russia.jpg"
+ },
+ {
+  "img": "p1",
+  "title": "The Winter Palace and Palace Square at night, Saint Petersburg, Russia.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Winter_Palace_and_Palace_Square_at_night,_Saint_Petersburg,_Russia.jpg"
+ },
+ {
+  "img": "p2",
+  "title": "Москва, Киевская-Филёвская, потолок зала.jpg",
+  "author": "Nikolai Bulykin",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Москва,_Киевская-Филёвская,_потолок_зала.jpg"
+ },
+ {
+  "img": "p3",
+  "title": "20210104 Moscow 13.jpg",
+  "author": "Sergey A.",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:20210104_Moscow_13.jpg"
+ },
+ {
+  "img": "p4",
+  "title": "Church of the Savior on Blood - panoramio (2).jpg",
+  "author": "Alexey Komarov",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Church_of_the_Savior_on_Blood_-_panoramio_(2).jpg"
+ },
+ {
+  "img": "p5",
+  "title": "030526-SaintPetersburg-IMG 0184-2.jpg",
+  "author": "Safa.daneshvar",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:030526-SaintPetersburg-IMG_0184-2.jpg"
  }
 ]

@@ -454,7 +454,7 @@ function vHome() {
     T('<a class="chip bell" href="#inbox" aria-label="الرسايل">') + ico('bell') + (inboxUnread() ? '<b class="dot">' + ad(inboxUnread()) + '</b>' : '') + '</a><span class="chip">' + ico('feather') + '<span data-streak>' + streakNow() + '</span></span></span></div>' +
     '<div class="in pad"><span class="d-ru ru t-ru sheen" data-t="' + esc(l.ru) + '">' + esc(l.ru) + '</span>' + vineTag() + (l.pr ? '<div class="pr">' + esc(l.pr) + '</div>' : '') +
     '<span class="d-ar ar t-ar">' + esc(l.ar) + '</span>' +
-    '<div class="go"><a class="btn" href="#lesson/' + n + '">' + ico('play') + (started ? G(T('كمّل'), T('كمّلي')) : G(T('يلا نبدأ'), T('يلا نبدأ'))) + '</a>' +
+    '<i class="dn" aria-hidden="true"></i><div class="go"><a class="btn" href="#lesson/' + n + '">' + ico('play') + (started ? G(T('كمّل'), T('كمّلي')) : G(T('يلا نبدأ'), T('يلا نبدأ'))) + '</a>' +
     '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : crs(n) === 'a2' ? 'А2 · ' : T('الوحدة ') + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div><a class="rv-pill" href="#reviews" data-rvpill hidden></a></div></section>';
   if (window.NDUB) h += NDUB.home(n);
   h += resumeCard();
@@ -484,7 +484,7 @@ function posters(lv) {
   return IDX.units.map(function (u, i) { if ((u.course || 'a1') !== (lv || 'a1')) return '';
     var done = u.lessons.filter(function (l) { return stars(l.num) === 3; }).length;
     var locked = !u.lessons.some(function (l) { return canOpen(l.num); });
-    return '<a class="poster" href="#unit/' + (i + 1) + '"><span class="img"><img src="img/' + u.photo + '.jpg" alt="" loading="lazy"' + (locked ? ' style="filter:saturate(.4) brightness(.6)"' : '') + '><span class="n">' + (unitsOf(u.course || 'a1').indexOf(u) + 1) + '</span>' +
+    return '<a class="poster" href="#unit/' + (i + 1) + '"><span class="img"><img src="img/' + u.photo + '.jpg" alt="" loading="lazy"' + (locked ? ' style="filter:saturate(.7) brightness(.8)"' : '') + '><span class="n">' + (unitsOf(u.course || 'a1').indexOf(u) + 1) + '</span>' +
       '<span class="prog">' + done + '/' + u.lessons.length + '</span></span><span class="ru">' + esc(u.ru) + '</span><span class="ar">' + esc(u.ar) + '</span></a>';
   }).join('');
 }
@@ -2653,7 +2653,7 @@ var W = { step: 0 };
 function vWelcome() {
   if (S.onboarded && W.step === 0) W.step = 1;
   if (W.step === 0) {
-    view.innerHTML = '<section class="welcome"><img class="bg" src="img/u1.jpg" alt=""><div class="in pad"><img class="logo" src="img/logo.png" alt="">' +
+    view.innerHTML = '<section class="welcome first"><img class="bg" src="img/open.jpg" alt=""><div class="in pad"><img class="logo" src="img/mark_ivory.png" alt="">' +
       T('<span class="d-ru ru t-ru">Насле́дие</span><span class="d-ar ar t-ar">روسي من أول كلمة</span>') +
       T('<p class="ar">حوارات من الحياة الحقيقية، صوت لكل جملة، ونطق بالحروف العربي. ١٠ دقايق في اليوم كفاية.</p>') +
       T('<button class="btn block" data-act="w-next">يلا نبدأ</button><div data-rvt hidden></div></div></section>');
@@ -3011,28 +3011,17 @@ function sayHello(k) {
   var p = a.play(); if (p && p.then) p.then(function () { helloDone = true; helloPending = null; }, function () { helloPending = k; }); else helloDone = true;   // phones allow sound only after a tap: play it on the first one
 }
 document.addEventListener('pointerdown', function () { if (helloPending) { var k = helloPending; helloPending = null; sayHello(k); } }, { capture: true, passive: true });
-function splash() {
-  if (window.NINTRO && !NINTRO.done) { NINTRO.wait = splash; return; }   // the Firebird opening (index.html, tools/app_intro.py) plays first
-  if (!S.onboarded) return;
-  var away = S.lastOpen ? Date.now() - S.lastOpen : 864e5; S.lastOpen = Date.now(); store();
+function splash() {   // the opening itself is inline in index.html (tools/app_intro.py); here: the greeting words and Лера's voice
+  var N = window.NINTRO;
+  if (!S.onboarded) { if (N) N.wait = null; return; }
+  var away = S.lastOpen ? Date.now() - S.lastOpen : 864e5, g = helloKey(), name = (S.name || '').trim().split(' ')[0];
   var seen = false; try { seen = sessionStorage.getItem('nasl-open') === '1'; sessionStorage.setItem('nasl-open', '1'); } catch (e) {}
-  if (seen) { catIntro(); return; }   // the same open session (a reload): straight in. Every new launch of the app gets the opening.
-  var g = helloKey(), name = (S.name || '').trim().split(' ')[0];
-  var word = 'Насле́дие'.match(/.́?/g);
-  var el = document.createElement('div'); el.id = 'splash'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Насле́дие');
-  el.innerHTML = '<div class="sp-in"><div class="sp-stage"><img class="sp-cloth" src="img/logo_cine.jpg" alt="Насле́дие"><i class="sp-light"></i></div>' +
-    '<div class="sp-hello"><span class="ru">' + g.ru + '</span><span class="ar">' + mix(g.ar + (name ? T(' يا ') + name : '')) + '</span></div>' +
-    T('<button class="sp-go"><span class="ru">Войти́</span><span class="ar">ادخل</span></button></div><i class="sp-sweep"></i>');
-  document.body.appendChild(el);
-  if (!RM) { var dust = setInterval(function () { if (!el.parentNode) { clearInterval(dust); return; } var r = el.querySelector('.sp-cloth').getBoundingClientRect(); embers(r.left + Math.random() * r.width, r.top + r.height * (.2 + Math.random() * .8), 1, .5, .35); }, 140); document.body.classList.add('sp-on'); }
-  var gone = false, close = function (withVoice) {
-    if (gone) return; gone = true;
-    if (withVoice) sayHello(g.k);   // a tap: the phone lets the greeting play
-    el.classList.add('out'); setTimeout(function () { el.remove(); document.body.classList.remove('sp-on'); catIntro(); }, RM ? 150 : 700);
-  };
-  el.addEventListener('click', function () { close(true); });
-  setTimeout(function () { sayHello(g.k); }, RM ? 100 : 1200);   // phones that already allow sound (Android after the first visit) hear it at once
-  setTimeout(function () { close(false); }, 9000);
+  S.lastOpen = Date.now(); store();
+  if (seen || !N || N.done) { catIntro(); return; }   // a reload in the same open session: straight in
+  N.hello(g.ru, LANG === 'ru' ? name : g.ar + (name ? T(' يا ') + name : ''), LDIR);
+  var said = false, say = function () { if (said) return; said = true; sayHello(g.k); };
+  setTimeout(say, RM ? 100 : 900);   // Android after the first visit plays it; iPhone stays silent until the first touch
+  N.wait = catIntro;
 }
 /* ---------- farewell: in the installed app, «back» on the first screen says goodbye before the app closes ---------- */
 var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -3046,7 +3035,7 @@ if (STANDALONE && history.pushState) {
     if (!(e.state && e.state.base)) return;
     var h = new Date().getHours(), late = h >= 22 || h < 4, name = (S.name || '').trim().split(' ')[0];
     var el = document.createElement('div'); el.id = 'farewell';
-    el.innerHTML = '<div class="sp-in"><span class="fw-moon" aria-hidden="true"></span><div class="sp-hello big"><span class="ru">' + (late ? 'Споко́йной но́чи!' : 'До встре́чи!') + '</span>' +
+    el.innerHTML = '<img class="fw-bg" src="img/open.jpg" alt=""><div class="sp-in"><img class="fw-mk" src="img/mark_ivory.png" alt=""><div class="sp-hello big"><span class="ru">' + (late ? 'Споко́йной но́чи!' : 'До встре́чи!') + '</span>' +
       '<span class="ar">' + mix((late ? T('تصبح على خير') + (S.g === 'f' ? T('ي') : '') : T('نشوفك بكرة')) + (name ? T(' يا ') + name : '')) + '</span></div>' +
       (streakNow() ? '<small class="ar fw-st">' + ad(streakNow()) + T(' يوم ورا بعض. ') + G(T('ارجع'), T('ارجعي')) + T(' بكرة عشان الريشة الجاية</small>') : '') + '</div>';
     document.body.appendChild(el);
@@ -3212,7 +3201,8 @@ function catPlace() {
     var tips = CAT_TIPS[route.name] || CAT_TIPS[{ unit: 'unit', game: 'games', duel: 'games', boss: 'games' }[route.name]];
     S.catSeen = S.catSeen || {}; var key = route.name + ':' + today();
     if (tips && !S.catSeen[key] && Object.keys(S.catSeen).filter(function (k) { return k.indexOf(':' + today()) > 0; }).length < 3 && route.name !== 'game') {
-      S.catSeen[key] = 1; store(); setTimeout(function () { if (parse().name === route.name && !window.NASK && !document.querySelector('.moment,.sheetwrap')) catSay(tips[0]); }, 2600);
+      S.catSeen[key] = 1; store(); if (route.name === 'home') return;   // her bubble would cover the start button
+      setTimeout(function () { if (parse().name === route.name && !window.NASK && !document.querySelector('.moment,.sheetwrap')) catSay(tips[0]); }, 2600);
     }
   }
 }
@@ -3284,7 +3274,8 @@ if (window.NPDD) window.NPDD.init({ S: function () { return S; }, API: API, esc:
   hasCourse: hasCourse, openedPdd: pddOpened, stopMain: function () { try { au.pause(); } catch (e) {} } });
 window.addEventListener('hashchange', navRender);
 getJSON('data/index.json').then(function (idx) { return mergeOv(idx, 'data/' + LANG + '/index.json'); }).then(function (idx) {
-  IDX = idx; idx.units.forEach(function (u, i) { u.lessons.forEach(function (l) { l.unit = i; l.course = u.course || 'a1'; l.photo = u.photo; LES[l.num] = l; }); });
+  IDX = idx; var pk = { a2: 0, b1: 0 }, PIX = { a2: ['p1', 'p4', 'p2', 'p3', 'p5', 'l2'], b1: ['p3', 'p5', 'p1', 'l3', 'p4', 'p2'] };   // every course has its own photos
+  idx.units.forEach(function (u, i) { var px = PIX[u.course]; if (px) u.photo = px[pk[u.course]++ % px.length]; u.lessons.forEach(function (l) { l.unit = i; l.course = u.course || 'a1'; l.photo = u.photo; LES[l.num] = l; }); });
   if (!S.lang && S.onboarded) { S.lang = 'ar'; store(); }   // students who used the app before keep Arabic
   render(); fillCreditsLater(); if (!S.lang) langPick(); else splash();
   loadSocial().then(function () { if (parse().name === 'home') render(); });
@@ -3305,7 +3296,7 @@ function setLang(l) { if (LANGS.every(function (x) { return x[0] !== l; })) retu
   }).catch(once); }
 function langPick() {   // teacher, 2026-12-06: every new visitor picks the language first
   var el = document.createElement('div'); el.id = 'langpick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Language');
-  el.innerHTML = '<div class="lp-in"><img class="lp-logo" src="img/logo_cine.jpg" alt="Насле́дие"><p class="lp-brand"><span lang="ru">Насле́дие</span></p>' +
+  el.innerHTML = '<img class="lp-bg" src="img/open.jpg" alt=""><div class="lp-in"><img class="lp-logo" src="img/mark_ivory.png" alt=""><p class="lp-brand"><span lang="ru">Насле́дие</span></p>' +
     '<p class="lp-q"><span lang="ar" dir="rtl">اختار لغتك</span><span lang="en">Choose your language</span><span lang="ru">Выберите язык</span></p>' +
     '<div class="lp-opts">' + [['ar', 'العربية', 'تعلّم الروسي بالعربي'], ['en', 'English', 'Learn Russian in English'], ['ru', 'Русский', 'Учим русский по-русски']].map(function (x) {
       return '<button data-l="' + x[0] + '" lang="' + x[0] + '" dir="' + (x[0] === 'ar' ? 'rtl' : 'ltr') + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '</div></div>';
