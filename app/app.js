@@ -2890,7 +2890,10 @@ function navArrive() {   // called on every hashchange, before the new page is d
   }
   navNew(NAV.repl, fromH); NAV.repl = false;
   var h = location.hash || '#home', cm = h.match(/^#(cases|grammar)\/([^\/]+)$/);
-  if (cm && S.csub && S.csub[h]) { try { history.replaceState(navSt(), '', h + '/' + S.csub[h]); } catch (e) {} }   // a rule lesson opens on the tab where the student stopped
+  if (cm && S.csub && S.csub[h]) {   // a rule lesson opens on the tab where the student stopped
+    if (String(fromH || '').indexOf(h + '/') === 0) delete S.csub[h];   // …but from inside the same lesson the student tapped its first tab: show that one
+    else try { history.replaceState(navSt(), '', h + '/' + S.csub[h]); } catch (e) {}
+  }
   if (NAV.tabJump && NAV.tabJump === h) { NAV.pend = { fresh: true, m: NAV.hp[h] || null }; NAV.tabJump = ''; return; }
   NAV.tabJump = ''; NAV.pend = { fresh: true };
 }
