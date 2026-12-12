@@ -62,3 +62,10 @@ html[lang="ru"] #view>.hero:first-child[style*="72vh"] .t-ar{display:none}
 /* there is more below */
 .hero .dn{position:absolute;bottom:calc(var(--safe-b) + 88px);left:50%;width:12px;height:12px;margin-left:-6px;border:solid #F4DFB0;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.8;animation:dn 2.2s ease-in-out infinite}
 @keyframes dn{50%{transform:translateY(5px) rotate(45deg)}}@media (prefers-reduced-motion:reduce){.hero .dn{animation:none}}
+
+/* Лера's greeting under the header, 3 seconds, while her voice plays (2026-12-12) */
+.hello-cap{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 74px);left:0;right:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:10px;direction:ltr;padding:6px 16px 6px 6px;border-radius:999px;background:rgba(10,15,28,.82);color:#FBF3E2;pointer-events:none;animation:hc 3.6s cubic-bezier(.16,1,.3,1) both}
+.hello-cap img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 18%}
+.hello-cap b{display:block;font:600 16px/1.35 Montserrat,Arial,sans-serif;color:#FBF3E2}.hello-cap i{display:block;font:600 13px/1.5 Cairo,Arial,sans-serif;direction:rtl;text-align:left}:root[dir="ltr"] .hello-cap i{direction:ltr}
+@keyframes hc{0%{opacity:0;transform:translateY(-10px)}12%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){@keyframes hc{0%,100%{opacity:0}12%,86%{opacity:1}}}

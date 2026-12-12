@@ -89,7 +89,7 @@ function applyPrefs() {
   document.body.classList.toggle('notr', !!S.hideTr);
   var lt = isLight();
   document.documentElement.setAttribute('data-theme', lt ? 'light' : 'dark');
-  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', lt ? '#EBDCBE' : '#080D18');
+  var tc = document.querySelector('meta[name="theme-color"]'); if (tc && !(window.NINTRO && !NINTRO.done)) tc.setAttribute('content', lt ? '#EBDCBE' : '#080D18');
   if (typeof gzhelDecor === 'function' && document.getElementById('app')) gzhelDecor();
   document.querySelectorAll('[data-g]').forEach(function (el) { var p = el.dataset.g.split('|'); el.textContent = G(T(p[0]), T(p[1])); });
   if (LANG !== 'ar' && !applyPrefs.shell) {   // the static shell (tabs, mini player) in the chosen language, once
@@ -3030,9 +3030,13 @@ function splash() {   // the opening itself is inline in index.html (tools/app_i
   var seen = false; try { seen = sessionStorage.getItem('nasl-open') === '1'; sessionStorage.setItem('nasl-open', '1'); } catch (e) {}
   S.lastOpen = Date.now(); store();
   if (seen || !N || N.done) { catIntro(); return; }   // a reload in the same open session: straight in
-  N.hello(g.ru, LANG === 'ru' ? name : g.ar + (name ? T(' يا ') + name : ''), LDIR);
-  var said = false, say = function () { if (said) return; said = true; sayHello(g.k); };
-  if (!RM && !S.noHello) signTune(true); setTimeout(say, RM ? 50 : 1150);   // Android after the first visit plays it; iPhone stays silent until the first touch
+  N.start = function () {   // teacher, 2026-12-12: only Лера's greeting, while the page is already opening
+    var r = parse().name; if (r === 'call' || r === 'incall' || r === 'chat') return;
+    setTimeout(function () { sayHello(g.k); }, 300);
+    if (r === 'home') setTimeout(function () { var c = document.createElement('div'); c.className = 'hello-cap'; c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = '<img src="img/lera.jpg" alt=""><span><b class="ru" lang="ru" dir="ltr">' + esc(g.ru) + '</b>' + (LANG === 'ru' ? (name ? '<i>' + esc(name) + '</i>' : '') : '<i>' + mix(g.ar + (name ? T(' يا ') + name : '')) + '</i>') + '</span>';
+      document.body.appendChild(c); setTimeout(function () { c.remove(); }, 3600); }, 650);
+  };
   N.wait = catIntro;
 }
 /* ---------- farewell: in the installed app, «back» on the first screen says goodbye before the app closes ---------- */
@@ -3107,7 +3111,7 @@ var CAT_GAME = {
 var CAT_CHEER = [T('ولا يهمك، الغلط جزء من التعلم.'), T('نفس عميق… وكمّل. إنت قدها.').replace('إنت قدها', G(T('إنت قدها'), T('إنتي قدها'))), T('الروس نفسهم بيغلطوا في التشديد!')];
 function catEl() {
   var c = document.getElementById('cat');
-  if (!c) { c = document.createElement('div'); c.id = 'cat'; c.innerHTML = T('<button class="cat-btn" aria-label="ژارا طائر النار: نصيحة">') + CAT_SVG + '</button><div class="cat-bub" role="status" aria-live="polite"></div>'; document.body.appendChild(c); }
+  if (!c) { c = document.createElement('div'); c.id = 'cat'; c.innerHTML = T('<button class="cat-btn" aria-label="ژارا طائر النار: نصيحة">') + CAT_SVG + '</button><div class="cat-bub" role="status" aria-live="polite"></div>'; c.style.transform = 'translate(-140px,60vh)'; document.body.appendChild(c); c.animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], { duration: 700 }); }
   return c;
 }
 var catT = 0;
@@ -3322,7 +3326,11 @@ function langPick() {   // teacher, 2026-12-06: every new visitor picks the lang
 function fillCreditsLater() { new MutationObserver(function () { if (document.getElementById('credits') && !document.getElementById('credits').children.length) fillCredits(); }).observe(view, { childList: true }); fillCredits(); }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   var hadSW = !!navigator.serviceWorker.controller, swReloaded = false;   // a new version took over → reload once, so the phone never keeps an old screen
-  navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadSW && !swReloaded) { swReloaded = true; location.reload(); } });
+  /* 2026-12-12: the app opens from the phone, so a new version arrives in the background. It is shown at once only while the opening is still up;
+     otherwise when the student leaves the app from a calm page (never in the middle of a lesson), or at the next launch. */
+  var swNew = false, swGo = function () { if (swReloaded) return; swReloaded = true; try { if (!(window.NINTRO && NINTRO.done)) sessionStorage.removeItem('nasl-open'); } catch (e) {} location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (!hadSW) return; swNew = true; if (window.NINTRO && !NINTRO.done) swGo(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && swNew && /^(home|library|unit|profile|practice|cases|grammar)$/.test(parse().name) && au.paused && !document.querySelector('.sheetwrap,.moment')) swGo(); });
   navigator.serviceWorker.register('sw.js').then(function (r) { r.update && r.update(); }).catch(function () {});
 }
 applyPrefs();

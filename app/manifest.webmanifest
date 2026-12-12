@@ -1,6 +1,6 @@
 {
-  "name": "Heritage · تعلم روسي",
-  "short_name": "Heritage",
+  "name": "Наследие",
+  "short_name": "Наследие",
   "description": "كورس الروسي من أول كلمة: حوارات وصوت لكل جملة ونطق بالحروف العربي.",
   "lang": "ar",
   "dir": "rtl",
@@ -8,11 +8,12 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#05080F",
-  "theme_color": "#080D18",
+  "background_color": "#8A1017",
+  "theme_color": "#8A1017",
   "icons": [
     {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "img/icon-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "img/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
