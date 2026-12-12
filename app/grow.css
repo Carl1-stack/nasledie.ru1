@@ -63,3 +63,12 @@
 :root[data-theme="light"] .dq-s,:root[data-theme="light"] .ep-next p{color:#2A1E12}
 :root[data-theme="light"] .ep-next{background:rgba(255,250,240,.7)}
 :root[data-theme="light"] .dy-n.done{color:#85601A}
+
+/* home: the one «النهارده» card (2026-12-12) */
+.tdy h2{align-items:center}
+.tdy-d{display:flex;gap:6px}
+.tdy-d i{width:8px;height:8px;border-radius:9px;background:var(--line);transition:width .3s}
+.tdy-d i.y{background:var(--gold)}
+.tdy-d i.c{width:22px;background:rgba(214,168,90,.55)}
+.tdy .db-door{margin:0}
+.tdy h2>span:first-child{display:inline-block}.tdy h2>span:first-child::first-letter{text-transform:uppercase}

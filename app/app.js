@@ -11,7 +11,7 @@ var LINKS = { quiz: function (n) { return n <= 2 ? '../quiz_site/quiz' + pad(n) 
 function hasCourse(c) { return !!(S.acc && S.token && (String(S.acc.scope || '').split('+').some(function (x) { return x.split(':')[0] === c; }) ||
   (S.acc.opened || []).some(function (k) { return k.split(':')[0] === c; }))); }   // a manual code (2026-11-26): the lessons the teacher picked count too
 var UNIT_PHOTO = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'];
-var LESSON_PHOTO = { 2: 'l2', 3: 'l3' };
+var LESSON_PHOTO = { 29: 'u6' }; for (var LP = 1; LP <= 30; LP++) if (LP !== 29) LESSON_PHOTO[LP] = 'l' + LP;   // every A1 lesson has its own scene (tools/app_photos_lessons.py, 2026-12-12)
 var AR_DIG = '٠١٢٣٤٥٦٧٨٩';
 
 /* ---------- state ---------- */
@@ -145,6 +145,7 @@ function lesson(n) { if (CACHE[n]) return Promise.resolve(CACHE[n]);
     if (!isFree(n) && S.acc) { S.acc.opened = S.acc.opened || []; var ok = crs(n) + ':' + srvNum(n); if (S.acc.opened.indexOf(ok) < 0) { S.acc.opened.push(ok); save(); } }
     return d;
   }); }
+function dubUrl(n) { return isFree(n) ? 'data/dub/l' + pad(n) + '.json' : API + '/c/a1/dub/l' + pad(n) + '.json?t=' + encodeURIComponent(S.token || ''); }   // dubbing studio timing, same lock as the lesson
 function audioUrl(n, id) { return isFree(n) ? 'audio/' + freeBase(n) + '/' + id + '.mp3' : n > 300 ? API + '/c/a2/audio/' + bkey(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || '') : n > 100 ? API + '/c/b1/audio/' + bkey(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || '') : API + '/c/a1/audio/l' + pad(n) + '/' + id + '.mp3?t=' + encodeURIComponent(S.token || ''); }
 function refreshStatus() {
   if (!S.token || !API) return Promise.resolve();
@@ -457,18 +458,20 @@ function vHome() {
     '<span class="d-ar ar t-ar">' + esc(l.ar) + '</span>' + (window.NGROW && crs(n) === 'a1' ? NGROW.epHero(n) : '') +
     '<i class="dn" aria-hidden="true"></i><div class="go"><a class="btn" href="#lesson/' + n + '">' + ico('play') + (started ? G(T('كمّل'), T('كمّلي')) : G(T('يلا نبدأ'), T('يلا نبدأ'))) + '</a>' +
     '<span class="meta">' + (crs(n) === 'b1' ? 'В1 · ' : crs(n) === 'a2' ? 'А2 · ' : T('الوحدة ') + ad(unitOf(n) + 1) + ' · ') + lessonLabel(n) + '</span></div><a class="rv-pill" href="#reviews" data-rvpill hidden></a></div></section>';
-  if (window.NDUB) h += NDUB.home(n);
-  if (window.NGROW && S.onboarded) h += NGROW.dailyCard();
-  h += resumeCard();
-  var md = mistDue().length;
-  if (!S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';   // free visitors: the students' words right under the first lesson (social proof)
-  h += installCard();
-  h += ruleNextCard();
-  if (md) h += '<section class="shelf pad"><a class="lrow due" href="#mistakes">' + ico('review') + '<span class="tx"><b>' + G(T('راجع غلطاتك'), T('راجعي غلطاتك')) + ' · ' + ad(md) + T(' سؤال</b><small>') + G(T('الأسئلة اللي غلطت فيها رجعت عشان تثبت'), T('الأسئلة اللي غلطتي فيها رجعت عشان تثبت')) + '</small></span>' + ico('back', 'end') + '</a></section>';
-  h += forgeCard();
+  // calm home (teacher, 2026-12-12): one main button + ONE «النهارده» card that moves on as things get done; the rest comes after the units
+  var steps = [], md = mistDue().length, fg = forgeCard(), say = window.NDUB ? { k: 'say', done: S.sayDay === today(), h: NDUB.slot(n) } : null;
+  if (say && !Object.keys(S.dub || {}).length) steps.push(say);
+  if (window.NGROW) steps.push({ k: 'daily', done: NGROW.dailyDone(), h: NGROW.dailyCard() });
+  if (md) steps.push({ k: 'mist', done: false, h: '<a class="lrow due" href="#mistakes">' + ico('review') + '<span class="tx"><b>' + G(T('راجع غلطاتك'), T('راجعي غلطاتك')) + ' · ' + ad(md) + T(' سؤال</b><small>') + G(T('الأسئلة اللي غلطت فيها رجعت عشان تثبت'), T('الأسئلة اللي غلطتي فيها رجعت عشان تثبت')) + '</small></span>' + ico('back', 'end') + '</a>' });
+  if (fg) steps.push({ k: 'forge', done: !!window.NFORGE.dailyDone(), h: fg });
+  if (say && steps.indexOf(say) < 0) steps.push(say);
+  var left = steps.filter(function (x) { return !x.done; }), nowS = left[0] || steps.filter(function (x) { return x.k === 'daily'; })[0];
+  if (nowS) h += '<section class="shelf pad tdy"><h2><span>' + (left.length ? T('النهارده') : T('خلّصت النهارده')) + '</span><span class="tdy-d" role="img" aria-label="' + ad(steps.length - left.length) + '/' + ad(steps.length) + '">' + steps.map(function (x) { return '<i class="' + (x.done ? 'y' : x === nowS ? 'c' : '') + '"></i>'; }).join('') + '</span></h2>' + nowS.h + '</section>';
+  if (!(S.resume && S.resume.h && S.resume.h.split('/').slice(0, 2).join('/') === '#lesson/' + n)) h += resumeCard();   // the main button already opens this lesson on the saved spot
   h += rmdCard();
-  h += socialHtml();
+  if (!S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';   // free visitors: the students' words right under the first lesson (social proof)
   h += '<section class="shelf pad"><h2><span>' + (levelNow() === 'b1' ? T('أجزاء كورس المتوسط') : levelNow() === 'a2' ? T('وحدات ما قبل المتوسط') : T('الوحدات')) + '</span><span class="ru">' + (levelNow() === 'b1' ? 'В1' : levelNow() === 'a2' ? 'А2' : 'А1') + '</span></h2><div class="hs ltr">' + posters(levelNow()) + '</div></section>';
+  h += ruleNextCard() + socialHtml() + installCard();
   if (S.token) h += '<section class="shelf pad rv-home" data-rvhome hidden></section>';
   h += '<section class="shelf pad"><h2><span>' + G(T('كمان ليك'), T('كمان ليكي')) + '</span></h2><div class="hs">' +
     '<a class="wcard" href="#practice">' + ico('spark') + '<b>' + G(T('اتكلم مع ليرا'), T('اتكلمي مع ليرا')) + T('</b><small>شات أو مكالمة على الدرس، بتصحيح لطيف</small></a>') +
@@ -479,8 +482,8 @@ function vHome() {
 function forgeCard() {   // «خمسة النهارده» (forge.js): for students who finished a case lesson
   if (!window.NFORGE || !(Object.keys(S.cases || {}).length || Object.keys(S.grammar || {}).length)) return '';
   var ok = window.NFORGE.dailyDone(), due = window.NFORGE.dueCount();
-  return '<section class="shelf pad"><a class="fg-home' + (ok ? ' ok' : '') + '" href="#forge/daily"><span class="ing" aria-hidden="true"></span><span class="ing2" aria-hidden="true"></span><span class="tx"><b class="ar">' + (ok ? T('خمسة النهارده خلصت') : T('٥ جمل النهارده: حالات وقواعد')) + '</b><small class="ar">' +
-    (ok ? G(T('الورشة مستنياك بكرة'), T('الورشة مستنياكي بكرة')) : due ? ad(due) + T(' جملة من غلطاتك رجعت') : T('الحدّادة وورشة الخزف: قرار، ونهاية الكلمة')) + '</small></span>' + ico('back', 'end') + '</a></section>';
+  return '<a class="fg-home' + (ok ? ' ok' : '') + '" href="#forge/daily"><span class="ing" aria-hidden="true"></span><span class="ing2" aria-hidden="true"></span><span class="tx"><b class="ar">' + (ok ? T('خمسة النهارده خلصت') : T('٥ جمل النهارده: حالات وقواعد')) + '</b><small class="ar">' +
+    (ok ? G(T('الورشة مستنياك بكرة'), T('الورشة مستنياكي بكرة')) : due ? ad(due) + T(' جملة من غلطاتك رجعت') : T('الحدّادة وورشة الخزف: قرار، ونهاية الكلمة')) + '</small></span>' + ico('back', 'end') + '</a>';
 }
 function posters(lv) {
   return IDX.units.map(function (u, i) { if ((u.course || 'a1') !== (lv || 'a1')) return '';
@@ -1388,6 +1391,7 @@ function chime(notes) {
       o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 1); });
   } catch (e) {}
 }
+function signTune(soft) { var a = new Audio('audio/hello/sign.mp3'); a.volume = .8; var p = a.play(); if (p && p.catch) p.catch(function () { if (!soft) chime(); }); }   // the app's own tune (tools/app_sign.py): a finished lesson, the opening, the end of a dubbed video
 function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p || [14, 60, 14, 60, 28]); } catch (e) {} }
 function burstCanvas(cv) {
   var cx = cv.getContext('2d'), parts = [], raf = 0, d = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect();
@@ -1426,7 +1430,7 @@ function celebrate(n) {
     (function () { var ld = lessonsDoneCount(); return [5, 10, 15, 20, 25, 30].indexOf(ld) >= 0 ? '<button class="btn ghost" data-share-lessons="' + ld + '">' + G(T('شارك'), T('شاركي')) + ': ' + ad(ld) + T(' درس</button>') : ''; })() +
     (window.NGROW && n <= 30 ? NGROW.epDone(n) : '') + '<button class="btn" data-close>' + G(T('كمّل'), T('كمّلي')) + '</button>', 'm-done');
   o.addEventListener('click', function (e) { if (e.target.closest('[data-share-lessons]')) shareLessons(+e.target.closest('[data-share-lessons]').dataset.shareLessons); if (e.target.closest('[data-close]')) setTimeout(function () { askPush(); if (window.NREV) NREV.maybe('lesson', 900); }, 600); });
-  var shoot = burstCanvas(o.querySelector('canvas')); chime(); buzz();
+  var shoot = burstCanvas(o.querySelector('canvas')); signTune(); buzz();
   o.querySelectorAll('.mstars svg').forEach(function (s, i) { setTimeout(function () { s.classList.add('on'); var r = s.getBoundingClientRect(); shoot(r.left + r.width / 2, r.top + r.height / 2); }, 300 + i * 260); });
 }
 function afterProgress(n, s0) {
@@ -2299,7 +2303,7 @@ function sayHtml(r) {
     '<div class="said-ar ar">' + (all ? G(T('ممتاز! كل الكلمات واضحة'), T('ممتاز! كل الكلمات واضحة')) : T('الكلمات الحمرا مكانتش واضحة، ') + G(T('اسمعها وجرب'), T('اسمعيها وجربي')) + T(' تاني')) + '</div>';
 }
 function tryHtml(t) { return SR && !(isIOS && standalone()) ? '<button class="tryb" data-act="try" data-t="' + esc(t) + '">' + ico('mic') + G(T('جرّب تقولها'), T('جرّبي تقوليها')) + '</button>' : '<button class="tryb" data-act="rc" data-t="' + esc(t) + '">' + ico('mic') + G(T('سجّل وقارن'), T('سجّلي وقارني')) + '</button>'; }
-function spoke(k) { S.spoke = (S.spoke || 0) + k; store(); }   // sentences said out loud
+function spoke(k) { S.spoke = (S.spoke || 0) + k; S.sayDay = today(); store(); }   // sentences said out loud
 function doTry(btn) {
   var t = btn.dataset.t, out = btn.nextElementSibling && btn.nextElementSibling.classList.contains('tryres') ? btn.nextElementSibling : null;
   if (!out) { out = document.createElement('div'); out.className = 'tryres'; btn.after(out); }
@@ -2486,7 +2490,7 @@ function aiCall(end) {
     })
     .catch(function () { c.busy = false; c.items.push({ t: 'note', ar: T('مفيش نت، ') + G(T('جرب'), T('جربي')) + T(' تاني') }); if (c === CH) { if (c.call) callUi(); else drawChat(); } });
 }
-function aiSend(text) {
+function aiSend(text) { S.sayDay = today();
   text = String(text || '').trim(); if (!text || CH.busy || CH.score) return;
   CH.msgs.push({ role: 'user', content: text }); CH.items.push({ t: 'me', ru: text });
   var inp = document.getElementById('ai-in'); if (inp) inp.value = '';
@@ -2798,13 +2802,13 @@ document.addEventListener('click', function (e) {
   else if (a === 'call-hint') { var lj = CH.last; if (lj && lj.hint_ru) { CALL.state = 'speak'; callUi(); var nt = view.querySelector('.cs'); if (nt) nt.textContent = lj.hint_ar; speak(lj.hint_ru, function () { CALL.state = 'idle'; callUi(); }); } }
   else if (a === 'call-end') { stopVoice(); CALL.state = 'idle'; aiEnd(); }
   else if (a === 'code') { tryCode(); }
-  else if (a === 'w-next') { welcomeSpeak(); }
+  else if (a === 'w-next') { W.step = 1; vWelcome(); }
   else if (a === 'w-save') {
     var nm = (document.getElementById('nm').value || '').trim();
     if (!nm) return toast(T('اكتب اسمك الأول / اكتبي اسمك الأول'));
     if (!S.g) return toast(T('اختار: إنت ولا إنتي؟'));
     S.name = nm; S.avatar = S.avatar || (S.g === 'm' ? 'm' : 'f'); save(); applyPrefs();
-    if (S.onboarded) { W.step = 0; go('#profile'); } else { W.step = 2; vWelcome(); }
+    if (S.onboarded) { W.step = 0; go('#profile'); } else { W.step = 2; if (window.NDUB && !((S.dub || {})['0/first'])) NDUB.first(function () { vWelcome(); window.scrollTo(0, 0); }); else vWelcome(); }   // the first minute: one line in a film with Лера, before any menu
   }
   else if (a === 'w-begin') { finishOnboarding(); catIntro(); go(window.NTOUR ? '#home' : '#lesson/1'); }   // the tour starts on the home screen and ends by opening Lesson 1
   else if (a === 'w-test') { finishOnboarding(); catIntro(); }
@@ -2826,7 +2830,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest('[dat
 /* offline: cache one lesson's data + audio + photo */
 function saveOffline(n, L, btn) {
   if (!('caches' in window)) return toast(T('المتصفح ده مش بيدعم التحميل'));
-  var urls = [lessonUrl(n), photoFor(n)], add = function (id) { if (id) urls.push(audioUrl(n, id)); };
+  var urls = [lessonUrl(n), photoFor(n)].concat(n <= 30 ? [dubUrl(n)] : []), add = function (id) { if (id) urls.push(audioUrl(n, id)); };
   L.dialogues.forEach(function (d) { d.lines.forEach(function (l) { add(l.a); add(l.slow); }); });
   L.glossary.forEach(function (r) { add(r.a); }); L.vocab.forEach(function (b) { b.rows.forEach(function (r) { add(r.a); }); });
   if (L.reading) { add(L.reading.a); add(L.reading.slow); }
@@ -3028,7 +3032,7 @@ function splash() {   // the opening itself is inline in index.html (tools/app_i
   if (seen || !N || N.done) { catIntro(); return; }   // a reload in the same open session: straight in
   N.hello(g.ru, LANG === 'ru' ? name : g.ar + (name ? T(' يا ') + name : ''), LDIR);
   var said = false, say = function () { if (said) return; said = true; sayHello(g.k); };
-  setTimeout(say, RM ? 50 : 350);   // Android after the first visit plays it; iPhone stays silent until the first touch
+  if (!RM && !S.noHello) signTune(true); setTimeout(say, RM ? 50 : 1150);   // Android after the first visit plays it; iPhone stays silent until the first touch
   N.wait = catIntro;
 }
 /* ---------- farewell: in the installed app, «back» on the first screen says goodbye before the app closes ---------- */
@@ -3266,7 +3270,7 @@ if (window.NFORGE) window.NFORGE.init({ S: function () { return S; }, API: API, 
     to: function (x, y, done) { var c = document.getElementById('cat'); if (!c || c.hidden || S.noCat) { if (done) done(); return; } BIRD.away = true; clearTimeout(catT); c.classList.remove('talk'); birdMove(c, { x: x - 35, y: y - 27 }, done); },
     st: function (st) { var c = document.getElementById('cat'); if (!c) return; if (st) c.dataset.st = st; else delete c.dataset.st; },
     home: function () { BIRD.away = false; var c = document.getElementById('cat'); if (!c || c.hidden) return; delete c.dataset.st; var sp = birdSpot(); if (sp) birdMove(c, sp); } } });
-if (window.NDUB) window.NDUB.init({ S: function () { return S; }, API: API, store: store, save: save, G: G, ad: ad, esc: esc, ico: ico, chime: chime, buzz: buzz, embers: embers, toast: toast, lesson: lesson, audioUrl: audioUrl, canOpen: canOpen, go: go, route: function () { return parse(); },
+if (window.NDUB) window.NDUB.init({ S: function () { return S; }, API: API, store: store, save: save, G: G, ad: ad, esc: esc, ico: ico, chime: chime, buzz: buzz, embers: embers, toast: toast, lesson: lesson, audioUrl: audioUrl, dubUrl: dubUrl, photo: function (n) { return n ? photoFor(n) : 'img/open.jpg'; }, nextLesson: function () { return nextLesson(); }, canOpen: canOpen, go: go, route: function () { return parse(); },
   view: function () { return view; }, touchStreak: touchStreak, shareBlob: shareBlob, spoke: spoke, levelNow: levelNow, RM: RM, stopMain: function () { stopTimer(); try { au.pause(); } catch (e) {} stopVoice(); } });
 if (window.NGROW) window.NGROW.init({ S: function () { return S; }, G: G, ad: ad, esc: esc, ico: ico, go: go, store: store, save: save, toast: toast, chime: chime, buzz: buzz, embers: embers, touchStreak: touchStreak,
   view: function () { return view; }, lesson: lesson, audioUrl: audioUrl, endings: loadEndings, nextLesson: function () { return nextLesson(); }, LES: function (n) { return LES[n]; }, canOpen: canOpen,

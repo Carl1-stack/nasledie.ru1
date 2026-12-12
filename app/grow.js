@@ -77,9 +77,9 @@ function rec() { var d = S().daily; return d && d.day === today() ? d : null; }
 function grid(res) { return res.map(function (v) { return v ? '🟩' : '🟥'; }).join(''); }
 function card() {   // the home card: today's challenge, or today's grid to share
   var d = rec(), ok = d ? d.res.filter(Boolean).length : 0;
-  return '<section class="shelf pad"><a class="dy' + (d ? ' done' : '') + '" href="#daily"><span class="dy-n"><b>' + A.ad(dayNo()) + '</b><small class="ar">' + T('يوم') + '</small></span>' +
+  return '<a class="dy' + (d ? ' done' : '') + '" href="#daily"><span class="dy-n"><b>' + A.ad(dayNo()) + '</b><small class="ar">' + T('يوم') + '</small></span>' +
     '<span class="tx"><b class="ar">' + (d ? T('تحدي النهارده: ') + A.ad(ok) + '/' + A.ad(5) : T('تحدي النهارده · ٥ أسئلة')) + '</b><small class="ar">' +
-    (d ? grid(d.res) + ' · ' + G(T('شارك النتيجة واتحدى صحابك'), T('شاركي النتيجة واتحدي صحابك')) : T('نفس الأسئلة لكل الطلاب النهارده. قدامك دقيقة.')) + '</small></span></a></section>';
+    (d ? grid(d.res) + ' · ' + G(T('شارك النتيجة واتحدى صحابك'), T('شاركي النتيجة واتحدي صحابك')) : T('نفس الأسئلة لكل الطلاب النهارده. قدامك دقيقة.')) + '</small></span></a>';
 }
 function page() {
   var v = A.view(); v.innerHTML = A.skel ? A.skel() : '';
@@ -133,5 +133,5 @@ function share() {
   try { navigator.clipboard.writeText(txt + '\n' + url); A.toast(T('اتنسخت! الزقها في الواتساب')); } catch (e) {}
 }
 
-window.NGROW = { init: function (a) { A = a; }, incall: incall, daily: page, dailyCard: card, epHero: epHero, epDone: epDone, hush: hush };
+window.NGROW = { init: function (a) { A = a; }, incall: incall, daily: page, dailyCard: card, dailyDone: function () { return !!rec(); }, epHero: epHero, epDone: epDone, hush: hush };
 })();

@@ -77,3 +77,15 @@
 @media(prefers-reduced-motion:reduce){.db-scr .bgp{transition:none}}
 
 .db .btn.db-gold{background:linear-gradient(180deg,#F4DFB0,#D6A85A);color:#1A1208}
+
+/* the first minute (2026-12-12) */
+.db-f1{margin:2px 0 6px;font:700 25px/1.45 var(--d-ar,"Aref Ruqaa"),var(--ar);text-align:center}
+.db-f1+.db-note{margin:0 0 14px;text-align:center;font-size:15px}
+.db-say{display:grid;justify-items:center;gap:4px;width:100%;padding:16px 14px;border-radius:18px;border:1px solid rgba(214,168,90,.5);background:rgba(214,168,90,.1);color:inherit;cursor:pointer}
+.db-say .ru{font:700 25px/1.35 var(--ru);direction:ltr}
+.db-say small{font-size:15px;color:var(--dim)}
+.db-say .ico{width:22px;height:22px;color:var(--gold)}
+.db .db-go .btn.db-red{background:linear-gradient(180deg,#CF3D2C,#9E2419);color:#FFF3E6}
+.db-first[data-st=ready] .db-scr{height:min(31vh,260px)}
+.db-first .db-go+.db-go{margin-top:10px}
+:root:not([data-theme="light"]) .db .db-go .btn.db-red:not(.ghost):not(.on){background:linear-gradient(180deg,#CF3D2C,#9E2419);color:#FFF3E6;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 24px -12px rgba(207,61,44,.8)}
