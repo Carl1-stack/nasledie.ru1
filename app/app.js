@@ -428,11 +428,13 @@ function rulesHtml(n) {
     rs.map(function (r) { var d = ruleDone(r); return '<a class="lrow rl' + (d ? ' ok' : '') + '" href="' + ruleHref(r) + '">' + ico(d ? 'check' : 'book') + '<span class="tx"><b class="ru">' + esc(r.code) + ' · ' + esc(r.ru) + '</b><small class="ar">' + esc(r.ar) + '</small></span>' + ico('back', 'end') + '</a>'; }).join('') + '</div></div>';
 }
 function ruleNextCard() {   // home: the first unsolved side station of the lessons the student already started
-  if (!IDX.a1path || levelNow() !== 'a1') return '';
-  for (var n = 1; n <= 30; n++) {
+  var ids = [], lv = levelNow();   // every level since 2026-12-13 (A1 only before)
+  IDX.units.forEach(function (u) { if ((u.course || 'a1') === lv) u.lessons.forEach(function (l) { ids.push(l.num); }); });
+  for (var i = 0; i < ids.length; i++) {
+    var n = ids[i];
     if (!(stars(n) > 0 || Object.keys(S.progress[n] || {}).length)) continue;
     var r = a1rules(n).filter(function (x) { return !ruleDone(x); })[0];
-    if (r) return '<section class="shelf pad"><a class="lrow due rl" href="' + ruleHref(r) + '">' + ico('bulb') + T('<span class="tx"><b class="ar">محطة القواعد بتاعة الدرس ') + ad(n) + '</b><small><span class="ru">' + esc(r.code) + ' · ' + esc(r.ru) + '</span></small></span>' + ico('back', 'end') + '</a></section>';
+    if (r) return '<section class="shelf pad"><a class="lrow due rl" href="' + ruleHref(r) + '">' + ico('bulb') + T('<span class="tx"><b class="ar">محطة القواعد بتاعة ') + lessonLabel(n) + '</b><small><span class="ru">' + esc(r.code) + ' · ' + esc(r.ru) + '</span></small></span>' + ico('back', 'end') + '</a></section>';
   }
   return '';
 }
@@ -3254,7 +3256,7 @@ document.addEventListener('click', function (e) {
 });
 
 /* ---------- boot ---------- */
-if (window.NCASES) window.NCASES.init({ mergeOv: mergeOv, LANG: function () { return LANG; }, S: function () { return S; }, a1path: function () { return IDX && IDX.a1path; }, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, mixAr: mixAr, chime: chime, buzz: buzz, touchStreak: touchStreak,
+if (window.NCASES) window.NCASES.init({ mergeOv: mergeOv, LANG: function () { return LANG; }, S: function () { return S; }, rulePaths: function () { return IDX && [IDX.a1path || {}, IDX.a2path || {}]; }, lessonLabel: lessonLabel, crs: crs, API: API, CONF: CONF, esc: esc, ad: ad, G: G, ico: ico, mix: mix, mixAr: mixAr, chime: chime, buzz: buzz, touchStreak: touchStreak,
   save: save, levelNow: levelNow, xvHtml: xvHtml, playOne: playOne, RM: RM,
   /* the teacher's recording of a case lesson (2026-11-24): same player, chapters and resume as the A1 lessons */
   hasVid: function (key) { return !!vidOf('cases', key); }, vidHtml: function (key) { return videoHtml('cases', key, 'img/u3.jpg'); }, bindVid: function () { bindVideo(null); }, oldCase: function (n) { return LINKS.cases(n); },

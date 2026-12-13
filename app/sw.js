@@ -1,6 +1,6 @@
 /* Наследие app service worker: the app shell works offline; a lesson saved with «حمّل الدرس» plays offline.
    Bump VERSION after changing app files so phones fetch the new shell. */
-var VERSION = 'nasl-shell-v58', MEDIA = 'nasl-media';   // v58 (2026-12-12): opens from the phone's own copy, stitches opening, own fonts
+var VERSION = 'nasl-shell-v59', MEDIA = 'nasl-media';   // v59 (2026-12-13): rule lessons recommended in B1 Lessons 1–3, home card + map label in every level   // v58 (2026-12-12): opens from the phone's own copy, stitches opening, own fonts
 //   // v56 (2026-12-12): rule lessons: the first tab (video / text) opens again from the other tabs   // v55 (2026-12-11): new B1 course + mock exam row   // v51 (2026-12-11): dubbing studio (Lesson 2), repairs
 //   // v50 (2026-12-09): Lesson 2 pronunciation tab fix, quiet View Transitions, skeleton pages skip the transition
 var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'pdd.js', 'pdd.css', 'cases.js', 'cases.css', 'forge.js', 'forge.css', 'light.css', 'cine.css', 'ltr.css', 'fonts.css', 'i18n.js', 'i18n/en.js', 'i18n/ru.js', 'data/cases/forge_free.json', 'data/grammar/kiln_free.json', 'tour.js', 'dub.js', 'grow.js', 'grow.css', 'data/episodes.json', 'dub.css', 'data/dub/l02.json', 'img/mark.png', 'reviews.js', 'reviews.css', 'data/cases/index.json', 'data/grammar/index.json', 'config.js', 'manifest.webmanifest', 'data/index.json', 'data/credits.json',

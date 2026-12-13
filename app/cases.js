@@ -79,10 +79,11 @@ function stationsOf(lv) {
   });
   return out;
 }
-function a1At(key) {   // A1 merge: the conversation lesson this rule lesson is a side station of (index.json a1path)
-  var P = A.a1path && A.a1path(); if (!P) return '';
-  for (var n in P) if ((P[n].rules || []).some(function (r) { return r.key === key; })) return T('<span class="mt-a1 ar">محطة جنب درس ') + A.ad(+n) + '</span>';
-  return '';
+function a1At(key) {   // the conversation lesson this rule lesson is a side station of, A1 / A2 / B1 (index.json a1path + a2path)
+  var P = (A.rulePaths && A.rulePaths()) || [], lv = MLV || A.levelNow(), hit = 0;
+  P.forEach(function (p) { for (var n in p) if ((p[n].rules || []).some(function (r) { return r.key === key; }) && (!hit || (A.crs(+n) === lv && A.crs(hit) !== lv))) hit = +n; });
+  if (!hit) return '';
+  return T('<span class="mt-a1 ar">محطة جنب ') + A.lessonLabel(hit) + (A.crs(hit) === 'a1' ? '' : ' <span class="ru">' + (A.crs(hit) === 'a2' ? 'А2' : 'В1') + '</span>') + '</span>';
 }
 function vMetro() {
   var lv = MLV || A.levelNow(), D = done(), F = window.NFORGE, s = S();
