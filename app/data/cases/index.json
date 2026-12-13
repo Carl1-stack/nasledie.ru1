@@ -258,7 +258,7 @@
 "free": false,
 "q": 19,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "imu05",
@@ -363,7 +363,7 @@
 "free": false,
 "q": 18,
 "slides": 10,
-"videos": false
+"videos": true
 },
 {
 "key": "imf05",
@@ -408,7 +408,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "vin00",
@@ -843,7 +843,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv09",
@@ -858,7 +858,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv10",
@@ -873,7 +873,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv11",
@@ -888,7 +888,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv12",
@@ -903,7 +903,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv13",
@@ -918,7 +918,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv14",
@@ -933,7 +933,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv15",
@@ -948,7 +948,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv16",
@@ -963,7 +963,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv17",
@@ -978,7 +978,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv18",
@@ -993,7 +993,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv19",
@@ -1008,7 +1008,7 @@
 "free": false,
 "q": 15,
 "slides": 7,
-"videos": false
+"videos": true
 },
 {
 "key": "vinv20",
@@ -1023,7 +1023,7 @@
 "free": false,
 "q": 15,
 "slides": 7,
-"videos": false
+"videos": true
 },
 {
 "key": "vinu13",
@@ -1323,7 +1323,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "prv01",
@@ -1353,7 +1353,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "prv03",
@@ -1368,7 +1368,7 @@
 "free": false,
 "q": 15,
 "slides": 7,
-"videos": false
+"videos": true
 },
 {
 "key": "pru09",
@@ -1773,7 +1773,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "rodu13",
@@ -1803,7 +1803,7 @@
 "free": false,
 "q": 13,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "rodv01",
@@ -1863,7 +1863,7 @@
 "free": false,
 "q": 13,
 "slides": 7,
-"videos": false
+"videos": true
 },
 {
 "key": "rodv05",
@@ -1878,7 +1878,7 @@
 "free": false,
 "q": 12,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "rodv06",
@@ -1908,7 +1908,7 @@
 "free": false,
 "q": 15,
 "slides": 7,
-"videos": false
+"videos": true
 },
 {
 "key": "rodu15",
@@ -2283,7 +2283,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "datv06",
@@ -2298,7 +2298,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "datu10",
@@ -2583,7 +2583,7 @@
 "free": false,
 "q": 9,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "tvv01",
@@ -2643,7 +2643,7 @@
 "free": false,
 "q": 15,
 "slides": 9,
-"videos": false
+"videos": true
 },
 {
 "key": "tvu08",
@@ -2673,7 +2673,7 @@
 "free": false,
 "q": 15,
 "slides": 8,
-"videos": false
+"videos": true
 },
 {
 "key": "tvu09",
@@ -2688,7 +2688,7 @@
 "free": false,
 "q": 18,
 "slides": 8,
-"videos": false
+"videos": true
 }
 ],
 "reviews": [
